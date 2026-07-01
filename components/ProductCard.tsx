@@ -19,7 +19,11 @@ interface Props {
   labels?: CardLabels;
 }
 
-export default function ProductCard({ product, addToCartLabel, labels }: Props) {
+export default function ProductCard({
+  product,
+  addToCartLabel,
+  labels,
+}: Props) {
   const { addItem, openCart } = useCartStore();
   const lang = useLang();
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -65,7 +69,9 @@ export default function ProductCard({ product, addToCartLabel, labels }: Props) 
           <h3 className="mb-1 font-display text-lg font-semibold text-[#0D1321] transition-colors group-hover:text-[#86615C]">
             {product.name}
           </h3>
-          <p className="mb-4 line-clamp-2 text-sm text-[#86615C]">{product.description}</p>
+          <p className="mb-4 line-clamp-2 text-sm text-[#86615C]">
+            {product.description}
+          </p>
           <div className="flex items-center justify-between">
             <span className="font-display text-2xl font-bold text-[#0D1321]">
               {product.price} €

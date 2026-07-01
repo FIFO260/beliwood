@@ -25,13 +25,13 @@ function CardContent({ p, i, lang, t }: { p: Product; i: number; lang: string; t
         height: "clamp(280px, 55vh, 620px)",
       }}
     >
-      <div className="h-card-img absolute -inset-x-10 inset-y-0 will-change-transform">
+      <div className="h-card-img absolute inset-0">
         {p.img && (
           <Image
             src={p.img}
             alt=""
             fill
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
+            className="object-cover"
             sizes="(max-width: 767px) 72vw, 42vw"
           />
         )}
@@ -73,9 +73,7 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
       const track = trackRef.current!;
       const section = sectionRef.current!;
       const calc = () => Math.max(0, track.scrollWidth - window.innerWidth);
-      const images = gsap.utils.toArray<HTMLElement>(".h-card-img", track);
       const cards = gsap.utils.toArray<HTMLElement>(".h-card", track);
-      const skewTo = gsap.quickTo(track, "skewX", { duration: 0.4, ease: "power2.out" });
       const progressSet = progressRef.current
         ? gsap.quickSetter(progressRef.current, "scaleX")
         : null;
@@ -85,13 +83,9 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
       // thrashing a trhaný scroll)
       let vw = window.innerWidth;
       let total = 0;
-      let centers: number[] = [];
-      let imgSetters: ((v: number) => void)[] = [];
       const measure = () => {
         vw = window.innerWidth;
         total = calc();
-        centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
-        imgSetters = images.map((img) => gsap.quickSetter(img, "xPercent") as (v: number) => void);
       };
 
       gsap.to(track, {
@@ -102,7 +96,7 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
           start: "top top",
           end: () => `+=${calc()}`,
           pin: true,
-          scrub: 1,
+          scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: measure,
@@ -115,14 +109,6 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
                 products.length - 1,
               );
               counterRef.current.textContent = String(idx + 1).padStart(2, "0");
-            }
-            if (prefersReducedMotion()) return;
-            // skew podľa rýchlosti ťahu
-            skewTo(gsap.utils.clamp(-4, 4, self.getVelocity() / 600));
-            // vnútorná parallaxa obrázkov — čisto z matematiky transformu
-            const trackX = -self.progress * total;
-            for (let i = 0; i < centers.length; i++) {
-              imgSetters[i]((centers[i] + trackX - vw / 2) / vw * 7);
             }
           },
         },
@@ -156,14 +142,14 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
         <div className="relative">
           <div
             className="flex flex-row gap-4 overflow-x-auto pb-10 pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch", scrollPaddingLeft: "1.5rem" }}
           >
-            {products.map((p) => (
+            {products.map((p, i) => (
               <Link
                 key={p.id}
                 href={`/${lang}/products/${p.id}`}
                 className="relative block flex-shrink-0 overflow-hidden"
-                style={{ width: "72vw", height: "52vw", scrollSnapAlign: "start" }}
+                style={{ width: "72vw", height: "52vw", scrollSnapAlign: "start", scrollMarginLeft: i === 0 ? "1.5rem" : 0 }}
               >
                 <Image src={p.img} alt="" fill className="object-cover" sizes="72vw" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0D1321]/90 via-[#0D1321]/10 to-transparent" />
@@ -180,7 +166,7 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
                 </div>
               </Link>
             ))}
-            <div className="w-4 flex-shrink-0" />
+            <div className="w-6 flex-shrink-0" />
           </div>
           {/* pravý fade — naznačuje ďalší obsah */}
           <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#0D1321] to-transparent" />
