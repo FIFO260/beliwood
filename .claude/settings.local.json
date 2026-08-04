@@ -75,7 +75,20 @@
       "Bash(pipx list *)",
       "Bash(uvx list *)",
       "Bash(uv tool *)",
-      "Bash(pkill -f \"next start\")"
+      "Bash(pkill -f \"next start\")",
+      "Bash(xargs kill -9)",
+      "Bash(lsof -i :3000 -sTCP:LISTEN)",
+      "Bash(lsof -iTCP -sTCP:LISTEN -P)",
+      "Bash(kill 23355)",
+      "Bash(lsof -iTCP:3000 -sTCP:LISTEN -P)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(ps -p 24532 -o pid,ppid,etime,command)",
+      "Bash(echo \"ipv4 exit: $?\")",
+      "Bash(echo \"ipv6 exit: $?\")",
+      "Bash(ps *)",
+      "Bash(kill 24531 24532)",
+      "Bash(break)",
+      "Bash(kill 34501)"
     ]
   }
 }

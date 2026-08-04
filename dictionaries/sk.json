@@ -3,7 +3,7 @@
     "home": "Domov",
     "wood": "Masívne drevo",
     "kolekcia": "Portfolio",
-    "furniture": "Nábytok",
+    "furniture": "Produkty z masívu",
     "about": "O nás",
     "cartLabel": "Otvoriť košík",
     "menuLabel": "Menu"
@@ -11,10 +11,10 @@
   "hero": {
     "tagline": "Priamo z pily · Komorovo sušené",
     "line1": "Masívne",
-    "line2": "dosky",
+    "line2": "drevo",
     "sub": "Predávame prírodné drevo — dosky, hranoly, živá hrana. Dub, orech, buk, javor a ďalšie druhy priamo od nás.",
     "ctaWood": "Zobraziť drevo",
-    "ctaFurniture": "Nábytok na mieru",
+    "ctaFurniture": "Produkty z masívu",
     "scroll": "Scroll"
   },
   "statsLabels": [
