@@ -4,7 +4,11 @@ import path from "path";
 import { put } from "@vercel/blob";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 
-const MAX_SIZE = 8 * 1024 * 1024; // klient komprimuje na ~300 kB, toto je poistka
+// Vercel serverless funkcia (Hobby plán) má tvrdý limit na veľkosť tela
+// requestu ~4,5 MB — nad tým Vercel odmietne request ešte pred tým, než
+// sa dostane do nášho kódu. Klient komprimuje na ~300 kB, toto je len
+// poistka pre prípad, že by kompresia zlyhala (napr. nepodporovaný formát).
+const MAX_SIZE = 4 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
 
 // Validate actual file bytes — file.type comes from the client and can be spoofed.
@@ -21,11 +25,24 @@ function detectMimeFromBytes(buf: Uint8Array): string | null {
     buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
     buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
   ) return "image/webp";
-  // AVIF / HEIC: ftyp box at offset 4 with brand "avif" or "avis"
+  // AVIF: ftyp box at offset 4 with brand "avif" or "avis"
   if (
     buf[4] === 0x66 && buf[5] === 0x74 && buf[6] === 0x79 && buf[7] === 0x70 &&
-    ((buf[8] === 0x61 && buf[9] === 0x76 && buf[10] === 0x69) /* avi */)
+    (buf[8] === 0x61 && buf[9] === 0x76 && buf[10] === 0x69) /* avi */
   ) return "image/avif";
+  // HEIC/HEIF: rovnaký ftyp box, značky heic/heix/mif1/msf1/hevc/heim/heis.
+  // Toto by sa v praxi nemalo stať — klient HEIC konvertuje na JPEG ešte
+  // pred uploadom (pozri lib/compressImage.ts) — ale ak by konverzia
+  // zlyhala, aspoň vieme používateľovi povedať, čo sa stalo.
+  if (
+    buf[4] === 0x66 && buf[5] === 0x74 && buf[6] === 0x79 && buf[7] === 0x70 &&
+    (
+      (buf[8] === 0x68 && buf[9] === 0x65 && buf[10] === 0x69 && buf[11] === 0x63) || // heic
+      (buf[8] === 0x68 && buf[9] === 0x65 && buf[10] === 0x69 && buf[11] === 0x78) || // heix
+      (buf[8] === 0x6d && buf[9] === 0x69 && buf[10] === 0x66 && buf[11] === 0x31) || // mif1
+      (buf[8] === 0x68 && buf[9] === 0x65 && buf[10] === 0x76 && buf[11] === 0x63)    // hevc
+    )
+  ) return "image/heic";
   return null;
 }
 
@@ -63,6 +80,12 @@ export async function POST(req: NextRequest) {
   const arrayBuf = await file.arrayBuffer();
   const bytes = new Uint8Array(arrayBuf);
   const detectedMime = detectMimeFromBytes(bytes);
+  if (detectedMime === "image/heic") {
+    return NextResponse.json(
+      { error: "HEIC fotku sa nepodarilo skonvertovať v prehliadači — skúste to znova alebo v nastaveniach fotoaparátu prepnite formát na \"Najkompatibilnejšie\" (JPEG)." },
+      { status: 415 },
+    );
+  }
   if (!detectedMime || !ALLOWED.has(detectedMime)) {
     return NextResponse.json(
       { error: `Nepodporovaný formát — použite JPG, PNG, WebP, AVIF alebo GIF` },

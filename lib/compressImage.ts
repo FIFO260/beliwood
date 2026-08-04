@@ -2,8 +2,18 @@
  * Zmenší a skomprimuje fotku v prehliadači ešte pred uploadom.
  * Mobilné fotky majú bežne 5–15 MB — po zmenšení na max 1600 px
  * a JPEG ~0.82 z nich ostane ~200–400 kB, takže upload prejde aj
- * cez pomalé mobilné pripojenie a limit servera (4,5 MB na Verceli).
+ * cez pomalé mobilné pripojenie a limit servera.
  */
+
+/** Rozpozná HEIC/HEIF podľa MIME typu alebo prípony (niektoré telefóny
+ *  posielajú prázdny/nesprávny file.type pre HEIC). */
+function isHeic(file: File): boolean {
+  const type = file.type.toLowerCase();
+  if (type === "image/heic" || type === "image/heif") return true;
+  const name = file.name.toLowerCase();
+  return name.endsWith(".heic") || name.endsWith(".heif");
+}
+
 export async function compressImage(
   file: File,
   maxDim = 1600,
@@ -11,6 +21,24 @@ export async function compressImage(
 ): Promise<File> {
   // GIF/SVG nechaj tak — canvas by zabil animáciu/vektor
   if (file.type === "image/gif" || file.type === "image/svg+xml") return file;
+
+  // HEIC/HEIF (typicky fotky z iPhonu) — prehliadač ho často nevie
+  // dekódovať cez createImageBitmap, takže ho najprv prekonvertujeme
+  // na JPEG pomocou heic2any (WASM dekóder, funguje všade).
+  if (isHeic(file)) {
+    try {
+      const heic2any = (await import("heic2any")).default;
+      const converted = await heic2any({ blob: file, toType: "image/jpeg", quality });
+      // heic2any môže vrátiť Blob alebo Blob[] (viacstránkové HEIC)
+      const blob = Array.isArray(converted) ? converted[0] : converted;
+      const name = file.name.replace(/\.(heic|heif)$/i, "") + ".jpg";
+      file = new File([blob], name, { type: "image/jpeg" });
+    } catch (e) {
+      console.error("HEIC konverzia zlyhala, skúšam poslať originál:", e);
+      // necháme prejsť ďalej — server to aspoň skúsi, hoci pravdepodobne
+      // skončí chybou "Nepodporovaný formát"
+    }
+  }
 
   let bitmap: ImageBitmap;
   try {
