@@ -30,18 +30,7 @@
     "Eiche · Nuss · Buche",
     "Direkt aus der Säge",
     "Tischlerholz",
-    "Kirsche · Suar · Olive",
-    "Luftgetrocknet",
-    "Mooreiche",
-    "Esstische",
-    "Monolithen XXL",
-    "Querschnitte",
-    "Balken",
-    "Bretter",
-    "Uhren",
-    "Amerikanische Nuss",
-    "Wurzeln",
-    "Atypisch"
+    "Handgefertigt"
   ],
   "home": {
     "woodBadge": "Holz",
@@ -52,7 +41,6 @@
     "woodCtaSub": "Nach Art, Stärke und Oberfläche filtern. Alles auf Lager, sofort verfügbar.",
     "woodCtaBtn": "Zum Holz →",
     "furnitureTitle": "Maßmöbel",
-    "furnitureSub": "Neben Holz fertigen wir auch Möbel. Jedes Stück von Hand, aus dem Material Ihrer Wahl.",
     "hsBadge": "Kollektion",
     "hsTitle1": "Hand-",
     "hsTitle2": "gefertigt",

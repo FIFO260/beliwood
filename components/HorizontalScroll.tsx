@@ -3,7 +3,12 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { gsap, setupGsap, ScrollTrigger, prefersReducedMotion } from "@/components/fx/gsap";
+import {
+  gsap,
+  setupGsap,
+  ScrollTrigger,
+  prefersReducedMotion,
+} from "@/components/fx/gsap";
 import type { Product } from "@/lib/products";
 
 interface HScrollT {
@@ -15,11 +20,21 @@ interface HScrollT {
   categories: Record<string, string>;
 }
 
-function CardContent({ p, i, lang, t }: { p: Product; i: number; lang: string; t: HScrollT }) {
+function CardContent({
+  p,
+  i,
+  lang,
+  t,
+}: {
+  p: Product;
+  i: number;
+  lang: string;
+  t: HScrollT;
+}) {
   return (
     <Link
       href={`/${lang}/products/${p.id}`}
-      className="h-card card-shine group relative block flex-shrink-0 overflow-hidden"
+      className="h-card group relative block flex-shrink-0 overflow-hidden"
       style={{
         width: "clamp(240px, 72vw, 520px)",
         height: "clamp(280px, 55vh, 620px)",
@@ -48,7 +63,9 @@ function CardContent({ p, i, lang, t }: { p: Product; i: number; lang: string; t
           {p.name}
         </h3>
         <div className="mt-2 flex items-center justify-between">
-          <span className="font-display text-lg font-bold text-[#FFEDDF]">{p.price} €</span>
+          <span className="font-display text-lg font-bold text-[#FFEDDF]">
+            {p.price} €
+          </span>
           <span className="text-xs font-medium tracking-wider text-[#C5D86D] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             {t.view} →
           </span>
@@ -59,7 +76,15 @@ function CardContent({ p, i, lang, t }: { p: Product; i: number; lang: string; t
   );
 }
 
-export default function HorizontalScroll({ products, t, lang }: { products: Product[]; t: HScrollT; lang: string }) {
+export default function HorizontalScroll({
+  products,
+  t,
+  lang,
+}: {
+  products: Product[];
+  t: HScrollT;
+  lang: string;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -128,12 +153,24 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
           </p>
           <div className="flex items-end justify-between gap-4">
             <h2 className="font-display text-4xl font-bold leading-tight text-[#FFEDDF]">
-              {t.title1}<br />{t.title2}
+              {t.title1}
+              <br />
+              {t.title2}
             </h2>
             <span className="mb-1 flex shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-[#FFEDDF]/30">
               {t.scroll}
-              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              <svg
+                className="h-3 w-3"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </span>
           </div>
@@ -142,16 +179,31 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
         <div className="relative">
           <div
             className="flex flex-row gap-4 overflow-x-auto pb-10 pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch", scrollPaddingLeft: "1.5rem" }}
+            style={{
+              scrollSnapType: "x mandatory",
+              WebkitOverflowScrolling: "touch",
+              scrollPaddingLeft: "1.5rem",
+            }}
           >
             {products.map((p, i) => (
               <Link
                 key={p.id}
                 href={`/${lang}/products/${p.id}`}
                 className="relative block flex-shrink-0 overflow-hidden"
-                style={{ width: "72vw", height: "52vw", scrollSnapAlign: "start", scrollMarginLeft: i === 0 ? "1.5rem" : 0 }}
+                style={{
+                  width: "72vw",
+                  height: "52vw",
+                  scrollSnapAlign: "start",
+                  scrollMarginLeft: i === 0 ? "1.5rem" : 0,
+                }}
               >
-                <Image src={p.img} alt="" fill className="object-cover" sizes="72vw" />
+                <Image
+                  src={p.img}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="72vw"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0D1321]/90 via-[#0D1321]/10 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
                   <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#C5D86D]">
@@ -186,7 +238,9 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
             {t.badge}
           </p>
           <h2 className="font-display text-5xl font-bold leading-tight text-[#FFEDDF] lg:text-6xl">
-            {t.title1}<br />{t.title2}
+            {t.title1}
+            <br />
+            {t.title2}
           </h2>
           <p className="mt-3 text-sm text-[#FFEDDF]/30">{t.scroll}</p>
         </div>
@@ -206,7 +260,7 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
           ref={trackRef}
           className="flex h-full flex-row flex-nowrap items-end will-change-transform"
           style={{
-            paddingLeft: "clamp(220px, 32vw, 500px)",
+            paddingLeft: "clamp(40px, 5vw, 80px)",
             paddingRight: "8vw",
             paddingBottom: "80px",
             gap: "clamp(16px, 2vw, 32px)",
@@ -214,7 +268,7 @@ export default function HorizontalScroll({ products, t, lang }: { products: Prod
           }}
         >
           {products.map((p, i) => (
-            <CardContent key={p.id} p={p} i={i} lang={lang} t={t} />
+            <CardContent key={p.id} p={p} i={i} lang={lang} t={t} />  
           ))}
         </div>
 

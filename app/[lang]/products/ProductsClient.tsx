@@ -53,7 +53,7 @@ export default function ProductsClient({
       <PageHeader badge={t.badge} title={t.title} sub={t.sub} />
 
       <div className="border-b border-[#86615C]/20 bg-[#FFEDDF]">
-        <div className="max-w-7xl mx-auto px-6 flex gap-2 overflow-x-auto py-4">
+        <div className="max-w-[96rem] mx-auto px-6 flex gap-2 overflow-x-auto py-4">
           {categories.map((cat) => (
             <button
               key={cat.value}

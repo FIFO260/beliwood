@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPortfolioItems, savePortfolioItems } from "@/lib/db";
+import { getPortfolioItems, addPortfolioItem } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { validatePortfolioInput } from "@/lib/adminValidation";
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -13,10 +14,21 @@ export async function POST(req: NextRequest) {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const items = await getPortfolioItems();
   const body = await req.json();
-  const maxId = items.reduce((m, p) => Math.max(m, p.id), 0);
-  const newItem = { ...body, id: maxId + 1 };
-  await savePortfolioItems([...items, newItem]);
-  return NextResponse.json(newItem, { status: 201 });
+
+  const validationError = validatePortfolioInput(body);
+  if (validationError) {
+    return NextResponse.json({ error: validationError }, { status: 400 });
+  }
+
+  const created = await addPortfolioItem({
+    name: (body.name as string).trim(),
+    category: (body.category as string).trim(),
+    woodSpecies: (body.woodSpecies as string).trim(),
+    year: body.year,
+    description: body.description ?? "",
+    img: body.img ?? "",
+    featured: body.featured ?? false,
+  });
+  return NextResponse.json(created, { status: 201 });
 }

@@ -1,34 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
+import { createAdminToken } from "@/lib/adminAuth";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
-// --- In-memory rate limiter ---
-// Vercel serverless: each instance has its own Map; this limits burst attempts
-// within a single warm instance. Good enough for a single-admin site.
-const attempts = new Map<string, { count: number; resetAt: number }>();
-const MAX_ATTEMPTS = 10;       // per IP per window
-const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-
-function getClientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown"
-  );
-}
-
-function checkRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
-  const now = Date.now();
-  const rec = attempts.get(ip);
-  if (!rec || now > rec.resetAt) {
-    attempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return { allowed: true };
-  }
-  rec.count++;
-  if (rec.count > MAX_ATTEMPTS) {
-    return { allowed: false, retryAfter: Math.ceil((rec.resetAt - now) / 1000) };
-  }
-  return { allowed: true };
-}
+const MAX_ATTEMPTS = 10;         // pokusov o prihlásenie za okno
+const WINDOW_MS = 15 * 60 * 1000; // 15 minút
 
 function safeEqual(a: string, b: string): boolean {
   try {
@@ -46,7 +22,7 @@ function safeEqual(a: string, b: string): boolean {
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
-  const limit = checkRateLimit(ip);
+  const limit = checkRateLimit(`login:${ip}`, MAX_ATTEMPTS, WINDOW_MS);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Príliš veľa pokusov. Skúste neskôr." },
@@ -75,12 +51,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Nesprávne heslo" }, { status: 401 });
   }
 
-  // Reset attempts on successful login
-  attempts.delete(ip);
-
   const isProd = process.env.NODE_ENV === "production";
+  const token = createAdminToken();
+  if (!token) {
+    return NextResponse.json({ error: "Chyba konfigurácie servera" }, { status: 500 });
+  }
   const res = NextResponse.json({ ok: true });
-  res.cookies.set("admin_token", expected, {
+  res.cookies.set("admin_token", token, {
     httpOnly: true,
     sameSite: "strict",
     secure: isProd,

@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminEmail, customerEmail, type OrderPayload, type OrderItem } from "@/lib/orderEmail";
 import { addOrder } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
+
+// Limit na objednávky: bráni skriptu spamovať endpoint (ktorý posiela e-maily
+// na ľubovoľnú adresu zadanú v "email" poli — bez limitu by šlo endpoint
+// zneužiť ako spam-relay na cudzie schránky cez náš Resend účet).
+const MAX_ORDERS = 5;             // objednávok za okno
+const WINDOW_MS = 15 * 60 * 1000; // 15 minút
 
 const isEmail = (v: unknown): v is string =>
   typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 254;
@@ -35,6 +42,15 @@ function validateItems(raw: unknown): OrderItem[] | null {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = checkRateLimit(`order:${ip}`, MAX_ORDERS, WINDOW_MS);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Príliš veľa objednávok. Skúste to o chvíľu znova." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfter) } },
+    );
+  }
+
   try {
     const body = (await req.json()) as Partial<OrderPayload>;
     const { email, items: rawItems } = body;

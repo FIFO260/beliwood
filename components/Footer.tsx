@@ -35,7 +35,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
       ref={ref}
       className="bg-[#0D1321] px-6 pb-10 pt-24 text-[#FFEDDF]/60"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-[96rem]">
         {/* Veľké CTA */}
         <div className="mb-20 border-b border-[#FFEDDF]/10 pb-16">
           <p

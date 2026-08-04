@@ -165,7 +165,7 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
             : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+        <div className="mx-auto flex h-16 max-w-[96rem] items-center justify-between px-6">
           <Link href={`/${lang}/`} className="relative z-50 flex items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.svg" alt="BeliWood" style={{ height: 36, width: 120 }} />

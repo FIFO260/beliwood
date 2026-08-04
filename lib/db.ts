@@ -1,17 +1,38 @@
-import fs from "fs/promises";
-import path from "path";
+// ============================================================
+// lib/db.ts — DATABÁZOVÉ FUNKCIE (Drizzle + Neon Postgres)
+// ============================================================
+// Tento súbor exportuje rovnaké funkcie ako pred migráciou
+// (getProducts, saveProducts, addOrder...) — zvyšok projektu
+// sa NEMUSÍ meniť. Len vnútri teraz používame Drizzle ORM
+// namiesto čítania JSON súborov.
+//
+// Drizzle ORM = "query builder" — píšeme TypeScript, on
+// to preloží na SQL. Žiadne "magic strings", full type safety.
+// ============================================================
+
+import { db } from "./db/index";
+import {
+  productsTable,
+  woodProductsTable,
+  portfolioItemsTable,
+  ordersTable,
+  homepageSettingsTable,
+} from "./db/schema";
+import { eq, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { put, list } from "@vercel/blob";
 import type { Product } from "./products";
 import type { WoodProduct } from "./wood";
 import type { PortfolioItem } from "./portfolio";
-import type { OrderPayload } from "./orderEmail";
+import type { OrderPayload, OrderItem } from "./orderEmail";
+
+// ─── TYPY ───────────────────────────────────────────────────
+// Rovnaké ako pred migráciou — externý kód ich stále importuje odtiaľto.
 
 export type OrderStatus = "new" | "confirmed" | "shipped" | "done";
 
 export interface Order extends OrderPayload {
   id: number;
-  createdAt: string;
+  createdAt: string; // ISO string, napr. "2024-08-03T10:00:00.000Z"
   status: OrderStatus;
 }
 
@@ -36,132 +57,282 @@ const defaultHomepageSettings: HomepageSettings = {
   about: { badge: "", title: "", p1: "", p2: "", link: "", img: "" },
 };
 
-/** Po zmene dát prestav statické stránky, nech verejný web ukáže nový produkt. */
+// ─── HELPER ─────────────────────────────────────────────────
+
+/** Po zmene dát prestav statické stránky (ISR cache). */
 function revalidatePublic() {
   try {
     revalidatePath("/", "layout");
   } catch {
-    // mimo request scope (build) — nevadí
+    // mimo request scope (build čas) — nevadí
   }
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
+// ─── PRODUCTS ───────────────────────────────────────────────
+// Predtým sme mali len saveProducts(celyZoznam) — pri KAŽDEJ
+// zmene (aj úprave jedného produktu) sa vymazala CELÁ tabuľka
+// a znova vložila. Fungovalo to, ale zbytočne to zaťažovalo DB
+// a ID sme si počítali ručne v JS (maxId + 1) namiesto toho,
+// aby ich generoval Postgres (serial) — pri súbežných zmenách
+// mohlo dôjsť ku kolízii ID. Teraz máme cielené funkcie, ktoré
+// menia/mažú len jeden konkrétny riadok.
 
-// Na Verceli je súborový systém read-only / efemérny — JSON dáta
-// musia žiť vo Vercel Blob. Lokálne sa ďalej používa priečinok data/.
-// Auth: klasický token, alebo nový OIDC flow (Vercel injektuje BLOB_STORE_ID
-// + VERCEL_OIDC_TOKEN a SDK si ich nájde samo)
-const useBlob = !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
-
-// URL blobu sa po prvom čítaní/zápise cachuje (list() je pomalší)
-const blobUrlCache = new Map<string, string>();
-
-async function readJson<T>(filename: string, fallback: () => Promise<T>): Promise<T> {
-  if (useBlob) {
-    try {
-      let url = blobUrlCache.get(filename);
-      if (!url) {
-        const { blobs } = await list({ prefix: `data/${filename}` });
-        const hit = blobs.find((b) => b.pathname === `data/${filename}`);
-        if (!hit) return fallback();
-        url = hit.url;
-        blobUrlCache.set(filename, url);
-      }
-      const res = await fetch(url, { next: { revalidate: 3600 } });
-      if (!res.ok) throw new Error(`Blob fetch ${res.status}`);
-      return (await res.json()) as T;
-    } catch (e) {
-      console.error(`readJson(${filename}) blob failed:`, e);
-      return fallback();
-    }
-  }
-
-  try {
-    const raw = await fs.readFile(path.join(DATA_DIR, filename), "utf8");
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback();
-  }
-}
-
-async function writeJson(filename: string, data: unknown): Promise<void> {
-  if (useBlob) {
-    const blob = await put(`data/${filename}`, JSON.stringify(data, null, 2), {
-      access: "public",
-      contentType: "application/json",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
-    blobUrlCache.set(filename, blob.url);
-    return;
-  }
-
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(path.join(DATA_DIR, filename), JSON.stringify(data, null, 2));
-}
-
+/**
+ * Načíta všetky produkty z DB zoradené podľa id.
+ * db.select().from(productsTable) = SELECT * FROM products ORDER BY id
+ */
 export async function getProducts(): Promise<Product[]> {
-  return readJson<Product[]>("products.json", async () => {
+  try {
+    const rows = await db.select().from(productsTable).orderBy(productsTable.id);
+    return rows as Product[];
+  } catch (e) {
+    console.error("getProducts zlyhala:", e);
+    // Fallback: vrátime statické dáta z products.ts
     const { products } = await import("./products");
     return products;
-  });
+  }
 }
 
-export async function saveProducts(products: Product[]): Promise<void> {
-  await writeJson("products.json", products);
-  revalidatePublic();
+/** Nájde jeden produkt podľa id — používa sa napr. pri UPDATE, aby sme vedeli starý obrázok. */
+export async function getProductById(id: number): Promise<Product | null> {
+  const [row] = await db.select().from(productsTable).where(eq(productsTable.id, id));
+  return (row as Product) ?? null;
 }
+
+/** Pridá nový produkt. Postgres sám vygeneruje "id" (serial). */
+export async function addProduct(data: Omit<Product, "id">): Promise<Product> {
+  const [row] = await db.insert(productsTable).values(data).returning();
+  revalidatePublic();
+  return row as Product;
+}
+
+/** Upraví jeden produkt podľa id (cielený UPDATE, nie prepis celej tabuľky). */
+export async function updateProduct(
+  id: number,
+  data: Partial<Omit<Product, "id">>,
+): Promise<Product | null> {
+  const [row] = await db.update(productsTable).set(data).where(eq(productsTable.id, id)).returning();
+  revalidatePublic();
+  return (row as Product) ?? null;
+}
+
+/** Vymaže jeden produkt podľa id. Vráti vymazaný riadok (kvôli zmazaniu jeho obrázka). */
+export async function deleteProduct(id: number): Promise<Product | null> {
+  const [row] = await db.delete(productsTable).where(eq(productsTable.id, id)).returning();
+  revalidatePublic();
+  return (row as Product) ?? null;
+}
+
+// ─── WOOD PRODUCTS ──────────────────────────────────────────
 
 export async function getWoodProducts(): Promise<WoodProduct[]> {
-  return readJson<WoodProduct[]>("wood.json", async () => {
-    const { woodProducts } = await import("./wood");
-    return woodProducts;
-  });
+  const rows = await db.select().from(woodProductsTable).orderBy(woodProductsTable.id);
+  return rows as unknown as WoodProduct[];
 }
 
-export async function saveWoodProducts(products: WoodProduct[]): Promise<void> {
-  await writeJson("wood.json", products);
-  revalidatePublic();
+export async function getWoodProductById(id: number): Promise<WoodProduct | null> {
+  const [row] = await db.select().from(woodProductsTable).where(eq(woodProductsTable.id, id));
+  return (row as unknown as WoodProduct) ?? null;
 }
+
+export async function addWoodProduct(data: Omit<WoodProduct, "id">): Promise<WoodProduct> {
+  const [row] = await db.insert(woodProductsTable).values(data).returning();
+  revalidatePublic();
+  return row as unknown as WoodProduct;
+}
+
+export async function updateWoodProduct(
+  id: number,
+  data: Partial<Omit<WoodProduct, "id">>,
+): Promise<WoodProduct | null> {
+  const [row] = await db.update(woodProductsTable).set(data).where(eq(woodProductsTable.id, id)).returning();
+  revalidatePublic();
+  return (row as unknown as WoodProduct) ?? null;
+}
+
+export async function deleteWoodProduct(id: number): Promise<WoodProduct | null> {
+  const [row] = await db.delete(woodProductsTable).where(eq(woodProductsTable.id, id)).returning();
+  revalidatePublic();
+  return (row as unknown as WoodProduct) ?? null;
+}
+
+// ─── PORTFOLIO ──────────────────────────────────────────────
 
 export async function getPortfolioItems(): Promise<PortfolioItem[]> {
-  return readJson<PortfolioItem[]>("portfolio.json", async () => {
-    const { portfolioItems } = await import("./portfolio");
-    return portfolioItems;
-  });
+  const rows = await db.select().from(portfolioItemsTable).orderBy(portfolioItemsTable.id);
+  return rows as unknown as PortfolioItem[];
 }
 
-export async function savePortfolioItems(items: PortfolioItem[]): Promise<void> {
-  await writeJson("portfolio.json", items);
-  revalidatePublic();
+export async function getPortfolioItemById(id: number): Promise<PortfolioItem | null> {
+  const [row] = await db.select().from(portfolioItemsTable).where(eq(portfolioItemsTable.id, id));
+  return (row as unknown as PortfolioItem) ?? null;
 }
+
+export async function addPortfolioItem(data: Omit<PortfolioItem, "id">): Promise<PortfolioItem> {
+  const [row] = await db.insert(portfolioItemsTable).values(data).returning();
+  revalidatePublic();
+  return row as unknown as PortfolioItem;
+}
+
+export async function updatePortfolioItem(
+  id: number,
+  data: Partial<Omit<PortfolioItem, "id">>,
+): Promise<PortfolioItem | null> {
+  const [row] = await db.update(portfolioItemsTable).set(data).where(eq(portfolioItemsTable.id, id)).returning();
+  revalidatePublic();
+  return (row as unknown as PortfolioItem) ?? null;
+}
+
+export async function deletePortfolioItem(id: number): Promise<PortfolioItem | null> {
+  const [row] = await db.delete(portfolioItemsTable).where(eq(portfolioItemsTable.id, id)).returning();
+  revalidatePublic();
+  return (row as unknown as PortfolioItem) ?? null;
+}
+
+// ─── HOMEPAGE SETTINGS ──────────────────────────────────────
 
 export async function getHomepageSettings(): Promise<HomepageSettings> {
-  return readJson<HomepageSettings>("homepage.json", async () => defaultHomepageSettings);
+  // Čítame riadok s id=1 (jediný riadok v tabuľke)
+  // try/catch: ak Neon má cold-start alebo sieťový výpadok, vrátime defaults
+  try {
+    const rows = await db
+      .select()
+      .from(homepageSettingsTable)
+      .where(eq(homepageSettingsTable.id, 1));
+
+    if (rows.length === 0) return defaultHomepageSettings;
+
+    const r = rows[0];
+    return {
+      featuredWoodIds:    (r.featuredWoodIds as number[])  ?? [],
+      showcaseProductIds: (r.showcaseProductIds as number[]) ?? [],
+      stats:              (r.stats as number[])             ?? [10, 5, 100, 200],
+      about:              (r.about as HomepageSettings["about"]) ?? defaultHomepageSettings.about,
+    };
+  } catch (e) {
+    console.error("getHomepageSettings zlyhala:", e);
+    return defaultHomepageSettings;
+  }
 }
 
 export async function saveHomepageSettings(settings: HomepageSettings): Promise<void> {
-  await writeJson("homepage.json", settings);
+  // INSERT ... ON CONFLICT DO UPDATE = "upsert"
+  // Ak riadok s id=1 neexistuje → vloží ho.
+  // Ak existuje → aktualizuje hodnoty.
+  await db
+    .insert(homepageSettingsTable)
+    .values({ id: 1, ...settings })
+    .onConflictDoUpdate({
+      target: homepageSettingsTable.id,
+      set: {
+        featuredWoodIds:    settings.featuredWoodIds,
+        showcaseProductIds: settings.showcaseProductIds,
+        stats:              settings.stats,
+        about:              settings.about,
+      },
+    });
   revalidatePublic();
 }
 
+// ─── ORDERS ─────────────────────────────────────────────────
+
+/**
+ * Načíta všetky objednávky zoradené od najnovšej (DESC).
+ * desc(ordersTable.createdAt) = ORDER BY created_at DESC
+ */
 export async function getOrders(): Promise<Order[]> {
-  return readJson<Order[]>("orders.json", async () => []);
+  const rows = await db
+    .select()
+    .from(ordersTable)
+    .orderBy(desc(ordersTable.createdAt));
+
+  return rows.map((r) => ({
+    id:        r.id,
+    createdAt: r.createdAt.toISOString(), // Date objekt → ISO string
+    status:    r.status,
+    // customerName v DB → name v TypeScript interface (OrderPayload)
+    name:      r.customerName,
+    email:     r.email,
+    phone:     r.phone ?? undefined,
+    street:    r.street,
+    city:      r.city,
+    zip:       r.zip,
+    note:      r.note ?? undefined,
+    items:     r.items as OrderItem[],
+    total:     r.total,
+  }));
 }
 
+/**
+ * Uloží zmenený zoznam objednávok.
+ * Volá sa pri: zmene statusu objednávky, mazaní objednávky.
+ *
+ * NEPOUŽÍVAME delete+insert (to by resetovalo auto-increment sekvenciu).
+ * Namiesto toho: smart diff — čo chýba → DELETE, čo ostalo → UPDATE status.
+ */
 export async function saveOrders(orders: Order[]): Promise<void> {
-  await writeJson("orders.json", orders);
+  await db.transaction(async (tx) => {
+    // Načítaj aktuálne ID z DB
+    const existing = await tx
+      .select({ id: ordersTable.id })
+      .from(ordersTable);
+    const existingIds = new Set(existing.map((r) => r.id));
+    const newIds      = new Set(orders.map((o) => o.id));
+
+    // Vymaž objednávky ktoré nie sú v novom zozname (DELETE)
+    for (const id of existingIds) {
+      if (!newIds.has(id)) {
+        await tx.delete(ordersTable).where(eq(ordersTable.id, id));
+      }
+    }
+
+    // Aktualizuj status existujúcich objednávok (UPDATE)
+    for (const order of orders) {
+      if (existingIds.has(order.id)) {
+        await tx
+          .update(ordersTable)
+          .set({ status: order.status })
+          .where(eq(ordersTable.id, order.id));
+      }
+    }
+    // Nové objednávky sa NEVKLADAJÚ tu — na to je addOrder()
+  });
 }
 
+/**
+ * Pridá novú objednávku.
+ * Postgres sám vygeneruje id (serial) a created_at (defaultNow).
+ * .returning() = vráti vložený riadok vrátane vygenerovaného id.
+ */
 export async function addOrder(payload: OrderPayload): Promise<Order> {
-  const orders = await getOrders();
-  const maxId = orders.reduce((m, o) => Math.max(m, o.id), 0);
-  const order: Order = {
-    ...payload,
-    id: maxId + 1,
-    createdAt: new Date().toISOString(),
-    status: "new",
+  const [inserted] = await db
+    .insert(ordersTable)
+    .values({
+      customerName: payload.name,
+      email:        payload.email,
+      phone:        payload.phone,
+      street:       payload.street,
+      city:         payload.city,
+      zip:          payload.zip,
+      note:         payload.note,
+      items:        payload.items,
+      total:        payload.total,
+      status:       "new",
+    })
+    .returning(); // ← vráti celý vložený riadok
+
+  return {
+    id:        inserted.id,
+    createdAt: inserted.createdAt.toISOString(),
+    status:    inserted.status,
+    name:      inserted.customerName,
+    email:     inserted.email,
+    phone:     inserted.phone ?? undefined,
+    street:    inserted.street,
+    city:      inserted.city,
+    zip:       inserted.zip,
+    note:      inserted.note ?? undefined,
+    items:     inserted.items as OrderItem[],
+    total:     inserted.total,
   };
-  await saveOrders([order, ...orders]);
-  return order;
 }

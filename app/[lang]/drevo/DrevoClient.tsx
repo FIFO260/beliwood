@@ -201,7 +201,7 @@ export default function DrevoClient({
       <PageHeader badge={t.badge} title={t.title} sub={t.sub} />
 
       <div className="bg-[#FFEDDF] min-h-screen">
-        <div className="max-w-7xl mx-auto px-6 py-10">
+        <div className="max-w-[96rem] mx-auto px-6 py-10">
           <div className="flex flex-col lg:flex-row gap-10">
             <aside className="lg:w-64 flex-shrink-0">
               <button

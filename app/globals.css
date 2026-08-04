@@ -165,9 +165,9 @@ button:hover > .btn-label > span {
   to   { transform: translateX(-33.333%); }
 }
 .marquee-track {
-  animation: marquee 40s linear infinite;
-  width: max-content;
-  will-change: transform;
+  width: 100%;
+  justify-content: center;
+  flex-wrap: nowrap;
 }
 
 /* ── Obrázkové karty: shine sweep pri hoveri ─────────────────── */

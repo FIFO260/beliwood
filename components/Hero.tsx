@@ -132,7 +132,7 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
 
           <h1
             ref={headingRef}
-            className="mb-7 font-display text-6xl font-bold leading-[0.98] text-[#FFEDDF] md:text-8xl lg:text-9xl"
+            className="mb-7 font-display text-6xl font-bold leading-[1.2] text-[#FFEDDF] md:text-8xl lg:text-9xl"
           >
             {t.line1}{" "}
             <em className="italic text-[#C5D86D]">{t.line2}</em>

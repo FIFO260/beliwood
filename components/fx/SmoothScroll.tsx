@@ -34,15 +34,14 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       document.documentElement.classList.add("fx-anim");
     }
 
+    const isDesktop = window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches;
     const smoother = ScrollSmoother.create({
       wrapper: wrapperRef.current!,
       content: contentRef.current!,
-      smooth: 1,
+      smooth: 1.4,
       effects: true,
       smoothTouch: false,
-      // normalizeScroll preberá celý scroll do JS — na desktope to pridáva
-      // latenciu navyše; necháme natívny scroll a len ho doháňame
-      normalizeScroll: false,
+      normalizeScroll: isDesktop,
     });
     window.__smoother = smoother;
 

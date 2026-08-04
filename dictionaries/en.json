@@ -30,18 +30,7 @@
     "Oak · Walnut · Beech",
     "Direct from sawmill",
     "Joinery wood",
-    "Cherry · Suar · Olive",
-    "Air dried",
-    "Bog oak",
-    "Dining tables",
-    "Monoliths XXL",
-    "Cross cuts",
-    "Beams",
-    "Planks",
-    "Clocks",
-    "American walnut",
-    "Roots",
-    "Atypical"
+    "Handmade"
   ],
   "home": {
     "woodBadge": "Wood",
@@ -52,7 +41,6 @@
     "woodCtaSub": "Filter by species, thickness and finish. All in stock, available immediately.",
     "woodCtaBtn": "Go to wood →",
     "furnitureTitle": "Custom furniture",
-    "furnitureSub": "Besides wood, we also make furniture. Each piece by hand, from the material of your choice.",
     "hsBadge": "Collection",
     "hsTitle1": "Hand-",
     "hsTitle2": "crafted",

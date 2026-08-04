@@ -30,18 +30,7 @@
     "Dąb · Orzech · Buk",
     "Prosto z tartaku",
     "Drewno stolarskie",
-    "Czereśnia · Suar · Oliwa",
-    "Suszone powietrzem",
-    "Dąb szypułkowy",
-    "Stoły jadalniowe",
-    "Monolity XXL",
-    "Przekroje",
-    "Kantówki",
-    "Tarcica",
-    "Zegary",
-    "Orzech amerykański",
-    "Korzenie",
-    "Atypowe"
+    "Ręczna robota"
   ],
   "home": {
     "woodBadge": "Drewno",
@@ -52,7 +41,6 @@
     "woodCtaSub": "Filtruj według gatunku, grubości i powierzchni. Wszystko w magazynie, dostępne od razu.",
     "woodCtaBtn": "Przejdź do drewna →",
     "furnitureTitle": "Meble na wymiar",
-    "furnitureSub": "Oprócz drewna wytwarzamy również meble. Każdy egzemplarz ręcznie, z wybranego przez Ciebie materiału.",
     "hsBadge": "Kolekcja",
     "hsTitle1": "Ręcznie",
     "hsTitle2": "wykonane",

@@ -86,11 +86,13 @@ export default function CartPanel({ t, lang }: { t: CartT; lang: string }) {
                 />
               </svg>
               <p className="text-[#86615C] font-medium">{t.empty}</p>
-              <button onClick={closeCart}>
-                <Link href={`/${lang}/products`} className="text-[#C5D86D] text-sm font-semibold underline underline-offset-2">
-                  {t.browse}
-                </Link>
-              </button>
+              <Link
+                href={`/${lang}/products`}
+                onClick={closeCart}
+                className="text-[#C5D86D] text-sm font-semibold underline underline-offset-2"
+              >
+                {t.browse}
+              </Link>
             </div>
           ) : (
             <ul className="divide-y divide-[#86615C]/10">

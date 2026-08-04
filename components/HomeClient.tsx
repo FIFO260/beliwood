@@ -31,7 +31,6 @@ export default function HomeClient({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
-  const marqueeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setupGsap();
@@ -60,17 +59,6 @@ export default function HomeClient({
         });
       });
 
-      // ── Marquee reaguje na rýchlosť scrollu ───────────────────
-      // (len lacný skew transform; mutácia animationDuration nútila
-      // prehliadač prepočítavať CSS animáciu počas scrollu)
-      if (marqueeRef.current && !prefersReducedMotion()) {
-        const skewTo = gsap.quickTo(marqueeRef.current, "skewX", { duration: 0.5, ease: "power2.out" });
-        ScrollTrigger.create({
-          onUpdate: (self) => {
-            skewTo(gsap.utils.clamp(-8, 8, self.getVelocity() / 350));
-          },
-        });
-      }
     }, rootRef);
 
     return () => ctx.revert();
@@ -113,7 +101,7 @@ export default function HomeClient({
       <section className="border-t border-[#FFEDDF]/5 bg-[#0D1321] px-6 py-24">
         <div
           ref={statsRef}
-          className="mx-auto grid max-w-7xl grid-cols-2 gap-10 md:grid-cols-4"
+          className="mx-auto grid max-w-[96rem] grid-cols-2 gap-10 md:grid-cols-4"
           data-reveal="fade"
           data-children
           data-stagger="0.1"
@@ -134,8 +122,8 @@ export default function HomeClient({
 
       {/* ── Marquee ── */}
       <div className="overflow-hidden bg-[#C5D86D] py-3">
-        <div ref={marqueeRef} className="marquee-track flex gap-0 whitespace-nowrap" aria-hidden>
-          {[...marqueeItems, ...marqueeItems, ...marqueeItems].map((item, i) => (
+        <div className="marquee-track flex gap-0 whitespace-nowrap" aria-hidden>
+          {marqueeItems.map((item, i) => (
             <span
               key={i}
               className="inline-flex items-center gap-6 px-8 text-xs font-semibold uppercase tracking-[0.2em] text-[#0D1321]"
@@ -149,7 +137,7 @@ export default function HomeClient({
 
       {/* ── Drevo — karty ── */}
       <section className="bg-[#FFEDDF] px-6 py-28">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-[96rem]">
           <div className="mb-16 flex flex-wrap items-end justify-between gap-6">
             <div>
               <p
@@ -159,7 +147,7 @@ export default function HomeClient({
                 {dict.home.woodBadge}
               </p>
               <h2
-                className="mb-4 font-display text-4xl font-bold text-[#0D1321] md:text-6xl"
+                className="mb-4 font-display text-4xl font-bold leading-[1.15] text-[#0D1321] md:text-6xl"
                 data-reveal="lines"
               >
                 {dict.home.woodTitle}
@@ -255,7 +243,7 @@ export default function HomeClient({
         </div>
         <div className="relative mx-auto max-w-4xl text-center">
           <h2
-            className="mb-6 font-display text-4xl font-bold text-[#0D1321] md:text-6xl"
+            className="mb-6 font-display text-4xl font-bold leading-[1.15] text-[#0D1321] md:text-6xl"
             data-reveal="lines"
           >
             {dict.home.woodCtaTitle}
@@ -300,14 +288,21 @@ export default function HomeClient({
       <ProductGrid
         products={featured}
         title={dict.home.furnitureTitle}
-        subtitle={dict.home.furnitureSub}
         addToCartLabel={dict.products.addToCart}
         labels={{ categories: dict.labels.productCategories, view: dict.labels.view }}
       />
 
       {/* ── O nás ── */}
       <section id="about" className="overflow-hidden bg-[#FFEDDF] px-6 py-28">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-16 lg:grid-cols-2">
+        <div className="mx-auto max-w-[96rem]">
+          <h2
+            className="mb-10 font-display text-4xl font-bold leading-[1.15] text-[#0D1321] md:text-6xl"
+            data-reveal="lines"
+          >
+            {about.badge}
+          </h2>
+        </div>
+        <div className="mx-auto grid max-w-[96rem] grid-cols-1 items-center gap-16 lg:grid-cols-2">
           <div
             className="relative aspect-[4/3] overflow-hidden"
             data-reveal="clip"
@@ -325,12 +320,6 @@ export default function HomeClient({
           </div>
 
           <div className="space-y-6">
-            <p
-              className="font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-[#86615C]"
-              data-reveal="fade"
-            >
-              {about.badge}
-            </p>
             <h2
               className="font-display text-4xl font-bold leading-tight text-[#0D1321] md:text-5xl"
               data-reveal="lines"

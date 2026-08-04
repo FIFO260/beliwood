@@ -93,7 +93,7 @@ export default function WoodDetailClient({
 
   return (
     <div className="min-h-screen bg-[#FFEDDF] px-6 pb-20 pt-24">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-[96rem]">
         <nav className="mb-10 flex items-center gap-2 text-sm text-[#86615C]">
           <Link href={`/${lang}/`} className="transition-colors hover:text-[#0D1321]">{detailT.home}</Link>
           <span>/</span>

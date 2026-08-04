@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPortfolioItems, savePortfolioItems } from "@/lib/db";
+import { getPortfolioItemById, updatePortfolioItem, deletePortfolioItem } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { validatePortfolioInput } from "@/lib/adminValidation";
+import { deleteUploadedImage } from "@/lib/uploads";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdminAuthenticated())) {
@@ -8,13 +10,34 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   }
   const { id } = await params;
   const numId = parseInt(id);
-  const items = await getPortfolioItems();
-  const idx = items.findIndex((p) => p.id === numId);
-  if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const update = await req.json();
-  items[idx] = { ...items[idx], ...update, id: numId };
-  await savePortfolioItems(items);
-  return NextResponse.json(items[idx]);
+  if (!Number.isInteger(numId)) {
+    return NextResponse.json({ error: "Neplatné id" }, { status: 400 });
+  }
+
+  const body = await req.json();
+  const validationError = validatePortfolioInput(body);
+  if (validationError) {
+    return NextResponse.json({ error: validationError }, { status: 400 });
+  }
+
+  const existing = await getPortfolioItemById(numId);
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  const updated = await updatePortfolioItem(numId, {
+    name: (body.name as string).trim(),
+    category: (body.category as string).trim(),
+    woodSpecies: (body.woodSpecies as string).trim(),
+    year: body.year,
+    description: body.description ?? "",
+    img: body.img ?? "",
+    featured: body.featured ?? false,
+  });
+
+  if (existing.img && updated && existing.img !== updated.img) {
+    await deleteUploadedImage(existing.img);
+  }
+
+  return NextResponse.json(updated);
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -22,11 +45,15 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
-  const items = await getPortfolioItems();
-  const filtered = items.filter((p) => p.id !== parseInt(id));
-  if (filtered.length === items.length) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const numId = parseInt(id);
+  if (!Number.isInteger(numId)) {
+    return NextResponse.json({ error: "Neplatné id" }, { status: 400 });
   }
-  await savePortfolioItems(filtered);
+
+  const deleted = await deletePortfolioItem(numId);
+  if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  await deleteUploadedImage(deleted.img);
+
   return NextResponse.json({ ok: true });
 }

@@ -19,7 +19,7 @@
   },
   "statsLabels": [
     "Druhov dreva",
-    "Na trhu",
+    "Rokov na trhu",
     "Prírodné materiály",
     "Spokojných zákazníkov"
   ],
@@ -30,18 +30,7 @@
     "Dub · Orech · Buk",
     "Priamo z pily",
     "Stolárske drevo",
-    "Čerešňa · Suar · Oliva",
-    "Vzduchosuché",
-    "Dub bahenný",
-    "Jedálenské stoly",
-    "Monolity XXL",
-    "Priečne rezy",
-    "Hranoly",
-    "Foršty",
-    "Hodiny",
-    "Orech americký",
-    "Korene",
-    "Atyp"
+    "Ručná výroba"
   ],
   "home": {
     "woodBadge": "Drevo",
@@ -52,7 +41,6 @@
     "woodCtaSub": "Filtrujte podľa druhu, hrúbky a povrchu. Všetko skladom, dostupné ihneď.",
     "woodCtaBtn": "Prejsť na drevo →",
     "furnitureTitle": "Nábytok na mieru",
-    "furnitureSub": "Okrem dreva vyrábame aj nábytok. Každý kus ručne, z materiálu, ktorý si vyberiete.",
     "hsBadge": "Kolekcia",
     "hsTitle1": "Ručne",
     "hsTitle2": "vyrobené",

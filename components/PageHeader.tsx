@@ -27,7 +27,7 @@ export default function PageHeader({
 
   return (
     <div ref={ref} className="relative overflow-hidden bg-[#0D1321] px-6 pb-16 pt-36 md:px-16 lg:px-24">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-[96rem]">
         <p
           className="mb-4 flex items-center gap-3 font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-[#C5D86D]"
           data-reveal="fade"
@@ -36,7 +36,7 @@ export default function PageHeader({
           {badge}
         </p>
         <h1
-          className="mb-5 font-display text-5xl font-bold leading-[1.12] text-[#FFEDDF] md:text-7xl"
+          className="mb-5 font-display text-5xl font-bold leading-[1.2] text-[#FFEDDF] md:text-7xl"
           data-reveal="chars"
           data-stagger="0.012"
         >

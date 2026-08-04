@@ -73,7 +73,7 @@ export default function ProductDetailClient({
 
   return (
     <div className="min-h-screen bg-[#FFEDDF] pt-24 pb-20 px-6">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-[96rem] mx-auto">
         <nav className="flex items-center gap-2 text-sm text-[#86615C] mb-10">
           <Link href={`/${lang}/`} className="hover:text-[#0D1321] transition-colors">
             {t.home}
