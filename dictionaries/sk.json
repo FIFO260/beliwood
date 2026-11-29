@@ -9,51 +9,44 @@
     "menuLabel": "Menu"
   },
   "hero": {
-    "tagline": "Priamo z pily · Komorovo sušené",
+    "tagline": "Ručná práca · Masívne drevo",
     "line1": "Masívne",
     "line2": "drevo",
-    "sub": "Predávame prírodné drevo — dosky, hranoly, živá hrana. Dub, orech, buk, javor a ďalšie druhy priamo od nás.",
+    "sub": "Ukážky ručnej práce z masívneho dreva — nábytok, drobné predmety a materiály.",
     "ctaWood": "Zobraziť drevo",
     "ctaFurniture": "Produkty z masívu",
     "scroll": "Scroll"
   },
-  "statsLabels": [
-    "Druhov dreva",
-    "Rokov na trhu",
-    "Prírodné materiály",
-    "Spokojných zákazníkov"
-  ],
   "marquee": [
-    "Masívne dosky",
+    "Masívne drevo",
     "Živá hrana",
-    "Komorovo sušené",
     "Dub · Orech · Buk",
-    "Priamo z pily",
-    "Stolárske drevo",
-    "Ručná výroba"
+    "Ručná práca",
+    "Nábytok",
+    "Drobné predmety"
   ],
   "home": {
     "woodBadge": "Drevo",
     "woodTitle": "Masívne dosky a hranoly",
-    "woodSub": "Komorovo sušené, certifikované drevo priamo od nás. Dub, orech, buk a ďalšie druhy.",
+    "woodSub": "Druhy dreva a materiály, z ktorých vznikajú výrobky BeliWood.",
     "naturalEdge": "Živá hrana",
-    "woodCtaTitle": "Nájdite správne drevo",
-    "woodCtaSub": "Filtrujte podľa druhu, hrúbky a povrchu. Všetko skladom, dostupné ihneď.",
+    "woodCtaTitle": "Prehľad materiálov",
+    "woodCtaSub": "Filtrujte podľa druhu, hrúbky a povrchu.",
     "woodCtaBtn": "Prejsť na drevo →",
-    "furnitureTitle": "Nábytok na mieru",
+    "furnitureTitle": "Výrobky z masívu",
     "hsBadge": "Kolekcia",
     "hsTitle1": "Ručne",
     "hsTitle2": "vyrobené",
     "hsScroll": "Scrollujte →",
     "aboutBadge": "O nás",
-    "aboutTitle": "Remeslo odovzdávané\nz generácie na generáciu",
-    "aboutP1": "BeliWood vznikol z lásky k drevu a tradičnému remeselníctvu. Každý náš výrobok prechádza rukami skúsených stolárov, ktorí rešpektujú prirodzenosť materiálu.",
-    "aboutP2": "Nepoužívame lacné náhradky — len masívne drevo, prírodné oleje a vosky. Výsledkom je nábytok, ktorý starne krásne a vydrží celé generácie.",
-    "aboutLink": "Naša kolekcia →"
+    "aboutTitle": "Ručná práca\nz masívneho dreva",
+    "aboutP1": "BeliWood je ručná práca z masívneho dreva. Viac o tom, ako vznikajú jednotlivé kusy, tu čoskoro doplníme.",
+    "aboutP2": "Na tejto stránke nájdete ukážky hotových prác a materiálov.",
+    "aboutLink": "Pozrieť práce →"
   },
   "products": {
     "badge": "Kolekcia",
-    "title": "Naše produkty",
+    "title": "Výrobky",
     "sub": "Každý kus ručne vyrobený s láskou k drevu a remeselnej dokonalosti.",
     "all": "Všetko",
     "catFurniture": "Nábytok",
@@ -66,8 +59,8 @@
   },
   "wood": {
     "badge": "Masívne drevo",
-    "title": "Predaj dreva",
-    "sub": "Masívne dosky a hranoly priamo zo zásoby. Dubové, orechové, bukové a ďalšie dreviny — sušené aj čerstvé, v rôznych rozmeroch.",
+    "title": "Materiály",
+    "sub": "Prehľad druhov dreva a materiálov — dosky, hranoly a živá hrana v rôznych rozmeroch.",
     "filters": "Filtre",
     "clearAll": "Zrušiť všetky filtre",
     "clearCount": "Zrušiť filtre",
@@ -140,7 +133,7 @@
   "kolekcia": {
     "badge": "Portfolio",
     "title": "Ručne vyrobené\nz nášho dreva",
-    "sub": "Každý kus vznikol priamo v našej dielni — z dreva, ktoré sami sušíme a predávame. Remeslo viditeľné na každom detaile.",
+    "sub": "Výber hotových prác z masívneho dreva.",
     "madeFrom": "Vyrobené z"
   },
   "checkout": {
@@ -185,7 +178,7 @@
     "viewDetail": "Zobraziť detail"
   },
   "footer": {
-    "tagline": "Ručne vyrábaný drevený nábytok a doplnky s dôrazom na kvalitu materiálov a remeselnú dokonalosť.",
+    "tagline": "Ručne vyrábaný drevený nábytok a doplnky z masívneho dreva.",
     "navTitle": "Navigácia",
     "home": "Domov",
     "products": "Produkty",
@@ -193,7 +186,7 @@
     "order": "Objednávka",
     "contactTitle": "Kontakt",
     "rights": "Všetky práva vyhradené.",
-    "bottomTag": "Ručná výroba · Prírodné materiály · Slovenská kvalita",
+    "bottomTag": "Ručná výroba · Masívne drevo",
     "privacy": "Ochrana osobných údajov"
   },
   "privacy": {

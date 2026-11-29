@@ -9,51 +9,44 @@
     "menuLabel": "Menu"
   },
   "hero": {
-    "tagline": "Direct from sawmill · Kiln dried",
+    "tagline": "Handmade · Solid wood",
     "line1": "Solid",
     "line2": "wood",
-    "sub": "We sell natural wood — boards, beams, live edge. Oak, walnut, beech, maple and more, directly from us.",
+    "sub": "Examples of handmade work in solid wood — furniture, small objects and materials.",
     "ctaWood": "Browse wood",
     "ctaFurniture": "Custom furniture",
     "scroll": "Scroll"
   },
-  "statsLabels": [
-    "Wood species",
-    "Years in business",
-    "Natural materials",
-    "Happy customers"
-  ],
   "marquee": [
-    "Solid boards",
+    "Solid wood",
     "Live edge",
-    "Kiln dried",
     "Oak · Walnut · Beech",
-    "Direct from sawmill",
-    "Joinery wood",
-    "Handmade"
+    "Handmade",
+    "Furniture",
+    "Small objects"
   ],
   "home": {
     "woodBadge": "Wood",
     "woodTitle": "Solid boards and beams",
-    "woodSub": "Kiln dried, certified wood directly from us. Oak, walnut, beech and other species.",
+    "woodSub": "Wood species and materials that BeliWood pieces are made from.",
     "naturalEdge": "Live edge",
-    "woodCtaTitle": "Find the right wood",
-    "woodCtaSub": "Filter by species, thickness and finish. All in stock, available immediately.",
+    "woodCtaTitle": "Materials overview",
+    "woodCtaSub": "Filter by species, thickness and finish.",
     "woodCtaBtn": "Go to wood →",
-    "furnitureTitle": "Custom furniture",
+    "furnitureTitle": "Solid wood pieces",
     "hsBadge": "Collection",
     "hsTitle1": "Hand-",
     "hsTitle2": "crafted",
     "hsScroll": "Scroll →",
     "aboutBadge": "About us",
-    "aboutTitle": "A craft passed down\nthrough generations",
-    "aboutP1": "BeliWood was born from a love of wood and traditional craftsmanship. Every product passes through the hands of skilled carpenters who respect the natural quality of the material.",
-    "aboutP2": "We use no cheap substitutes — only solid wood, natural oils and waxes. The result is furniture that ages beautifully and lasts for generations.",
-    "aboutLink": "Our collection →"
+    "aboutTitle": "Handmade\nin solid wood",
+    "aboutP1": "BeliWood is handmade work in solid wood. More about how each piece is made will be added here soon.",
+    "aboutP2": "On this site you will find examples of finished work and materials.",
+    "aboutLink": "See the work →"
   },
   "products": {
     "badge": "Collection",
-    "title": "Our products",
+    "title": "Pieces",
     "sub": "Every piece handcrafted with love for wood and craftsmanship.",
     "all": "All",
     "catFurniture": "Furniture",
@@ -66,8 +59,8 @@
   },
   "wood": {
     "badge": "Solid wood",
-    "title": "Wood for sale",
-    "sub": "Solid boards and beams from stock. Oak, walnut, beech and other species — dried and fresh, in various dimensions.",
+    "title": "Materials",
+    "sub": "An overview of wood species and materials — boards, beams and live edge in various sizes.",
     "filters": "Filters",
     "clearAll": "Clear all filters",
     "clearCount": "Clear filters",
@@ -140,7 +133,7 @@
   "kolekcia": {
     "badge": "Portfolio",
     "title": "Handcrafted\nfrom our wood",
-    "sub": "Every piece was made right in our workshop — from the wood we dry and sell ourselves. Craftsmanship visible in every detail.",
+    "sub": "A selection of finished work in solid wood.",
     "madeFrom": "Made from"
   },
   "checkout": {
@@ -185,7 +178,7 @@
     "viewDetail": "View detail"
   },
   "footer": {
-    "tagline": "Handcrafted wooden furniture and accessories with emphasis on material quality and craftsmanship.",
+    "tagline": "Handmade wooden furniture and accessories in solid wood.",
     "navTitle": "Navigation",
     "home": "Home",
     "products": "Products",
@@ -193,7 +186,7 @@
     "order": "Order",
     "contactTitle": "Contact",
     "rights": "All rights reserved.",
-    "bottomTag": "Handcrafted · Natural materials · Slovak quality",
+    "bottomTag": "Handmade · Solid wood",
     "privacy": "Privacy Policy"
   },
   "privacy": {

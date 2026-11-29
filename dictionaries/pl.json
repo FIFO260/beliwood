@@ -9,51 +9,44 @@
     "menuLabel": "Menu"
   },
   "hero": {
-    "tagline": "Prosto z tartaku · Suszone komorowo",
+    "tagline": "Praca ręczna · Lite drewno",
     "line1": "Masywne",
     "line2": "deski",
-    "sub": "Sprzedajemy naturalne drewno — deski, kantówki, żywa krawędź. Dąb, orzech, buk, klon i inne gatunki bezpośrednio od nas.",
+    "sub": "Przykłady ręcznie wykonanych prac z litego drewna — meble, drobne przedmioty i materiały.",
     "ctaWood": "Zobacz drewno",
     "ctaFurniture": "Meble na wymiar",
     "scroll": "Przewiń"
   },
-  "statsLabels": [
-    "Gatunków drewna",
-    "Lat na rynku",
-    "Naturalne materiały",
-    "Zadowolonych klientów"
-  ],
   "marquee": [
-    "Masywne deski",
+    "Lite drewno",
     "Żywa krawędź",
-    "Suszone komorowo",
     "Dąb · Orzech · Buk",
-    "Prosto z tartaku",
-    "Drewno stolarskie",
-    "Ręczna robota"
+    "Praca ręczna",
+    "Meble",
+    "Drobne przedmioty"
   ],
   "home": {
     "woodBadge": "Drewno",
     "woodTitle": "Masywne deski i kantówki",
-    "woodSub": "Suszone komorowo, certyfikowane drewno bezpośrednio od nas. Dąb, orzech, buk i inne gatunki.",
+    "woodSub": "Gatunki drewna i materiały, z których powstają prace BeliWood.",
     "naturalEdge": "Żywa krawędź",
-    "woodCtaTitle": "Znajdź odpowiednie drewno",
-    "woodCtaSub": "Filtruj według gatunku, grubości i powierzchni. Wszystko w magazynie, dostępne od razu.",
+    "woodCtaTitle": "Przegląd materiałów",
+    "woodCtaSub": "Filtruj według gatunku, grubości i powierzchni.",
     "woodCtaBtn": "Przejdź do drewna →",
-    "furnitureTitle": "Meble na wymiar",
+    "furnitureTitle": "Prace z litego drewna",
     "hsBadge": "Kolekcja",
     "hsTitle1": "Ręcznie",
     "hsTitle2": "wykonane",
     "hsScroll": "Przewiń →",
     "aboutBadge": "O nas",
-    "aboutTitle": "Rzemiosło przekazywane\nz pokolenia na pokolenie",
-    "aboutP1": "BeliWood powstał z miłości do drewna i tradycyjnego rzemiosła. Każdy nasz produkt przechodzi przez ręce doświadczonych stolarzy, którzy szanują naturalność materiału.",
-    "aboutP2": "Nie używamy tanich zamienników — tylko lite drewno, naturalne oleje i wosk. Efektem są meble, które pięknie się starzeją i wytrzymują całe pokolenia.",
-    "aboutLink": "Nasza kolekcja →"
+    "aboutTitle": "Praca ręczna\nz litego drewna",
+    "aboutP1": "BeliWood to ręczna praca z litego drewna. Więcej o tym, jak powstają poszczególne przedmioty, wkrótce tutaj dodamy.",
+    "aboutP2": "Na tej stronie znajdziesz przykłady gotowych prac i materiałów.",
+    "aboutLink": "Zobacz prace →"
   },
   "products": {
     "badge": "Kolekcja",
-    "title": "Nasze produkty",
+    "title": "Prace",
     "sub": "Każdy element wykonany ręcznie z miłością do drewna i rzemiosła.",
     "all": "Wszystko",
     "catFurniture": "Meble",
@@ -66,8 +59,8 @@
   },
   "wood": {
     "badge": "Lite drewno",
-    "title": "Sprzedaż drewna",
-    "sub": "Masywne deski i kantówki bezpośrednio z magazynu. Dębowe, orzechowe, bukowe i inne gatunki — suszone i świeże, w różnych wymiarach.",
+    "title": "Materiały",
+    "sub": "Przegląd gatunków drewna i materiałów — deski, kantówki i żywa krawędź w różnych wymiarach.",
     "filters": "Filtry",
     "clearAll": "Usuń wszystkie filtry",
     "clearCount": "Usuń filtry",
@@ -140,7 +133,7 @@
   "kolekcia": {
     "badge": "Portfolio",
     "title": "Ręcznie wykonane\nz naszego drewna",
-    "sub": "Każdy element powstał w naszym warsztacie — z drewna, które sami suszymy i sprzedajemy. Rzemiosło widoczne w każdym szczególe.",
+    "sub": "Wybór gotowych prac z litego drewna.",
     "madeFrom": "Wykonane z"
   },
   "checkout": {
@@ -185,7 +178,7 @@
     "viewDetail": "Zobacz szczegóły"
   },
   "footer": {
-    "tagline": "Ręcznie wytwarzane drewniane meble i akcesoria z naciskiem na jakość materiałów i doskonałość rzemieślniczą.",
+    "tagline": "Ręcznie wykonane drewniane meble i dodatki z litego drewna.",
     "navTitle": "Nawigacja",
     "home": "Strona główna",
     "products": "Produkty",
@@ -193,7 +186,7 @@
     "order": "Zamówienie",
     "contactTitle": "Kontakt",
     "rights": "Wszystkie prawa zastrzeżone.",
-    "bottomTag": "Ręczna produkcja · Naturalne materiały · Słowacka jakość",
+    "bottomTag": "Praca ręczna · Lite drewno",
     "privacy": "Polityka prywatności"
   },
   "privacy": {

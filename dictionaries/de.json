@@ -9,51 +9,44 @@
     "menuLabel": "Menü"
   },
   "hero": {
-    "tagline": "Direkt aus der Säge · Kammergetrocknet",
+    "tagline": "Handarbeit · Massivholz",
     "line1": "Massiv-",
     "line2": "holz",
-    "sub": "Wir verkaufen Naturholz — Bretter, Balken, Baumkante. Eiche, Nuss, Buche, Ahorn und weitere Arten direkt von uns.",
+    "sub": "Beispiele handgefertigter Arbeiten aus Massivholz — Möbel, kleine Objekte und Materialien.",
     "ctaWood": "Holz ansehen",
     "ctaFurniture": "Maßmöbel",
     "scroll": "Scrollen"
   },
-  "statsLabels": [
-    "Holzarten",
-    "Jahre am Markt",
-    "Natürliche Materialien",
-    "Zufriedene Kunden"
-  ],
   "marquee": [
-    "Massivbretter",
+    "Massivholz",
     "Baumkante",
-    "Kammergetrocknet",
     "Eiche · Nuss · Buche",
-    "Direkt aus der Säge",
-    "Tischlerholz",
-    "Handgefertigt"
+    "Handarbeit",
+    "Möbel",
+    "Kleine Objekte"
   ],
   "home": {
     "woodBadge": "Holz",
     "woodTitle": "Massivbretter und Balken",
-    "woodSub": "Kammergetrocknetes, zertifiziertes Holz direkt von uns. Eiche, Nuss, Buche und andere Arten.",
+    "woodSub": "Holzarten und Materialien, aus denen die Stücke von BeliWood entstehen.",
     "naturalEdge": "Baumkante",
-    "woodCtaTitle": "Das richtige Holz finden",
-    "woodCtaSub": "Nach Art, Stärke und Oberfläche filtern. Alles auf Lager, sofort verfügbar.",
+    "woodCtaTitle": "Materialübersicht",
+    "woodCtaSub": "Nach Art, Stärke und Oberfläche filtern.",
     "woodCtaBtn": "Zum Holz →",
-    "furnitureTitle": "Maßmöbel",
+    "furnitureTitle": "Stücke aus Massivholz",
     "hsBadge": "Kollektion",
     "hsTitle1": "Hand-",
     "hsTitle2": "gefertigt",
     "hsScroll": "Scrollen →",
     "aboutBadge": "Über uns",
-    "aboutTitle": "Ein Handwerk, das durch\nGenerationen weitergegeben wird",
-    "aboutP1": "BeliWood entstand aus der Liebe zum Holz und zum traditionellen Handwerk. Jedes unserer Produkte geht durch die Hände erfahrener Tischler, die die Natürlichkeit des Materials respektieren.",
-    "aboutP2": "Wir verwenden keine billigen Ersatzstoffe — nur Massivholz, natürliche Öle und Wachse. Das Ergebnis sind Möbel, die schön altern und Generationen überdauern.",
-    "aboutLink": "Unsere Kollektion →"
+    "aboutTitle": "Handarbeit\naus Massivholz",
+    "aboutP1": "BeliWood steht für Handarbeit aus Massivholz. Mehr darüber, wie die einzelnen Stücke entstehen, folgt hier in Kürze.",
+    "aboutP2": "Auf dieser Seite finden Sie Beispiele fertiger Arbeiten und Materialien.",
+    "aboutLink": "Arbeiten ansehen →"
   },
   "products": {
     "badge": "Kollektion",
-    "title": "Unsere Produkte",
+    "title": "Arbeiten",
     "sub": "Jedes Stück handgefertigt mit Liebe zum Holz und Handwerkskunst.",
     "all": "Alle",
     "catFurniture": "Möbel",
@@ -66,8 +59,8 @@
   },
   "wood": {
     "badge": "Massivholz",
-    "title": "Holzverkauf",
-    "sub": "Massivbretter und Balken direkt aus dem Lager. Eiche, Nuss, Buche und andere Arten — getrocknet und frisch, in verschiedenen Maßen.",
+    "title": "Materialien",
+    "sub": "Übersicht der Holzarten und Materialien — Bretter, Balken und Baumkante in verschiedenen Maßen.",
     "filters": "Filter",
     "clearAll": "Alle Filter löschen",
     "clearCount": "Filter löschen",
@@ -140,7 +133,7 @@
   "kolekcia": {
     "badge": "Portfolio",
     "title": "Handgefertigt\naus unserem Holz",
-    "sub": "Jedes Stück entstand direkt in unserer Werkstatt — aus Holz, das wir selbst trocknen und verkaufen. Handwerk, das in jedem Detail sichtbar ist.",
+    "sub": "Eine Auswahl fertiger Arbeiten aus Massivholz.",
     "madeFrom": "Hergestellt aus"
   },
   "checkout": {
@@ -185,7 +178,7 @@
     "viewDetail": "Detail ansehen"
   },
   "footer": {
-    "tagline": "Handgefertigte Holzmöbel und Zubehör mit Schwerpunkt auf Materialqualität und Handwerkskunst.",
+    "tagline": "Handgefertigte Holzmöbel und Accessoires aus Massivholz.",
     "navTitle": "Navigation",
     "home": "Startseite",
     "products": "Produkte",
@@ -193,7 +186,7 @@
     "order": "Bestellung",
     "contactTitle": "Kontakt",
     "rights": "Alle Rechte vorbehalten.",
-    "bottomTag": "Handgefertigt · Natürliche Materialien · Slowakische Qualität",
+    "bottomTag": "Handarbeit · Massivholz",
     "privacy": "Datenschutz"
   },
   "privacy": {

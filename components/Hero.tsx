@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { PLACEHOLDER_IMG } from "@/lib/placeholder";
 import dynamic from "next/dynamic";
 import { gsap, setupGsap, SplitText, prefersReducedMotion } from "@/components/fx/gsap";
 import { onSiteReady } from "@/components/fx/Preloader";
@@ -90,8 +91,11 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
     >
       {/* Pozadie s parallaxou (ScrollSmoother data-speed) */}
       <div className="absolute inset-0" data-speed="0.75">
+        {/* Predtým: fotka hotlinkovaná z cudzieho webu cswoods.com (autorské
+            práva + závislosť od cudzieho servera). Teraz lokálny zástupný vzor,
+            kým Filip nedodá vlastnú fotku diela. */}
         <Image
-          src="https://cswoods.com/cdn/shop/files/CSWDenverWarehouse.jpg?v=1646946963&width=2000"
+          src={PLACEHOLDER_IMG}
           alt=""
           fill
           className="scale-110 object-cover opacity-25"
