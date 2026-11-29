@@ -85,12 +85,13 @@ Steps
 - **Manual (Filip):** 🔴 **change `ADMIN_PASSWORD` in Vercel env** (if `beliwood2024` is or was the production password) + redeploy. Make a `pg_dump` backup (I'll give you the command; the URL from `.env.local` stays with you). In the admin, fix or delete the products with pens and the "AI" description, and clear the `about` texts if they contain invented text.
 
 ## Phase 1: foundation (branch `faza-1-zaklad`)
-0. ✅ **Hobby portfolio, task 1:** dictionaries without sales/service/company wording (empty already in JSON), "O mne", GDPR with operator Filip Kočiš in first person singular, processors Vercel + Neon, `lib/plural.ts` (count words via `Intl.PluralRules`).
-1. Impeccable: `npx impeccable install` → `/impeccable init` (`PRODUCT.md`: register brand/portfolio, users per SPEC §10) → `/impeccable hooks on`. **`DESIGN.md` waits for `docs/ref/`.**
-2. New IA + 301 redirects (in `next.config.ts` `redirects()`, permanent): `/:lang/products` → `/:lang/portfolio`, `/:lang/products/:id` → `/:lang/portfolio`, `/:lang/kolekcia` → `/:lang/portfolio`, `/:lang/drevo(/:id)` → `/:lang/materialy(/:id)`, `/:lang/gdpr` → `/:lang/ochrana-udajov`, `/:lang/checkout|success` → `/:lang`. New routes come with temporary content (old components without prices); the new nav lists Portfólio, Materiály, O mne, Kontakt.
-3. Placeholder component `components/Placeholder.tsx` (correct aspect ratio, `data-placeholder`; its look is a visual decision → asked in phase 2 rounds, until then the neutral phase 0 SVG) + a helper `lib/images.ts` `isPlaceholder()`.
-4. Fix `proxy.ts` Accept-Language parsing (q-values) + `<html lang>` from the route (root layout under `[lang]`, or `generateMetadata`; first read `node_modules/next/dist/docs/01-app/02-guides/internationalization.md`).
-- **DB:** none. **Risk:** redirect loops between `proxy.ts` and `redirects()` → test with `curl -I` for each old URL. **Acceptance:** every old URL → 301 → 200. Impeccable `PRODUCT.md` exists. **Manual:** approve the Impeccable install/hooks, answer `init`.
+Status 2026-11-29:
+0. ✅ **Hobby portfolio:** dictionaries without sales/service/company wording (empty already in JSON), "O mne", GDPR with operator Filip Kočiš in first person singular, processors Vercel + Neon, `lib/plural.ts`. Phone no longer public (Filip's decision).
+1. ✅ Impeccable 4.12.0 installed in the project (`.claude/skills`, `.claude/agents`; hooks only local in the git-ignored `settings.local.json`). ⏳ `/impeccable init` → `PRODUCT.md` — interactive, with Filip in a new session (the skill loads at session start).
+2. ✅ New IA with the **same slugs in all languages**: `/portfolio`, `/materialy(/[id])`, `/o-mne`, `/kontakt`, `/ochrana-udajov`; 308 redirects in `next.config.ts` (SPEC says 301 — Next 16 documents only 307/308). `/products/[id]` stays until phase 4, where products are merged into `portfolio_items` (Filip's decision).
+3. ⏸ Placeholder component — moved to phase 2 (its look is a visual decision for the question rounds).
+4. ✅ `<html lang>` from the route (root layout in `app/[lang]`, admin root layout + noindex, `global-not-found` with `experimental.globalNotFound`, `[lang]/not-found`); `proxy.ts` parses Accept-Language with q-values.
+- **To verify in Filip's production build:** in-page 404 (`notFound()`, e.g. `/sk/products/99999`) renders its text in the server HTML (in `next dev` the HTML was an empty shell, content came via the RSC payload).
 
 ## Phase 2: design system (branch `faza-2-dizajn-system`), ⛔ needs `docs/ref/`
 > **Design is planned together with Filip** (CLAUDE.md, SPEC §11). Phase 2 starts with rounds of multiple-choice questions: palette and shades, typography, layout of every page, hero, portfolio, animations and interactions, navigation, mobile. No visual decision and nothing written to `DESIGN.md` without his approval. This also applies to every later visual choice (incl. the look of the phase 0 placeholder, which is provisional).
