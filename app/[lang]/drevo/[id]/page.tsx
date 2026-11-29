@@ -1,7 +1,9 @@
 import { getDictionary } from "@/lib/i18n";
 import { getWoodProducts } from "@/lib/db";
 import WoodDetailClient from "./WoodDetailClient";
-import { locales, defaultLocale, type Locale } from "@/lib/i18n-config";
+import { notFound } from "next/navigation";
+import { langOrNotFound } from "@/lib/lang";
+import { publicWoodList } from "@/lib/publicData";
 
 export default async function WoodDetailPage({
   params,
@@ -9,14 +11,19 @@ export default async function WoodDetailPage({
   params: Promise<{ lang: string; id: string }>;
 }) {
   const { lang: rawLang, id } = await params;
-  const lang: Locale = (locales as readonly string[]).includes(rawLang)
-    ? (rawLang as Locale)
-    : defaultLocale;
-  const [woodProducts, dict] = await Promise.all([getWoodProducts(), getDictionary(lang)]);
-  const wood = woodProducts.find((w) => w.id === parseInt(id)) ?? null;
-  const related = wood
-    ? woodProducts.filter((w) => w.id !== wood.id && w.species === wood.species).slice(0, 3)
-    : [];
+  // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
+  const lang = langOrNotFound(rawLang);
+  const [allWood, dict] = await Promise.all([getWoodProducts(), getDictionary(lang)]);
+  // Bez ceny/SKU/skladu: props klientskeho komponentu sa zapisujú do HTML,
+  // takže by tam ceny ostali, aj keď sa nevykreslia (pozri lib/publicData.ts).
+  const woodProducts = publicWoodList(allWood);
+  // Number() namiesto parseInt() — dôvod je v products/[id]/page.tsx.
+  const wood = woodProducts.find((w) => w.id === Number(id));
+  // Neexistujúce drevo → 404, nie prázdna stránka so stavom 200.
+  if (!wood) notFound();
+  const related = woodProducts
+    .filter((w) => w.id !== wood.id && w.species === wood.species)
+    .slice(0, 3);
 
   return (
     <WoodDetailClient

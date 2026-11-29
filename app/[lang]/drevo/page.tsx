@@ -1,14 +1,17 @@
 import { getDictionary } from "@/lib/i18n";
 import { getWoodProducts } from "@/lib/db";
 import DrevoClient from "./DrevoClient";
-import { locales, defaultLocale, type Locale } from "@/lib/i18n-config";
+import { langOrNotFound } from "@/lib/lang";
+import { publicWoodList } from "@/lib/publicData";
 
 export default async function DrevoPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: rawLang } = await params;
-  const lang: Locale = (locales as readonly string[]).includes(rawLang)
-    ? (rawLang as Locale)
-    : defaultLocale;
-  const [woodProducts, dict] = await Promise.all([getWoodProducts(), getDictionary(lang)]);
+  // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
+  const lang = langOrNotFound(rawLang);
+  const [allWood, dict] = await Promise.all([getWoodProducts(), getDictionary(lang)]);
+  // Bez ceny/SKU/skladu: props klientskeho komponentu sa zapisujú do HTML,
+  // takže by tam ceny ostali, aj keď sa nevykreslia (pozri lib/publicData.ts).
+  const woodProducts = publicWoodList(allWood);
   return (
     <DrevoClient
       woodProducts={woodProducts}

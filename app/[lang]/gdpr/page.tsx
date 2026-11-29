@@ -1,12 +1,11 @@
 import { getDictionary } from "@/lib/i18n";
-import { locales, defaultLocale, type Locale } from "@/lib/i18n-config";
+import { langOrNotFound } from "@/lib/lang";
 import Link from "next/link";
 
 export default async function GdprPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: rawLang } = await params;
-  const lang: Locale = (locales as readonly string[]).includes(rawLang)
-    ? (rawLang as Locale)
-    : defaultLocale;
+  // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
+  const lang = langOrNotFound(rawLang);
   const dict = await getDictionary(lang);
   const t = dict.privacy;
 
