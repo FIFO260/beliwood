@@ -35,9 +35,13 @@ const nextConfig: NextConfig = {
     // Povolené externé domény pre next/image optimalizáciu.
     // V deve idú nahrané obrázky do public/uploads (lokálny súbor),
     // v produkcii (Vercel) do Vercel Blob — odtiaľ *.public.blob.vercel-storage.com.
+    //
+    // PREČO tu nie je images.unsplash.com ani cswoods.com (odstránené vo fáze 0):
+    // web nesmie zobrazovať cudzie ani stock fotky. Zoznam povolených domén je
+    // poistka — keby sa cudzia URL dostala do DB, next/image ju odmietne
+    // optimalizovať a nezobrazí ju. Pred odstránením bolo overené (read-only SQL),
+    // že žiadny riadok v DB na tieto domény neodkazuje.
     remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "cswoods.com" },
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
