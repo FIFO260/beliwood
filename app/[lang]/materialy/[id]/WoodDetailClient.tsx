@@ -98,7 +98,7 @@ export default function WoodDetailClient({
         <nav className="mb-10 flex items-center gap-2 text-sm text-[#86615C]">
           <Link href={`/${lang}/`} className="transition-colors hover:text-[#0D1321]">{detailT.home}</Link>
           <span>/</span>
-          <Link href={`/${lang}/drevo`} className="transition-colors hover:text-[#0D1321]">{navWood}</Link>
+          <Link href={`/${lang}/materialy`} className="transition-colors hover:text-[#0D1321]">{navWood}</Link>
           <span>/</span>
           <span className="font-medium text-[#0D1321]">{wood.label}</span>
         </nav>
@@ -190,7 +190,7 @@ export default function WoodDetailClient({
             <h2 className="mb-10 font-display text-3xl font-bold text-[#0D1321]">{detailT.related}</h2>
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((w) => (
-                <Link key={w.id} href={`/${lang}/drevo/${w.id}`} className="group block">
+                <Link key={w.id} href={`/${lang}/materialy/${w.id}`} className="group block">
                   <div className="card-shine relative mb-4 aspect-[4/3] overflow-hidden">
                     <Image
                       src={w.img}

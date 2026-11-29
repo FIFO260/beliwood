@@ -38,7 +38,7 @@ export default async function SuccessPage({ params }: { params: Promise<{ lang: 
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
-            href={`/${lang}/products`}
+            href={`/${lang}/portfolio`}
             className="inline-flex items-center justify-center gap-2 bg-[#C5D86D] text-[#0D1321] px-8 py-4 font-semibold text-sm tracking-wide hover:bg-[#d4e87c] transition-colors"
           >
             {t.continue}

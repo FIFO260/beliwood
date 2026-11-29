@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Impeccable (nainštalovaný skill a agenti) — cudzí, generovaný kód,
+    // nie súčasť webu. Lintovať ho nemá zmysel a jeho upozornenia by
+    // prekryli tie naše.
+    ".claude/**",
   ]),
 ]);
 

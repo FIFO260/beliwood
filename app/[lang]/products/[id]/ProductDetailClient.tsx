@@ -81,7 +81,7 @@ export default function ProductDetailClient({
           </Link>
           <span>/</span>
           <Link
-            href={`/${lang}/products`}
+            href={`/${lang}/portfolio`}
             className="hover:text-[#0D1321] transition-colors"
           >
             {t.products}

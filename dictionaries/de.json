@@ -1,12 +1,12 @@
 {
   "nav": {
     "home": "Startseite",
-    "wood": "Massivholz",
+    "wood": "Materialien",
     "kolekcia": "Portfolio",
-    "furniture": "Arbeiten",
     "about": "Über mich",
     "cartLabel": "",
-    "menuLabel": "Menü"
+    "menuLabel": "Menü",
+    "contact": "Kontakt"
   },
   "hero": {
     "tagline": "Handarbeit · Massivholz",
@@ -184,7 +184,7 @@
     "tagline": "Handgefertigte Holzmöbel und Accessoires aus Massivholz.",
     "navTitle": "Navigation",
     "home": "Startseite",
-    "products": "Arbeiten",
+    "products": "Portfolio",
     "about": "Über mich",
     "order": "",
     "contactTitle": "Kontakt",
@@ -222,5 +222,13 @@
     "title": "Seite nicht gefunden",
     "text": "Diese Adresse existiert nicht oder wurde verschoben.",
     "back": "Zur Startseite"
+  },
+  "contact": {
+    "badge": "Kontakt",
+    "title": "Schreiben Sie mir",
+    "intro": "Haben Sie eine Frage zu einer Arbeit oder zum Holz? Schreiben Sie mir eine E-Mail.",
+    "emailLabel": "E-Mail",
+    "regionLabel": "Ort",
+    "region": "Slowakei"
   }
 }

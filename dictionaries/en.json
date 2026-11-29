@@ -1,12 +1,12 @@
 {
   "nav": {
     "home": "Home",
-    "wood": "Solid Wood",
+    "wood": "Materials",
     "kolekcia": "Portfolio",
-    "furniture": "Pieces",
     "about": "About me",
     "cartLabel": "",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "contact": "Contact"
   },
   "hero": {
     "tagline": "Handmade · Solid wood",
@@ -184,7 +184,7 @@
     "tagline": "Handmade wooden furniture and accessories in solid wood.",
     "navTitle": "Navigation",
     "home": "Home",
-    "products": "Pieces",
+    "products": "Portfolio",
     "about": "About me",
     "order": "",
     "contactTitle": "Contact",
@@ -222,5 +222,13 @@
     "title": "Page not found",
     "text": "This address does not exist or has been moved.",
     "back": "Back to home"
+  },
+  "contact": {
+    "badge": "Contact",
+    "title": "Write to me",
+    "intro": "Do you have a question about a piece or about wood? Send me an e-mail.",
+    "emailLabel": "E-mail",
+    "regionLabel": "Based in",
+    "region": "Slovakia"
   }
 }

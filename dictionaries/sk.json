@@ -1,12 +1,12 @@
 {
   "nav": {
     "home": "Domov",
-    "wood": "Masívne drevo",
-    "kolekcia": "Portfolio",
-    "furniture": "Výrobky z masívu",
+    "wood": "Materiály",
+    "kolekcia": "Portfólio",
     "about": "O mne",
     "cartLabel": "",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "contact": "Kontakt"
   },
   "hero": {
     "tagline": "Ručná práca · Masívne drevo",
@@ -184,7 +184,7 @@
     "tagline": "Ručne vyrábaný drevený nábytok a doplnky z masívneho dreva.",
     "navTitle": "Navigácia",
     "home": "Domov",
-    "products": "Výrobky",
+    "products": "Portfólio",
     "about": "O mne",
     "order": "",
     "contactTitle": "Kontakt",
@@ -222,5 +222,13 @@
     "title": "Stránka sa nenašla",
     "text": "Táto adresa neexistuje alebo bola presunutá.",
     "back": "Späť na úvod"
+  },
+  "contact": {
+    "badge": "Kontakt",
+    "title": "Napíšte mi",
+    "intro": "Máte otázku k niektorej práci alebo k drevu? Napíšte mi e-mail.",
+    "emailLabel": "E-mail",
+    "regionLabel": "Odkiaľ",
+    "region": "Slovensko"
   }
 }

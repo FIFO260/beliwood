@@ -1,12 +1,12 @@
 {
   "nav": {
     "home": "Strona główna",
-    "wood": "Lite drewno",
+    "wood": "Materiały",
     "kolekcia": "Portfolio",
-    "furniture": "Prace",
     "about": "O mnie",
     "cartLabel": "",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "contact": "Kontakt"
   },
   "hero": {
     "tagline": "Praca ręczna · Lite drewno",
@@ -184,7 +184,7 @@
     "tagline": "Ręcznie wykonane drewniane meble i dodatki z litego drewna.",
     "navTitle": "Nawigacja",
     "home": "Strona główna",
-    "products": "Prace",
+    "products": "Portfolio",
     "about": "O mnie",
     "order": "",
     "contactTitle": "Kontakt",
@@ -222,5 +222,13 @@
     "title": "Nie znaleziono strony",
     "text": "Ten adres nie istnieje lub został przeniesiony.",
     "back": "Powrót na stronę główną"
+  },
+  "contact": {
+    "badge": "Kontakt",
+    "title": "Napisz do mnie",
+    "intro": "Masz pytanie dotyczące którejś pracy lub drewna? Napisz do mnie e-mail.",
+    "emailLabel": "E-mail",
+    "regionLabel": "Skąd",
+    "region": "Słowacja"
   }
 }

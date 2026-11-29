@@ -92,7 +92,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
               </li>
               <li>
                 <Link
-                  href={`/${lang}/products`}
+                  href={`/${lang}/portfolio`}
                   className="link-line transition-colors hover:text-[#C5D86D]"
                 >
                   {t.products}
@@ -100,7 +100,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
               </li>
               <li>
                 <Link
-                  href={`/${lang}/#about`}
+                  href={`/${lang}/o-mne`}
                   className="link-line transition-colors hover:text-[#C5D86D]"
                 >
                   {t.about}
@@ -119,7 +119,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
               )}
               <li>
                 <Link
-                  href={`/${lang}/gdpr`}
+                  href={`/${lang}/ochrana-udajov`}
                   className="link-line transition-colors hover:text-[#C5D86D]"
                 >
                   {t.privacy}
@@ -158,7 +158,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
           </p>
           <div className="flex items-center gap-6">
             <Link
-              href={`/${lang}/gdpr`}
+              href={`/${lang}/ochrana-udajov`}
               className="transition-colors hover:text-[#C5D86D]"
             >
               {t.privacy}
