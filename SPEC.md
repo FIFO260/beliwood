@@ -28,7 +28,7 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 - Vypnutie predaja (feature flag v kóde), odstránenie cien a košíka z UI.
 - Galéria materiálov (z dnešného `/drevo`) bez cien a skladu.
 - Portfólio (z dnešných `/kolekcia` a `/products`) ako galéria diel s detailom.
-- Kontakt: len e-mail a telefón (žiadny formulár).
+- Kontakt: len e-mail info@beliwood.sk (žiadny formulár, žiadny telefón).
 - Admin: správa portfólia a materiálov, nastavenia domovskej stránky, **štatistiky návštev**, opravené prihlásenie.
 - SEO, prístupnosť, výkon, nové právne texty.
 - Impeccable ako dizajnový nástroj (pozri 9).
@@ -48,7 +48,7 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 | `/portfolio/[id]` | detail diela: galéria fotiek, materiál, rozmery, rok, popis (bez ceny) |
 | `/materialy` (dnes `drevo`) | galéria druhov dreva a štruktúr, parametre ako informácia (druh, charakter), bez cien/skladu |
 | `/o-mne` (dnes „O nás") | príbeh a spôsob práce — **len pravdivé údaje od Filipa** |
-| `/kontakt` | e-mail, telefón (ak Filip schváli), mesto/región |
+| `/kontakt` | e-mail, krajina |
 | `/ochrana-udajov` (dnes `gdpr`) | prepísané zásady (bez objednávok, s popisom počítadla návštev) |
 
 - Staré cesty (`/products`, `/products/[id]`, `/drevo`, `/kolekcia`, `/checkout`, `/success`) presmerovať 301 na nové; `/checkout` a `/success` vypnúť.
@@ -145,7 +145,7 @@ Každá fáza: samostatná vetva a commit, plán v `docs/plans/`, po dokončení
 
 - Pinterest screenshoty štýlu (Filip dodá).
 - Hosting: web je nekomerčné hobby portfólio (bez predaja a služieb), čo zodpovedá podmienkam Vercel Hobby → **ostávame na Verceli**, fáza 7 sa zúži na kontrolu. Ak by sa web neskôr stal komerčným (živnosť, predaj, zákazky), treba hosting prehodnotiť.
-- Verejný telefón v pätičke a na kontakte: áno/nie.
+- ~~Verejný telefón~~ → vyriešené 2026-11-29: **len e-mail**, telefón sa na webe nezverejňuje (Filip je súkromná osoba).
 - ~~Meno prevádzkovateľa~~ → vyriešené 2026-11-29: Filip Kočiš (fyzická osoba), info@beliwood.sk.
 - Pravdivý text „O mne" a zoznam druhov dreva dodá Filip; dovtedy zástupný neutrálny text.
 
