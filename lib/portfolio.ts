@@ -42,7 +42,7 @@ export const portfolioItems: PortfolioItem[] = [
     category: "Kuchyňa",
     woodSpecies: "Javor",
     year: 2023,
-    description: "Javorová pracovná plocha na mieru s integrovaným odkvapkávačom. Povrch ošetrený potravinársky bezpečným minerálnym olejom.",
+    description: "Javorová pracovná plocha s integrovaným odkvapkávačom. Povrch ošetrený potravinársky bezpečným minerálnym olejom.",
   },
   {
     id: 4,

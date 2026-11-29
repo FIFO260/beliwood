@@ -17,9 +17,11 @@ const dictionaries = {
 // v zdrojovom kóde stránky — aj keď ich návštevník nevidí.
 // Videl by ich Google aj kontrola (SPEC §12: žiadne ceny/košík v HTML).
 //
-// Riešenie: pri vypnutom predaji tieto texty vyprázdnime ešte na
-// serveri. Kľúče v JSON ostávajú (typ slovníka sa nemení a texty
-// sa vrátia, keď sa predaj zapne).
+// Od fázy 1 sú tieto texty prázdne už priamo v dictionaries/*.json
+// (Filip nemá živnosť — predajné a „služobné" texty nesmú byť ani
+// v zdrojákoch). Vyprázdnenie tu ostáva ako POISTKA: keby niekto
+// omylom vrátil text do JSON, do HTML sa aj tak nedostane.
+// Kľúče v JSON ostávajú, aby sa nemenil typ slovníka.
 const SALES_ONLY: Record<string, readonly string[] | '*'> = {
   nav: ['cartLabel'],
   products: ['addToCart'],

@@ -5,13 +5,19 @@
 // bez toho, aby sme jej kód mazali.
 //
 // PREČO je predaj vypnutý:
-// Živnosť nepovoľuje predávať tovar. Web preto smie len UKAZOVAŤ
-// tvorbu (portfólio) a umožniť kontakt — žiadne ceny, košík,
-// „skladom", objednávky ani objednávkový formulár (pozri SPEC.md §1).
+// BeliWood je osobné (hobby) portfólio fyzickej osoby bez živnosti
+// a bez IČO. Bez oprávnenia na podnikanie web nesmie nič predávať
+// ani ponúkať služby — smie len UKAZOVAŤ tvorbu a dať kontakt na
+// všeobecné otázky. Žiadne ceny, košík, „skladom", objednávky,
+// „na mieru", „na objednávku", doprava ani cenové ponuky
+// (SPEC.md §1 a právny checklist §14).
 //
 // PREČO kód nemažeme:
-// Ak sa raz zmení oprávnenie (iná živnosť, s.r.o.), stačí flag
-// prepnúť a doladiť — netreba písať košík a objednávky odznova.
+// Je to rozhodnutie z SPEC (kód predaja ostáva vypnutý, nie zmazaný).
+// Zapnúť ho by sa dalo LEN po zmene právnej situácie (napr. založení
+// živnosti) — a aj vtedy treba najprv prejsť SPEC §14, texty
+// v slovníkoch (sú zámerne prázdne) a hosting (Vercel Hobby je len
+// na nekomerčné použitie).
 //
 // PREČO obyčajná konštanta a nie premenná prostredia (env):
 // Ide o právnu povinnosť, nie o nastavenie. Keby to bola env

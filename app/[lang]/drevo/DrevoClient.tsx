@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { gsap, setupGsap, prefersReducedMotion } from "@/components/fx/gsap";
 import PageHeader from "@/components/PageHeader";
 import { SALES_ENABLED } from "@/lib/features";
+import { countWord } from "@/lib/plural";
 import WoodCard from "@/components/WoodCard";
 import type { WoodProduct, WoodSpecies, WoodSurface, WoodState, WoodCategory, ThicknessRange } from "@/lib/wood";
 import { allSpecies, allSurfaces, allStates, allCategories, allThicknessRanges, getThicknessRange } from "@/lib/wood";
@@ -58,6 +59,9 @@ interface WoodT {
   catPriecneRezy: string;
   catKorene: string;
   catAtyp: string;
+  count1: string;
+  count2: string;
+  count5: string;
 }
 
 type StateFilter = "Všetko" | WoodState;
@@ -383,7 +387,10 @@ export default function DrevoClient({
               <div className="flex items-center justify-between mb-6">
                 <p className="text-[#86615C] text-sm">
                   <span className="font-semibold text-[#0D1321]">{filtered.length}</span>{" "}
-                  {filtered.length === 1 ? "produkt" : filtered.length < 5 ? "produkty" : "produktov"}
+                  {/* Predtým tu boli natvrdo slovenské slová „produkt/produkty/produktov"
+                      vo všetkých jazykoch. Teraz text zo slovníka a správny
+                      gramatický tvar podľa jazyka (lib/plural.ts). */}
+                  {countWord(filtered.length, lang, t)}
                 </p>
                 {activeCount > 0 && (
                   <button

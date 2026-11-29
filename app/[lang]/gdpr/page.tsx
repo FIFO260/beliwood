@@ -18,11 +18,10 @@ export default async function GdprPage({ params }: { params: Promise<{ lang: str
     { h: t.s6h, p: t.s6p, list: t.s6list, end: t.s6end },
     { h: t.s7h, p: t.s7p },
     { h: t.s8h, p: t.s8p },
-    // Sekcia s prázdnym nadpisom sa nezobrazí. Takto je dočasne skrytá
-    // sekcia „Prevádzkovateľ" (s1), kým Filip nedodá údaje (meno/obchodný
-    // názov, adresa, IČO). Predtým tam bol viditeľný placeholder
-    // „[MENO / OBCHODNÝ NÁZOV] [ADRESA]", čo pôsobilo nedôveryhodne.
-    // Číslovanie nadpisov je priamo v textoch slovníka.
+    // Sekcia s prázdnym nadpisom sa nezobrazí — takto sa dá sekcia dočasne
+    // skryť len úpravou slovníka (vo fáze 0 tak bola skrytá sekcia
+    // „Prevádzkovateľ", kým neboli známe údaje). Číslovanie nadpisov je
+    // priamo v textoch slovníka, preto pri skrytí treba prečíslovať.
   ].filter((s) => s.h.trim() !== "");
 
   return (

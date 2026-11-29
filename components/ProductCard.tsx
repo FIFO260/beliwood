@@ -85,7 +85,7 @@ export default function ProductCard({
               onClick={handleAdd}
               className="btn-sweep bg-[#0D1321] px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-[#FFEDDF] [--btn-sweep-bg:#C5D86D] hover:text-[#0D1321]"
             >
-              <span>{addToCartLabel ?? "Do košíka"}</span>
+              <span>{addToCartLabel ?? ""}</span>
             </button>
           </div>
           )}
