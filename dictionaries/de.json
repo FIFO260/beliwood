@@ -217,5 +217,10 @@
     "s7p": "Die Website setzt für Besucher keine Cookies — weder Tracking-, Analyse- noch Werbe-Cookies. Im Browserspeicher (sessionStorage) wird nur ein technischer Hinweis gespeichert, dass die Einstiegsanimation bereits abgespielt wurde; er wird beim Schließen des Fensters gelöscht. Das einzige Cookie ist ein technisch notwendiges Login-Cookie für die Verwaltung, die nur ich nutze. Eine Cookie-Einwilligung ist daher nicht erforderlich.",
     "s8h": "8. Änderungen dieser Erklärung",
     "s8p": "Ich kann diese Erklärung aktualisieren, wenn sich die Datenverarbeitung oder die Rechtslage ändert. Die aktuelle Version ist immer auf dieser Seite verfügbar."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Diese Adresse existiert nicht oder wurde verschoben.",
+    "back": "Zur Startseite"
   }
 }

@@ -217,5 +217,10 @@
     "s7p": "Web návštevníkom neukladá žiadne cookies — ani sledovacie, analytické či reklamné. Do úložiska prehliadača (sessionStorage) si ukladá len technickú informáciu, že úvodná animácia už prebehla; po zatvorení okna sa vymaže. Jediné cookie je nevyhnutné cookie prihlásenia do administrácie, ktorú používam len ja. Súhlas s cookies preto nie je potrebný.",
     "s8h": "8. Zmeny zásad",
     "s8p": "Tieto zásady môžem aktualizovať, ak sa zmení spôsob spracovania údajov alebo legislatíva. Aktuálna verzia je vždy na tejto stránke."
+  },
+  "notFound": {
+    "title": "Stránka sa nenašla",
+    "text": "Táto adresa neexistuje alebo bola presunutá.",
+    "back": "Späť na úvod"
   }
 }

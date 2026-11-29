@@ -1,3 +1,26 @@
+// ============================================================
+// app/[lang]/layout.tsx — KOREŇOVÝ LAYOUT verejného webu
+// ============================================================
+// PREČO je koreňový layout tu a nie v app/layout.tsx:
+// Element <html> patrí do koreňového layoutu. Keď bol v app/layout.tsx,
+// nemal prístup k jazyku z URL (parameter [lang] dostávajú len layouty
+// a stránky POD priečinkom [lang]), takže mal natvrdo lang="sk" aj pre
+// anglickú, nemeckú a poľskú verziu. Zlý jazyk v HTML škodí:
+//  - čítačky obrazovky čítajú anglický text slovenskou výslovnosťou,
+//  - Google horšie priraďuje stránku k jazyku,
+//  - prehliadač ponúka zlý preklad / kontrolu pravopisu.
+// Predtým to „opravoval" komponent LangSetter až v prehliadači po
+// načítaní JavaScriptu — server (a vyhľadávače) videl stále "sk".
+//
+// Dôsledky tohto usporiadania (Next.js dokumentácia: „multiple root
+// layouts"):
+//  - /admin má vlastný koreňový layout (app/admin/layout.tsx),
+//  - URL, ktorá nepatrí žiadnej route, obslúži app/global-not-found.tsx
+//    (vyžaduje experimental.globalNotFound v next.config.ts).
+// ============================================================
+
+import type { Metadata } from "next";
+import "../globals.css";
 import { getDictionary } from "@/lib/i18n";
 import { locales } from "@/lib/i18n-config";
 import { langOrNotFound } from "@/lib/lang";
@@ -5,7 +28,6 @@ import { SALES_ENABLED } from "@/lib/features";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CartPanel from "@/components/Cart";
-import LangSetter from "@/components/LangSetter";
 import SmoothScroll from "@/components/fx/SmoothScroll";
 import Preloader from "@/components/fx/Preloader";
 import Cursor from "@/components/fx/Cursor";
@@ -13,6 +35,30 @@ import Cursor from "@/components/fx/Cursor";
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
+
+// Iné jazyky než tie z generateStaticParams (sk/en/de/pl) → 404 už pri
+// smerovaní, ešte pred spustením tohto layoutu. PREČO: tento layout je
+// koreňový (obsahuje <html>) — keby neznámy jazyk zistil až on cez
+// notFound(), nemal by Next.js do čoho vykresliť 404 a vrátil by prázdnu
+// stránku. Takto adresy ako /sitemap.xml alebo /foo.php (proxy.ts preskakuje
+// cesty s bodkou) dostanú app/global-not-found.tsx.
+// POZOR: nastavenie platí aj pre podstránky — dynamické [id] stránky preto
+// majú vlastné `dynamicParams = true` (ich ID nie sú vopred známe).
+export const dynamicParams = false;
+
+// Spoločné metadáta pre všetky stránky (kým fáza 6 nedoplní vlastný
+// <title> a description pre každú stránku a jazyk).
+// Bez slova „predaj" — web nič nepredáva ani neponúka; platí to aj pre
+// text, ktorý vidí Google vo výsledkoch vyhľadávania (SPEC §14).
+export const metadata: Metadata = {
+  title: "BeliWood — Ručná práca z masívneho dreva",
+  description: "BeliWood — ukážky ručnej práce z masívneho dreva: nábytok, drobné predmety a materiály.",
+  icons: {
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
+};
 
 export default async function LangLayout({
   children,
@@ -27,20 +73,21 @@ export default async function LangLayout({
   const dict = await getDictionary(lang);
 
   return (
-    <>
-      <LangSetter lang={lang} />
-      <Preloader />
-      <Cursor />
-      <div className="fx-grain" aria-hidden />
-      <Navbar t={dict.nav} lang={lang} />
-      {/* Košík sa vôbec nevykreslí, kým je predaj vypnutý (lib/features.ts).
-          Nestačí ho skryť cez CSS — jeho texty by ostali v HTML a videli
-          by ich vyhľadávače aj čítačky obrazovky. */}
-      {SALES_ENABLED && <CartPanel t={dict.cart} lang={lang} />}
-      <SmoothScroll>
-        <main className="flex-1">{children}</main>
-        <Footer t={dict.footer} lang={lang} />
-      </SmoothScroll>
-    </>
+    <html lang={lang} className="h-full" data-scroll-behavior="smooth">
+      <body className="min-h-full flex flex-col font-body antialiased">
+        <Preloader />
+        <Cursor />
+        <div className="fx-grain" aria-hidden />
+        <Navbar t={dict.nav} lang={lang} />
+        {/* Košík sa vôbec nevykreslí, kým je predaj vypnutý (lib/features.ts).
+            Nestačí ho skryť cez CSS — jeho texty by ostali v HTML a videli
+            by ich vyhľadávače aj čítačky obrazovky. */}
+        {SALES_ENABLED && <CartPanel t={dict.cart} lang={lang} />}
+        <SmoothScroll>
+          <main className="flex-1">{children}</main>
+          <Footer t={dict.footer} lang={lang} />
+        </SmoothScroll>
+      </body>
+    </html>
   );
 }

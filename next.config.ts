@@ -31,6 +31,14 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Zapína app/global-not-found.tsx — 404 pre adresy, ktoré nepatria
+    // žiadnej route. Potrebujeme ho, lebo koreňový layout je v app/[lang]
+    // (kvôli <html lang>) a admin má vlastný, takže chýba jeden spoločný
+    // layout pre 404. Funkcia je v Next.js 16 označená ako experimentálna
+    // (dostupná od 15.4) — pri aktualizácii Next.js skontrolovať jej stav.
+    globalNotFound: true,
+  },
   images: {
     // Povolené externé domény pre next/image optimalizáciu.
     // V deve idú nahrané obrázky do public/uploads (lokálny súbor),

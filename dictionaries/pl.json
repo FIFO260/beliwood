@@ -217,5 +217,10 @@
     "s7p": "Strona nie zapisuje odwiedzającym żadnych plików cookie — ani śledzących, ani analitycznych, ani reklamowych. W pamięci przeglądarki (sessionStorage) zapisuje jedynie techniczną informację, że animacja powitalna została już odtworzona; jest ona usuwana po zamknięciu okna. Jedynym plikiem cookie jest niezbędne cookie logowania do panelu administracyjnego, z którego korzystam tylko ja. Zgoda na pliki cookie nie jest więc wymagana.",
     "s8h": "8. Zmiany polityki",
     "s8p": "Mogę aktualizować tę politykę, jeśli zmieni się sposób przetwarzania danych lub przepisy. Aktualna wersja jest zawsze dostępna na tej stronie."
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "text": "Ten adres nie istnieje lub został przeniesiony.",
+    "back": "Powrót na stronę główną"
   }
 }

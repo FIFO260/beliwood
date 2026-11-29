@@ -217,5 +217,10 @@
     "s7p": "The website does not set any cookies for visitors — no tracking, analytics or advertising cookies. It only stores a technical note in browser storage (sessionStorage) that the intro animation has already played; it is deleted when you close the window. The only cookie is a strictly necessary login cookie for the administration, which only I use. Cookie consent is therefore not required.",
     "s8h": "8. Changes to this policy",
     "s8p": "I may update this policy if the way data is processed or the law changes. The current version is always available on this page."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This address does not exist or has been moved.",
+    "back": "Back to home"
   }
 }
