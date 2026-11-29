@@ -2,10 +2,11 @@
 
 # BELIWOOD
 
-Web slovenskej živnosti (spracovanie masívneho dreva, ručné výrobky). Prebieha **rekonštrukcia** — zadanie je v `SPEC.md` (prečítaj ho pred plánovaním aj kódovaním).
+Osobné (hobby) portfólio Filipa — práca s masívnym drevom. **Filip nemá živnosť ani IČO** (fyzická osoba). Prebieha **rekonštrukcia** — zadanie je v `SPEC.md` (prečítaj ho pred plánovaním aj kódovaním).
 
 ## Záväzné pravidlá
-- **Nepredávame.** V UI, texte, SEO ani kóde nesmú byť ceny, „do košíka", „skladom", objednávky ani objednávkový formulár. Košík/objednávky sú vypnuté za feature flagom, kód nemaž.
+- **Nepredávame a neponúkame služby.** V UI, texte, SEO ani kóde nesmú byť ceny, „do košíka", „skladom", objednávky, objednávkový formulár ani ponuka zákaziek („nábytok na mieru", „na objednávku", „cenová ponuka"). Web nesmie pôsobiť ako firma. Košík/objednávky sú vypnuté za feature flagom, kód nemaž.
+- **Právne požiadavky sú v `SPEC.md` §14** (bez podnikania, GDPR, cookies, autorské práva). Každá zmena ich musí dodržať; pri pochybnosti sa Filipa opýtaj.
 - Obrázky: žiadne cudzie, hotlinkované ani licencované stock fotky; zatiaľ zástupné, Filip ich vymení cez admin.
 - Texty o firme len pravdivé (od Filipa); nevymýšľaj štatistiky, roky ani certifikáty.
 - Paleta: **čierna + tehlová** (nová, rozhodnuté 2026-11-29); stará (`ink`, `linen`, `lime`, `rose`) sa nahrádza, `lime` odstrániť. Presné tokeny určí `DESIGN.md`. Inšpirácia: `docs/ref/odkazy.md`.
