@@ -141,14 +141,9 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
                   info@beliwood.sk
                 </a>
               </li>
-              {/* Telefón ostáva verejný (rozhodnutie Filipa 2026-11-29).
-                  tel: odkaz → na mobile sa dá rovno zavolať. V href je číslo
-                  bez medzier (formát E.164), v texte s medzerami kvôli čitateľnosti. */}
-              <li>
-                <a href="tel:+421901700854" className="link-line transition-colors hover:text-[#C5D86D]">
-                  +421 901 700 854
-                </a>
-              </li>
+              {/* Telefón zámerne nie je zverejnený: Filip je fyzická osoba
+                  a web indexuje Google — čím menej osobných údajov online,
+                  tým lepšie (rozhodnutie 2026-11-29). Kontakt je len e-mail. */}
               <li>Slovenská republika</li>
             </ul>
           </div>
