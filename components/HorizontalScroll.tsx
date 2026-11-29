@@ -10,6 +10,7 @@ import {
   prefersReducedMotion,
 } from "@/components/fx/gsap";
 import type { Product } from "@/lib/products";
+import { SALES_ENABLED } from "@/lib/features";
 
 interface HScrollT {
   badge: string;
@@ -62,10 +63,14 @@ function CardContent({
         <h3 className="mt-1 font-display text-lg font-bold leading-tight text-[#FFEDDF] md:text-2xl">
           {p.name}
         </h3>
-        <div className="mt-2 flex items-center justify-between">
-          <span className="font-display text-lg font-bold text-[#FFEDDF]">
-            {p.price} €
-          </span>
+        {/* justify-end: bez ceny ostane odkaz „detail" vpravo, ako bol. */}
+        <div className={`mt-2 flex items-center ${SALES_ENABLED ? "justify-between" : "justify-end"}`}>
+          {/* Cena len pri zapnutom predaji (lib/features.ts). */}
+          {SALES_ENABLED && (
+            <span className="font-display text-lg font-bold text-[#FFEDDF]">
+              {p.price} €
+            </span>
+          )}
           <span className="text-xs font-medium tracking-wider text-[#C5D86D] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             {t.view} →
           </span>
@@ -212,9 +217,11 @@ export default function HorizontalScroll({
                   <h3 className="mt-0.5 font-display text-base font-bold leading-snug text-[#FFEDDF]">
                     {p.name}
                   </h3>
-                  <span className="font-display text-base font-bold text-[#FFEDDF]">
-                    {p.price} €
-                  </span>
+                  {SALES_ENABLED && (
+                    <span className="font-display text-base font-bold text-[#FFEDDF]">
+                      {p.price} €
+                    </span>
+                  )}
                 </div>
               </Link>
             ))}

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { gsap, setupGsap, prefersReducedMotion } from "@/components/fx/gsap";
 import type { Product } from "@/lib/products";
 import { useCartStore } from "@/store/cartStore";
+import { SALES_ENABLED } from "@/lib/features";
 
 interface DetailT {
   home: string;
@@ -111,17 +112,22 @@ export default function ProductDetailClient({
             <h1 className="font-display text-4xl md:text-5xl font-bold text-[#0D1321] mb-4 leading-tight">
               {product.name}
             </h1>
-            <p className="font-display text-4xl font-bold text-[#0D1321] mb-8">
-              {product.price}{" "}
-              <span className="text-2xl font-normal text-[#86615C]">€</span>
-            </p>
+            {/* Cena sa zobrazí len pri zapnutom predaji (lib/features.ts).
+                Podmienené vykreslenie (nie CSS skrytie) → cena nie je ani v HTML. */}
+            {SALES_ENABLED && (
+              <p className="font-display text-4xl font-bold text-[#0D1321] mb-8">
+                {product.price}{" "}
+                <span className="text-2xl font-normal text-[#86615C]">€</span>
+              </p>
+            )}
 
             <p className="text-[#86615C] text-base leading-relaxed mb-10">
               {product.description}
             </p>
 
             <div className="border-t border-[#86615C]/20 pt-8 mb-10 space-y-4">
-              {product.sku && (
+              {/* SKU = predajný skladový kód; bez predaja návštevníkovi nič nehovorí. */}
+              {SALES_ENABLED && product.sku && (
                 <div className="flex justify-between py-3 border-b border-[#86615C]/10">
                   <span className="text-xs font-semibold text-[#86615C] tracking-widest uppercase">
                     SKU
@@ -157,6 +163,8 @@ export default function ProductDetailClient({
               </div>
             </div>
 
+            {/* Tlačidlá „do košíka" / „objednať" a text o doručení — len pri predaji. */}
+            {SALES_ENABLED && (<>
             <div className="flex flex-col sm:flex-row gap-4">
               <button
                 onClick={handleAdd}
@@ -176,6 +184,7 @@ export default function ProductDetailClient({
             <p className="text-[#86615C] text-xs mt-5 text-center">
               {t.delivery}
             </p>
+            </>)}
           </div>
         </div>
 
@@ -203,7 +212,9 @@ export default function ProductDetailClient({
                   <p className="font-display font-semibold text-[#0D1321] group-hover:text-[#86615C] transition-colors">
                     {p.name}
                   </p>
-                  <p className="text-[#86615C] text-sm mt-1">{p.price} €</p>
+                  {SALES_ENABLED && (
+                    <p className="text-[#86615C] text-sm mt-1">{p.price} €</p>
+                  )}
                 </Link>
               ))}
             </div>

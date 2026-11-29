@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminEmail, customerEmail, type OrderPayload, type OrderItem } from "@/lib/orderEmail";
 import { addOrder } from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { SALES_ENABLED } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,21 @@ function validateItems(raw: unknown): OrderItem[] | null {
 }
 
 export async function POST(req: NextRequest) {
+  // ── Predaj je vypnutý (lib/features.ts) ─────────────────────
+  // Kontrola je ÚPLNE PRVÁ — ešte pred čítaním tela requestu,
+  // zápisom do DB aj posielaním e-mailov. Dôvod: endpoint je
+  // verejný, takže by ho mohol zavolať ktokoľvek (aj bot) aj bez
+  // formulára na webe. Nesmie teda vzniknúť objednávka ani odísť
+  // e-mail cez náš Resend účet.
+  //
+  // Prečo 410 Gone a nie 404: 410 hovorí „táto funkcia tu bola,
+  // ale bola zámerne zrušená" — klient (aj starý košík v otvorenej
+  // karte prehliadača) vie, že nemá skúšať znova.
+  // Kód nižšie ostáva kvôli možnému budúcemu zapnutiu predaja.
+  if (!SALES_ENABLED) {
+    return NextResponse.json({ error: "Objednávky sú vypnuté." }, { status: 410 });
+  }
+
   const ip = getClientIp(req);
   const limit = checkRateLimit(`order:${ip}`, MAX_ORDERS, WINDOW_MS);
   if (!limit.allowed) {

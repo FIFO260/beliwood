@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
+import { SALES_ENABLED } from "@/lib/features";
 import { woodToProduct, type WoodProduct } from "@/lib/wood";
 
 export interface WoodCardT {
@@ -46,7 +47,7 @@ export default function WoodCard({ wood, t, lang }: Props) {
 
   return (
     <div
-      className={`group flex flex-col border border-[#86615C]/15 bg-white transition-all duration-500 hover:-translate-y-1 hover:border-[#86615C]/35 hover:shadow-[0_18px_40px_-18px_rgba(13,19,33,0.25)] ${!wood.inStock ? "opacity-70" : ""}`}
+      className={`group flex flex-col border border-[#86615C]/15 bg-white transition-all duration-500 hover:-translate-y-1 hover:border-[#86615C]/35 hover:shadow-[0_18px_40px_-18px_rgba(13,19,33,0.25)] ${SALES_ENABLED && !wood.inStock ? "opacity-70" : ""}`}
     >
       {/* Image — klik na detail */}
       <Link
@@ -76,7 +77,8 @@ export default function WoodCard({ wood, t, lang }: Props) {
             </span>
           )}
         </div>
-        {!wood.inStock && (
+        {/* „Na objednávku" = informácia o sklade → len pri predaji. */}
+        {SALES_ENABLED && !wood.inStock && (
           <div className="absolute inset-0 flex items-center justify-center bg-[#0D1321]/40">
             <span className="bg-[#0D1321] text-[#FFEDDF] text-xs font-semibold px-3 py-1.5 tracking-widest uppercase">
               {t.onOrder}
@@ -113,6 +115,8 @@ export default function WoodCard({ wood, t, lang }: Props) {
           {t.viewDetail} →
         </Link>
 
+        {/* Cena za kus + košík — len pri zapnutom predaji (lib/features.ts). */}
+        {SALES_ENABLED && (
         <div className="mt-auto flex items-center justify-between gap-3">
           <div>
             <span className="font-display text-2xl font-bold text-[#0D1321]">{wood.price} €</span>
@@ -126,6 +130,7 @@ export default function WoodCard({ wood, t, lang }: Props) {
             {wood.inStock ? t.addToCart : t.inquire}
           </button>
         </div>
+        )}
       </div>
     </div>
   );
