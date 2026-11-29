@@ -62,7 +62,7 @@ beliwood.sk is a working e-shop (prices, cart, checkout, order e-mails). The sol
 
 ---
 
-## Phase 0: quick fixes (branch `faza-0-rychle-opravy`)
+## Phase 0: quick fixes (branch `faza-0-rychle-opravy`) — ✅ done 2026-11-29 (7 commits, not merged/deployed; Next ended at 16.4.6; `remotePatterns` cleanup waits for the SQL result)
 **Goal:** legally safe within one deploy. No redesign.
 
 Steps
@@ -87,16 +87,17 @@ Steps
 ## Phase 1: foundation (branch `faza-1-zaklad`)
 1. Impeccable: `npx impeccable install` → `/impeccable init` (`PRODUCT.md`: register brand/portfolio, users per SPEC §10) → `/impeccable hooks on`. **`DESIGN.md` waits for `docs/ref/`.**
 2. New IA + 301 redirects (in `next.config.ts` `redirects()`, permanent): `/:lang/products` → `/:lang/portfolio`, `/:lang/products/:id` → `/:lang/portfolio`, `/:lang/kolekcia` → `/:lang/portfolio`, `/:lang/drevo(/:id)` → `/:lang/materialy(/:id)`, `/:lang/gdpr` → `/:lang/ochrana-udajov`, `/:lang/checkout|success` → `/:lang`. New routes come with temporary content (old components without prices); the new nav lists Portfólio, Materiály, O mne, Kontakt.
-3. Placeholder component `components/Placeholder.tsx` (SVG wood pattern, correct aspect ratio, `data-placeholder`) + a helper `lib/images.ts` `isPlaceholder()`.
+3. Placeholder component `components/Placeholder.tsx` (correct aspect ratio, `data-placeholder`; its look is a visual decision → asked in phase 2 rounds, until then the neutral phase 0 SVG) + a helper `lib/images.ts` `isPlaceholder()`.
 4. Fix `proxy.ts` Accept-Language parsing (q-values) + `<html lang>` from the route (root layout under `[lang]`, or `generateMetadata`; first read `node_modules/next/dist/docs/01-app/02-guides/internationalization.md`).
 - **DB:** none. **Risk:** redirect loops between `proxy.ts` and `redirects()` → test with `curl -I` for each old URL. **Acceptance:** every old URL → 301 → 200. Impeccable `PRODUCT.md` exists. **Manual:** approve the Impeccable install/hooks, answer `init`.
 
 ## Phase 2: design system (branch `faza-2-dizajn-system`), ⛔ needs `docs/ref/`
+> **Design is planned together with Filip** (CLAUDE.md, SPEC §11). Phase 2 starts with rounds of multiple-choice questions: palette and shades, typography, layout of every page, hero, portfolio, animations and interactions, navigation, mobile. No visual decision and nothing written to `DESIGN.md` without his approval. This also applies to every later visual choice (incl. the look of the phase 0 placeholder, which is provisional).
 1. Read `docs/ref/` (odkazy.md + screenshots) → `/impeccable document` → `DESIGN.md` (rhythm, grid, type, photo/text ratios, colour roles: near-black base, brick accent, warm light neutral; WCAG AA contrast check via `colorize`). Consider the Vandana idea of a visible "animations on/off" toggle; it fits `lib/motion.ts`.
 2. Tokens in `globals.css` `@theme` (colours already exist; add spacing, type scale, widths), `next/font` instead of `@import` (fixes the CSP font bug), `/impeccable typeset`.
 3. Base components: `Container`, `Section`, `Heading`, `Photo` (next/image + placeholder + 4-language alt), `Button/Link`.
 4. **`lib/motion.ts`** + `useMotionProfile()` hook. It returns `full | reduced | lite` from `prefers-reduced-motion`, `(pointer: coarse)`, `hardwareConcurrency ≤ 4`, `deviceMemory ≤ 4`, `saveData`, a short FPS probe (~500 ms rAF), and viewport width. Refactor `fx/Cursor`, `Magnetic`, `SmoothScroll`, `HeroScene`, `Preloader` (once per session, hard timeout of 1 s), `reveal.ts`, and `template.tsx` to use it. Content stays visible without JS (no initial `opacity:0` in CSS).
-5. Proposed new effects: clip-path photo reveal on scroll, slight image parallax inside the frame, horizontal scroll of the portfolio (reuses `HorizontalScroll.tsx`; desktop + `full` only), cross-fade between photos in the detail view.
+5. Candidate new effects (only proposals for the question rounds, nothing decided): clip-path photo reveal on scroll, slight image parallax inside the frame, horizontal scroll of the portfolio (reuses `HorizontalScroll.tsx`; desktop + `full` only), cross-fade between photos in the detail view.
 - **Risk:** CLS from font changes → `next/font` with `adjustFontFallback`. **Acceptance:** Impeccable detector clean on the component page. Reduced-motion and touch emulation in DevTools turn the effects off. **Manual:** add the screenshots.
 
 ## Phase 3: pages (branch `faza-3-stranky`)
