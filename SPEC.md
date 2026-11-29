@@ -1,0 +1,150 @@
+# BELIWOOD — zadanie rekonštrukcie webu (SPEC)
+
+Zadanie pre rekonštrukciu beliwood.sk. Pracovný dokument pre plánovací režim a implementáciu. Súvisí: `CLAUDE.md` (pravidlá), wiki `~/Muro2/vault/wiki/projects/beliwood-plan-rekonstrukcie.md` (rozhodnutia, nájdené chyby).
+
+Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
+
+## 1. Kontext a obmedzenia
+
+- BELIWOOD je web slovenského majiteľa živnosti (spracovanie masívneho dreva, ručne vyrábané predmety a nábytok). Dnes je to e-shop (ceny, košík, checkout, objednávky).
+- **Živnosť nepovoľuje predávať tovar.** Web môže len **ukazovať tvorbu** (portfólio) a umožniť kontakt. Nesmie obsahovať ceny, „do košíka", „skladom", „predávame", objednávkový proces ani formuláre, ktoré sa tvária ako objednávka.
+- Stack (ostáva): Next.js 16 (App Router, `proxy.ts` namiesto middleware), React 19, TypeScript, Tailwind v4, GSAP, Neon Postgres + Drizzle, Vercel Blob, Resend (len ak sa použije), hosting zatiaľ Vercel.
+- Pred písaním Next.js kódu čítaj `node_modules/next/dist/docs/` (pozri `AGENTS.md`).
+- Prerábame v existujúcom repozitári po častiach (žiadny prepis od nuly). Existujúce dáta a admin sa nestrácajú.
+
+## 2. Ciele
+
+1. Právne bezpečný web: žiadny predaj, žiadne vymyslené údaje, žiadne cudzie fotky, správne GDPR.
+2. Nový vizuálny dizajn: moderný, minimalistický, ostré línie, výrazná typografia, fotky ako hlavná téma. **Nová paleta: čierna + tehlová** (pozri 5).
+3. Pútavé animácie, ktoré sa prispôsobia zariadeniu a vypnú sa tam, kde by škodili.
+4. V `/admin` vidieť návštevnosť (počet návštevníkov, top stránky a diela).
+5. Opravené bezpečnostné a kvalitatívne chyby (pozri 8).
+6. Všetky 4 jazyky (SK, EN, DE, PL) fungujú rovnako dobre.
+
+## 3. Rozsah
+
+### V rozsahu
+- Nový dizajn verejných stránok, nová informačná architektúra.
+- Vypnutie predaja (feature flag v kóde), odstránenie cien a košíka z UI.
+- Galéria materiálov (z dnešného `/drevo`) bez cien a skladu.
+- Portfólio (z dnešných `/kolekcia` a `/products`) ako galéria diel s detailom.
+- Kontakt: len e-mail a telefón (žiadny formulár).
+- Admin: správa portfólia a materiálov, nastavenia domovskej stránky, **štatistiky návštev**, opravené prihlásenie.
+- SEO, prístupnosť, výkon, nové právne texty.
+- Impeccable ako dizajnový nástroj (pozri 9).
+
+### Mimo rozsahu
+- Predaj, platby, košík, objednávky (ostávajú vypnuté v kóde, nemazať).
+- Kontaktný formulár, newsletter, e-mailové notifikácie.
+- Používateľské účty pre návštevníkov.
+- Nový hosting (rozhodnutie čaká, pozri 10).
+
+## 4. Informačná architektúra
+
+| route (`/[lang]/…`) | obsah |
+|---|---|
+| `/` | hero (najsilnejšia fotka diela), výber portfólia, krátky pútavý text o tvorbe, materiály, kontakt |
+| `/portfolio` (dnes `kolekcia`) | mriežka všetkých diel, filter podľa kategórie a druhu dreva |
+| `/portfolio/[id]` | detail diela: galéria fotiek, materiál, rozmery, rok, popis (bez ceny) |
+| `/materialy` (dnes `drevo`) | galéria druhov dreva a štruktúr, parametre ako informácia (druh, charakter), bez cien/skladu |
+| `/o-mne` (dnes „O nás") | príbeh a spôsob práce — **len pravdivé údaje od Filipa** |
+| `/kontakt` | e-mail, telefón (ak Filip schváli), mesto/región |
+| `/ochrana-udajov` (dnes `gdpr`) | prepísané zásady (bez objednávok, s popisom počítadla návštev) |
+
+- Staré cesty (`/products`, `/products/[id]`, `/drevo`, `/kolekcia`, `/checkout`, `/success`) presmerovať 301 na nové; `/checkout` a `/success` vypnúť.
+- Pretlmočiť routes aj slovníky pre 4 jazyky; nová route = text vo všetkých `dictionaries/*.json`.
+- Správna 404 stránka s kódom 404 (dnes neznáme adresy vracajú domovskú stránku s 200).
+
+## 5. Dizajn
+
+- Smer: **moderný minimalistický** — monochromatická disciplína, ostré rohy, veľa prázdneho priestoru, silná typografia, žiadne ozdoby a „AI slop" (Impeccable detektor má byť čistý).
+- **Nová paleta (rozhodnuté 2026-11-29): čierna + tehlová.** Inšpirácia: eladiodieste.com (čierne pozadie, tehlový tón) a vandanar.design. Stará paleta (`ink #0D1321`, `linen #FFEDDF`, `lime #C5D86D`, `rose #86615C`) sa **neponecháva**; `lime` sa odstráni úplne.
+  - Základ: takmer čierna (navrhnúť odtieň, napr. okolo `#0B0B0B`), tehlová ako hlavný akcent (napr. okolo `#9C4A32`), jemne teplá svetlá neutrálna na text a svetlé plochy (napr. okolo `#EDE6DD`).
+  - Uvedené hodnoty sú **len východisko**; presné tokeny určí `DESIGN.md` po prečítaní screenshotov a Impeccable `colorize`, vrátane kontroly kontrastu (WCAG AA).
+  - Tokeny nahradia staré v `app/globals.css` a všade, kde sa používajú pevné farby (`#0D1321`, `#FFEDDF`, `#C5D86D`, `#86615C`).
+- **Inšpirácia:** `docs/ref/odkazy.md` (Dieste: vrstvený hero, časová os diel, štítok „čoskoro"; Vandana: abstraktný hero reagujúci na kurzor, viditeľný vypínač animácií, číslovaný zoznam diel).
+- Fonty: dnes Playfair Display (nadpisy), Inter (text), JetBrains Mono. Zachovať, kým Impeccable `typeset` nenavrhne lepšie zdôvodnenú zmenu; pri maskovaných SplitText nadpisoch držať `leading` ≥ 1.15 (orezávanie písmen).
+- **Vzor štýlu:** Filip dodá screenshoty z Pinterestu (priložia sa do `docs/ref/`). Pred návrhom ich prečítať a zhrnúť do `DESIGN.md` (rytmus, mriežka, typografia, pomery fotka/text).
+- **Obrázky:** zatiaľ zástupné, **nie cudzie ani licencované stock fotky ani hotlink**. Zástupné = neutrálne generované (jednofarebná plocha s jemnou štruktúrou, SVG vzor dreva) v správnom pomere strán, jednoznačne označiteľné (`placeholder`). Filip ich vymení za vlastné cez admin. Všetky `<Image>` s `alt` v 4 jazykoch.
+- Responzivita: mobile-first; veľké monitory (`max-w-[96rem]` alebo nový systém šírok bez medzier po stranách).
+
+## 6. Animácie
+
+- Zachovať charakter súčasných animácií (GSAP, ScrollTrigger, SplitText, plynulý scroll, preloader, kurzor) a pridať **pár nových zaujímavých efektov** na upútanie (navrhnúť v pláne, napr. odhalenie fotiek, paralaxa, horizontálny scroll portfólia).
+- **Detekcia zariadenia a prispôsobenie** (jeden modul, napr. `lib/motion.ts` / hook):
+  - `prefers-reduced-motion` → žiadne animácie okrem jemných fade.
+  - dotykové zariadenie → bez vlastného kurzora a magnetických efektov.
+  - slabé zariadenie (`navigator.hardwareConcurrency` ≤ 4, `deviceMemory` ≤ 4, režim šetrenia dát `saveData`, pomerne nízke FPS pri štarte) → zjednodušené/vypnuté ťažké efekty (SplitText, plynulý scroll, 3D/HeroScene).
+  - malý viewport → jednoduchšie varianty.
+- Preloader len raz za session a nikdy nesmie blokovať obsah dlhšie ako ~1 s; obsah musí byť dostupný aj bez JS (SSR text).
+- Žiadny layout shift, Core Web Vitals v zelenom (LCP < 2,5 s, CLS < 0,1).
+
+## 7. Admin (`/admin`)
+
+- Správa **portfólia** (CRUD, viac fotiek na dielo, poradie, „featured") a **materiálov** (CRUD). Polia s cenou/skladom z UI odstrániť; stĺpce v DB zatiaľ ponechať.
+- Nastavenia domovskej stránky (výber diel a materiálov, texty o mne) s validáciou tvaru.
+- **Štatistiky návštev** (nová záložka):
+  - Počet návštev za deň/týždeň/mesiac (graf v čase + súčty).
+  - Najnavštevovanejšie stránky a diela (top N).
+  - (Nie je požadované zariadenie, krajina, referrer — nepridávať bez schválenia.)
+- Objednávky: záložka zmizne; tabuľka `orders` ostáva v DB len na čítanie/export, API vypnuté.
+- **Prihlásenie:** len heslo, ale opravené — session s expiráciou uložená v DB (náhodný token, nie konštantný HMAC), odhlásenie, rate limit uložený v DB (nie v pamäti), bezpečné cookie (`httpOnly`, `sameSite=strict`, `secure`), CSRF-odolné mutácie (kontrola `Origin`).
+- Upload fotiek: ponechať kompresiu a HEIC→JPEG v prehliadači, limit ~4 MB; riešiť osirotené súbory; stav Blob store je nejasný (pozri wiki `beliwood-admin-a-upload`).
+
+## 8. Návštevnosť — návrh dát
+
+- Nová tabuľka `page_views` (Drizzle): `id`, `created_at`, `path` (normalizovaná bez jazyka), `lang`, `visitor_hash` (denný hash), `work_id` (nullable, pre detail diela).
+- `visitor_hash` = `SHA-256(IP + User-Agent + denná soľ + tajný kľúč)`; IP ani UA sa **neukladajú**; soľ sa mení každý deň (nie je možné sledovať človeka naprieč dňami). Bez cookies a bez `localStorage` → cookie lišta netreba.
+- Zber cez ľahký endpoint (`POST /api/track` z klienta po načítaní, alebo server-side v `proxy.ts`) s ignorovaním botov, prefetch požiadaviek a `/admin`; rate limit.
+- Admin agreguje cez SQL (`date_trunc`, `count(distinct visitor_hash)`). „Návštevník" = unikátny hash za deň, „zobrazenia" = všetky riadky.
+- Retencia: surové riadky max 13 mesiacov, potom zmazať/agregovať (cron alebo pri zápise).
+- Právne: popísať v `/ochrana-udajov` (anonymné štatistiky, bez cookies, oprávnený záujem).
+
+## 9. Bezpečnosť a kvalita (chyby k oprave)
+
+Zdroj: `beliwood-review-2026-11-29` a kontrola živého webu.
+
+Živý web:
+- Odstrániť hotlink `cswoods.com` (hero) a Unsplash stock („Náš ateliér"); odstrániť domény z `next.config.ts` `remotePatterns`.
+- Odstrániť vymyslené údaje (počítadlá 10+/5/100 %/200+, „z generácie na generáciu", „certifikované", „komorovo sušené", „priamo z pily") — text len po overení Filipom.
+- GDPR: doplniť prevádzkovateľa (údaje od Filipa), prepísať podľa nového obsahu (bez objednávok).
+- SEO: unikátny `<title>` a meta description na stránku a jazyk, `hreflang`, `sitemap.xml`, `robots.txt`, Open Graph, správna 404.
+
+Kód:
+- Objednávky: po vypnutí predaja odstrániť riziká (ceny z klienta, race condition `saveOrders`, `total` integer, neoverený stav objednávky). Kód vypnúť cez flag, neodstraňovať, ale API musí vracať 404/410 a nesmie posielať e-maily.
+- `PUT /api/admin/homepage` — validácia tvaru.
+- `getWoodProducts`/`getPortfolioItems` — fallback/graceful error pri výpadku DB.
+- Admin session a rate limit podľa bodu 7.
+- CSP, security headers ponechať a doladiť pre nový obsah; žiadne tajomstvá v kóde, `.env.local` mimo gitu.
+- Skontrolovať `npm audit`, aktualizácie závislostí a nepoužívané balíky (`resend`, `zustand`, `heic2any` podľa potreby).
+
+## 10. Impeccable
+
+- Inštalácia v projekte: `npx impeccable install`, potom `/impeccable init` (vznikne `PRODUCT.md`), `/impeccable document` (vznikne `DESIGN.md`), `/impeccable hooks on`.
+- `PRODUCT.md`: register = **brand/portfolio**, používatelia = ľudia, ktorí hľadajú stolára/remeselníka na zákazku a chcú vidieť kvalitu práce; princípy: pokoj, fotka vedie, minimum slov, žiadny predajný tón.
+- Použiť príkazy: `shape` (náčrt), `critique`, `typeset`, `layout`, `colorize` (iba v rámci palette), `animate`, `adapt`, `harden`, `polish`, `audit`. Pred odovzdaním každej stránky musí byť výstup detektora čistý.
+
+## 11. Fázy (návrh, plánovací režim ich spresní)
+
+0. **Rýchle opravy** (pred redizajnom): odstrániť cudzie fotky a vymyslené štatistiky, doplniť GDPR údaje, vypnúť predajné prvky.
+1. **Základ:** Impeccable (`init`, `PRODUCT.md`, `DESIGN.md`), feature flag predaja, zástupné obrázky, nová navigácia a presmerovania.
+2. **Dizajnový systém** — začína **kolami otázok s Filipom** (paleta, typografia, rozloženie každej stránky, hero, portfólio, animácie, navigácia, mobil); bez jeho schválenia žiadne vizuálne rozhodnutia. Potom tokeny (farby, typografia, rozostupy), základné komponenty, modul detekcie zariadenia/animácií.
+3. **Stránky:** domov, portfólio + detail, materiály, o mne, kontakt, ochrana údajov; 4 jazyky.
+4. **Admin:** nový login a session, správa portfólia a materiálov, nastavenia domovskej stránky.
+5. **Štatistiky:** `page_views`, zber, admin záložka s grafmi.
+6. **Kvalita:** SEO, 404, prístupnosť (WCAG 2.2 AA), výkon, `impeccable audit`, `tsc`/`lint`/`build`, ručný test v prehliadači (mobil + veľký monitor).
+7. **Nasadenie:** podľa rozhodnutia o hostingu; migrácia DB (drizzle) s predchádzajúcou zálohou (`pg_dump`).
+
+Každá fáza: samostatná vetva a commit, plán v `docs/plans/`, po dokončení aktualizovať wiki.
+
+## 12. Definícia „hotovo"
+
+`npx tsc --noEmit` · `npm run lint` · `npm run build` čisté; `impeccable` detektor bez nálezov; ručná kontrola v prehliadači (SK/EN/DE/PL, mobil a monitor, prázdne stavy, reduced-motion); žiadne ceny/košík/„skladom" nikde v UI ani v HTML/SEO texte.
+
+## 13. Otvorené otázky
+
+- Pinterest screenshoty štýlu (Filip dodá).
+- Hosting: Vercel Hobby je len na nekomerčné použitie → Pro alebo iný hosting.
+- Verejný telefón v pätičke a na kontakte: áno/nie.
+- Údaje prevádzkovateľa (meno/obchodný názov, adresa, IČO) pre GDPR a pätu.
+- Pravdivý text „O mne" a zoznam druhov dreva dodá Filip; dovtedy zástupný neutrálny text.

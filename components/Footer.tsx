@@ -5,6 +5,7 @@ import Link from "next/link";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 import { wireReveals } from "@/components/fx/reveal";
 import Magnetic from "@/components/fx/Magnetic";
+import { SALES_ENABLED } from "@/lib/features";
 
 interface FooterT {
   tagline: string;
@@ -105,14 +106,17 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
                   {t.about}
                 </Link>
               </li>
-              <li>
-                <Link
-                  href={`/${lang}/checkout`}
-                  className="link-line transition-colors hover:text-[#C5D86D]"
-                >
-                  {t.order}
-                </Link>
-              </li>
+              {/* Odkaz na objednávku len pri zapnutom predaji (lib/features.ts). */}
+              {SALES_ENABLED && (
+                <li>
+                  <Link
+                    href={`/${lang}/checkout`}
+                    className="link-line transition-colors hover:text-[#C5D86D]"
+                  >
+                    {t.order}
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   href={`/${lang}/gdpr`}
@@ -137,7 +141,14 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
                   info@beliwood.sk
                 </a>
               </li>
-              <li>+421 901 700 854</li>
+              {/* Telefón ostáva verejný (rozhodnutie Filipa 2026-11-29).
+                  tel: odkaz → na mobile sa dá rovno zavolať. V href je číslo
+                  bez medzier (formát E.164), v texte s medzerami kvôli čitateľnosti. */}
+              <li>
+                <a href="tel:+421901700854" className="link-line transition-colors hover:text-[#C5D86D]">
+                  +421 901 700 854
+                </a>
+              </li>
               <li>Slovenská republika</li>
             </ul>
           </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
+import { SALES_ENABLED } from "@/lib/features";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 import { getSmoother } from "@/components/fx/SmoothScroll";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -190,6 +191,8 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
           <div className="relative z-50 flex items-center gap-4">
             <LanguageSwitcher currentLang={lang} />
 
+            {/* Ikona košíka len pri zapnutom predaji (lib/features.ts). */}
+            {SALES_ENABLED && (
             <button
               onClick={openCart}
               className="relative p-2 text-[#FFEDDF] transition-colors hover:text-[#C5D86D]"
@@ -212,6 +215,7 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
                 </span>
               )}
             </button>
+            )}
 
             {/* Hamburger */}
             <button

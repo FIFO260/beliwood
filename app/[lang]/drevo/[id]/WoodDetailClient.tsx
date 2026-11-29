@@ -7,6 +7,7 @@ import Link from "next/link";
 import { gsap, setupGsap, prefersReducedMotion } from "@/components/fx/gsap";
 import { useCartStore } from "@/store/cartStore";
 import { woodToProduct, type WoodProduct } from "@/lib/wood";
+import { SALES_ENABLED } from "@/lib/features";
 
 interface WoodT {
   badge: string;
@@ -122,7 +123,8 @@ export default function WoodDetailClient({
                 </span>
               )}
             </div>
-            {!wood.inStock && (
+            {/* Štítok „na objednávku" je informácia o sklade → len pri predaji. */}
+            {SALES_ENABLED && !wood.inStock && (
               <div className="absolute inset-0 flex items-center justify-center bg-[#0D1321]/40">
                 <span className="bg-[#0D1321] px-4 py-2 text-xs font-semibold uppercase tracking-widest text-[#FFEDDF]">
                   {t.onOrder}
@@ -138,10 +140,13 @@ export default function WoodDetailClient({
             <h1 className="mb-4 font-display text-4xl font-bold leading-tight text-[#0D1321] md:text-5xl">
               {wood.label}
             </h1>
-            <p className="mb-8 font-display text-4xl font-bold text-[#0D1321]">
-              {wood.price} <span className="text-2xl font-normal text-[#86615C]">€</span>
-              <span className="ml-2 text-base font-normal text-[#86615C]">{t.perPiece}</span>
-            </p>
+            {/* Cena len pri zapnutom predaji (lib/features.ts); inak nie je ani v HTML. */}
+            {SALES_ENABLED && (
+              <p className="mb-8 font-display text-4xl font-bold text-[#0D1321]">
+                {wood.price} <span className="text-2xl font-normal text-[#86615C]">€</span>
+                <span className="ml-2 text-base font-normal text-[#86615C]">{t.perPiece}</span>
+              </p>
+            )}
 
             <p className="mb-10 text-base leading-relaxed text-[#86615C]">{wood.description}</p>
 
@@ -154,6 +159,8 @@ export default function WoodDetailClient({
               ))}
             </div>
 
+            {/* Košík, objednávka a doručenie — len pri zapnutom predaji. */}
+            {SALES_ENABLED && (<>
             <div className="flex flex-col gap-4 sm:flex-row">
               <button
                 onClick={handleAdd}
@@ -174,6 +181,7 @@ export default function WoodDetailClient({
             </div>
 
             <p className="mt-5 text-center text-xs text-[#86615C]">{detailT.delivery}</p>
+            </>)}
           </div>
         </div>
 
@@ -195,7 +203,7 @@ export default function WoodDetailClient({
                   <p className="font-display font-semibold text-[#0D1321] transition-colors group-hover:text-[#86615C]">
                     {w.label}
                   </p>
-                  <p className="mt-1 text-sm text-[#86615C]">{w.price} €</p>
+                  {SALES_ENABLED && <p className="mt-1 text-sm text-[#86615C]">{w.price} €</p>}
                 </Link>
               ))}
             </div>

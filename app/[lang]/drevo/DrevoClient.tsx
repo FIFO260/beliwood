@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { gsap, setupGsap, prefersReducedMotion } from "@/components/fx/gsap";
 import PageHeader from "@/components/PageHeader";
+import { SALES_ENABLED } from "@/lib/features";
 import WoodCard from "@/components/WoodCard";
 import type { WoodProduct, WoodSpecies, WoodSurface, WoodState, WoodCategory, ThicknessRange } from "@/lib/wood";
 import { allSpecies, allSurfaces, allStates, allCategories, allThicknessRanges, getThicknessRange } from "@/lib/wood";
@@ -330,6 +331,11 @@ export default function DrevoClient({
                   })}
                 </FilterBlock>
 
+                {/* Filtre „Dostupnosť" (skladom / na objednávku) a „Cena" patria
+                    k predaju → bez predaja sa nevykreslia vôbec (lib/features.ts).
+                    Stav filtra ostáva na predvolených hodnotách ("all", 0),
+                    takže filtrovanie podľa nich nič nevyradí. */}
+                {SALES_ENABLED && (<>
                 {/* Dostupnosť */}
                 <FilterBlock title={t.filterAvailability}>
                   {([["all", t.availAll], ["inStock", t.availInStock], ["onOrder", t.availOnOrder]] as [Availability, string][]).map(([value, label]) => (
@@ -369,6 +375,7 @@ export default function DrevoClient({
                     <span className="text-[#86615C] text-xs flex-shrink-0">€</span>
                   </div>
                 </FilterBlock>
+                </>)}
               </div>
             </aside>
 

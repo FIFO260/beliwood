@@ -1,3 +1,9 @@
+import { PLACEHOLDER_IMG } from "./placeholder";
+// Zástupný obrázok namiesto pôvodných Unsplash fotiek: tieto statické dáta
+// sa zobrazia pri výpadku DB (fallback) a seed ich kedysi nahral aj do DB.
+// Cudzie stock fotky na webe byť nesmú (SPEC §5) — pozri lib/placeholder.ts.
+// Z popisov sú odstránené neoverené tvrdenia („komorovo sušené", „priamo z pily",
+// „predávané…") — na web patria len pravdivé údaje od Filipa (SPEC §9).
 export interface PortfolioItem {
   id: number;
   name: string;
@@ -13,17 +19,17 @@ export const portfolioItems: PortfolioItem[] = [
   {
     id: 1,
     name: "Jedálenský stôl s živou hranou",
-    img: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1400&q=80",
+    img: PLACEHOLDER_IMG,
     category: "Stôl",
     woodSpecies: "Dub",
     year: 2024,
-    description: "Masívna dubová doska s prirodzenou živou hranou, komorovo sušená a olejovaná. Stolovacia plocha pre 8 osôb, nohy z oceľových profilov.",
+    description: "Masívna dubová doska s prirodzenou živou hranou, olejovaná. Stolovacia plocha pre 8 osôb, nohy z oceľových profilov.",
     featured: true,
   },
   {
     id: 2,
     name: "Floating police z orechového dreva",
-    img: "https://images.unsplash.com/photo-1601979031925-424e53b6caaa?w=900&q=80",
+    img: PLACEHOLDER_IMG,
     category: "Polica",
     woodSpecies: "Orech",
     year: 2024,
@@ -32,7 +38,7 @@ export const portfolioItems: PortfolioItem[] = [
   {
     id: 3,
     name: "Kuchynská pracovná plocha",
-    img: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=900&q=80",
+    img: PLACEHOLDER_IMG,
     category: "Kuchyňa",
     woodSpecies: "Javor",
     year: 2023,
@@ -41,7 +47,7 @@ export const portfolioItems: PortfolioItem[] = [
   {
     id: 4,
     name: "Záhradná lavica",
-    img: "https://images.unsplash.com/photo-1597072689227-8882273e8f6a?w=900&q=80",
+    img: PLACEHOLDER_IMG,
     category: "Lavica",
     woodSpecies: "Dub",
     year: 2024,
@@ -50,7 +56,7 @@ export const portfolioItems: PortfolioItem[] = [
   {
     id: 5,
     name: "Interiérové schodisko",
-    img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=80",
+    img: PLACEHOLDER_IMG,
     category: "Schodisko",
     woodSpecies: "Buk",
     year: 2023,
@@ -59,7 +65,7 @@ export const portfolioItems: PortfolioItem[] = [
   {
     id: 6,
     name: "Drevená záhradná terasa",
-    img: "https://images.unsplash.com/photo-1416169607655-0c2b3ce2e1cc?w=900&q=80",
+    img: PLACEHOLDER_IMG,
     category: "Terasa",
     woodSpecies: "Borovica",
     year: 2022,

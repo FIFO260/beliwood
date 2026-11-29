@@ -1,3 +1,9 @@
+import { PLACEHOLDER_IMG } from "./placeholder";
+// Zástupný obrázok namiesto pôvodných Unsplash fotiek: tieto statické dáta
+// sa zobrazia pri výpadku DB (fallback) a seed ich kedysi nahral aj do DB.
+// Cudzie stock fotky na webe byť nesmú (SPEC §5) — pozri lib/placeholder.ts.
+// Z popisov sú odstránené neoverené tvrdenia („komorovo sušené", „priamo z pily",
+// „predávané…") — na web patria len pravdivé údaje od Filipa (SPEC §9).
 export type WoodSpecies = "Dub" | "Buk" | "Čerešňa" | "Orech" | "Orech americký" | "Dub bahenný" | "Suar" | "Oliva";
 export type WoodSurface = "Bez povrchovej úpravy" | "Zrovnané na CNC";
 export type WoodState = "Čerstvé" | "Vzduchosuché" | "Sušené v sušičke";
@@ -56,8 +62,8 @@ export const woodProducts: WoodProduct[] = [
     price: 148,
     inStock: true,
     naturalEdge: true,
-    img: "https://images.unsplash.com/photo-1541123437800-1bb1317badc2?w=800&q=80",
-    description: "Masívna dubová doska s prírodnou živou hranou. Komorovo sušená, stabilizovaná, ideálna pre stolové dosky a police.",
+    img: PLACEHOLDER_IMG,
+    description: "Masívna dubová doska s prírodnou živou hranou. Vhodná na stolové dosky a police.",
   },
   {
     id: 102,
@@ -73,7 +79,7 @@ export const woodProducts: WoodProduct[] = [
     price: 620,
     inStock: true,
     naturalEdge: true,
-    img: "https://images.unsplash.com/photo-1604147706283-d7119b5b822c?w=800&q=80",
+    img: PLACEHOLDER_IMG,
     description: "Výnimočný dubový monolit s prírodnou živou hranou. Vzduchosuché, vhodné na reprezentačné jedálenské stoly.",
   },
   {
@@ -90,7 +96,7 @@ export const woodProducts: WoodProduct[] = [
     price: 210,
     inStock: true,
     naturalEdge: true,
-    img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80",
+    img: PLACEHOLDER_IMG,
     description: "Prémiová orechová doska s výraznou kresbou dreva. Zrovnaná na CNC, pripravená na povrchovú úpravu.",
   },
   {
@@ -107,8 +113,8 @@ export const woodProducts: WoodProduct[] = [
     price: 38,
     inStock: true,
     naturalEdge: false,
-    img: "https://images.unsplash.com/photo-1567016432779-094069958ea5?w=800&q=80",
-    description: "Čerstvo rezaný bukový hranol priamo z pily. Vhodný na sušenie a ďalšie spracovanie.",
+    img: PLACEHOLDER_IMG,
+    description: "Čerstvo rezaný bukový hranol. Vhodný na sušenie a ďalšie spracovanie.",
   },
   {
     id: 105,
@@ -124,8 +130,8 @@ export const woodProducts: WoodProduct[] = [
     price: 285,
     inStock: true,
     naturalEdge: false,
-    img: "https://images.unsplash.com/photo-1609862212026-cf27f0da3bb6?w=800&q=80",
-    description: "Americký čierny orech, komorovo sušený, zrovnaný na CNC. Výnimočná kresba dreva pre prémiový nábytok.",
+    img: PLACEHOLDER_IMG,
+    description: "Americký čierny orech, zrovnaný na CNC. Výnimočná kresba dreva pre prémiový nábytok.",
   },
   {
     id: 106,
@@ -141,7 +147,7 @@ export const woodProducts: WoodProduct[] = [
     price: 165,
     inStock: false,
     naturalEdge: false,
-    img: "https://images.unsplash.com/photo-1572297794908-f2cc9f72d93c?w=800&q=80",
+    img: PLACEHOLDER_IMG,
     description: "Vzducho-sušená čerešňová doska so teplou červenou farbou. Ideálna pre dizajnový nábytok a doplnky.",
   },
   {
@@ -158,7 +164,7 @@ export const woodProducts: WoodProduct[] = [
     price: 320,
     inStock: true,
     naturalEdge: true,
-    img: "https://images.unsplash.com/photo-1416169607655-0c2b3ce2e1cc?w=800&q=80",
+    img: PLACEHOLDER_IMG,
     description: "Vzácny bahenný dub s tmavou farbou a unikátnou kresbou. Priečny rez / koláč, ideálny pre hodiny alebo dekorácie.",
   },
   {
@@ -175,7 +181,7 @@ export const woodProducts: WoodProduct[] = [
     price: 380,
     inStock: true,
     naturalEdge: true,
-    img: "https://images.unsplash.com/photo-1595953836520-f09ffc0a5f96?w=800&q=80",
+    img: PLACEHOLDER_IMG,
     description: "Exotická suarová doska s unikátnou prirodzenou kresbou. Ideálna na jedálenské a konferenčné stoly.",
   },
   {
@@ -192,7 +198,7 @@ export const woodProducts: WoodProduct[] = [
     price: 195,
     inStock: true,
     naturalEdge: true,
-    img: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&q=80",
+    img: PLACEHOLDER_IMG,
     description: "Olivové drevo s charakteristickou žilkovanou kresbou a teplou farbou. Unikátny materiál na atypické projekty.",
   },
 ];

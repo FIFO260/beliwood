@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
+import { SALES_ENABLED } from "@/lib/features";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 import type { Product } from "@/lib/products";
 import { useLang } from "@/lib/useLang";
@@ -72,6 +73,9 @@ export default function ProductCard({
           <p className="mb-4 line-clamp-2 text-sm text-[#86615C]">
             {product.description}
           </p>
+          {/* Cena + „do košíka" len pri zapnutom predaji (lib/features.ts).
+              Podmienené vykreslenie → cena ani text tlačidla nie sú v HTML. */}
+          {SALES_ENABLED && (
           <div className="flex items-center justify-between">
             <span className="font-display text-2xl font-bold text-[#0D1321]">
               {product.price} €
@@ -84,6 +88,7 @@ export default function ProductCard({
               <span>{addToCartLabel ?? "Do košíka"}</span>
             </button>
           </div>
+          )}
         </div>
       </div>
     </Link>

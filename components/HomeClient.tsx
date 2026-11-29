@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { gsap, setupGsap, ScrollTrigger, prefersReducedMotion } from "@/components/fx/gsap";
+import { gsap, setupGsap } from "@/components/fx/gsap";
 import { wireReveals } from "@/components/fx/reveal";
 import Magnetic from "@/components/fx/Magnetic";
 import Hero from "@/components/Hero";
@@ -13,8 +13,8 @@ import type { Product } from "@/lib/products";
 import type { WoodProduct } from "@/lib/wood";
 import type { Dictionary } from "@/lib/i18n";
 import type { HomepageSettings } from "@/lib/db";
-
-const STAT_SUFFIXES = ["+", "", "%", "+"];
+import { SALES_ENABLED } from "@/lib/features";
+import { PLACEHOLDER_IMG } from "@/lib/placeholder";
 
 export default function HomeClient({
   products,
@@ -30,35 +30,15 @@ export default function HomeClient({
   lang: string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setupGsap();
     const ctx = gsap.context(() => {
       wireReveals(rootRef.current!);
 
-      // ── Počítadlá štatistík ───────────────────────────────────
-      const statEls = statsRef.current?.querySelectorAll<HTMLElement>(".stat-num");
-      statEls?.forEach((el) => {
-        const target = parseInt(el.dataset.target ?? "0", 10);
-        const obj = { val: 0 };
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 85%",
-          once: true,
-          onEnter: () => {
-            gsap.to(obj, {
-              val: target,
-              duration: 1.8,
-              ease: "power3.out",
-              onUpdate: () => {
-                el.textContent = Math.round(obj.val).toString();
-              },
-            });
-          },
-        });
-      });
-
+      // Počítadlá štatistík (10+ druhov, 5 rokov, 100 %, 200+ zákazníkov)
+      // boli odstránené: išlo o predvolené, nepravdivé čísla (SPEC §9).
+      // Na web patria len overené údaje od Filipa.
     }, rootRef);
 
     return () => ctx.revert();
@@ -77,13 +57,9 @@ export default function HomeClient({
       ? ((settings.featuredWoodIds ?? [])
           .map((id) => woodProducts.find((w) => w.id === id))
           .filter(Boolean) as WoodProduct[])
-      : woodProducts.filter((w) => w.inStock).slice(0, 3);
-  const statsLabels: string[] = dict.statsLabels as string[];
+      : // Bez predaja nefiltrujeme podľa skladu — ukazujeme materiály, nie tovar.
+        (SALES_ENABLED ? woodProducts.filter((w) => w.inStock) : woodProducts).slice(0, 3);
   const marqueeItems: string[] = dict.marquee as string[];
-  const statValues = (settings.stats ?? [10, 5, 100, 200]).map((value, i) => ({
-    value,
-    suffix: STAT_SUFFIXES[i] ?? "",
-  }));
   const about = {
     badge: settings.about?.badge || dict.home.aboutBadge,
     title: settings.about?.title || dict.home.aboutTitle,
@@ -96,29 +72,6 @@ export default function HomeClient({
   return (
     <div ref={rootRef}>
       <Hero t={dict.hero} lang={lang} />
-
-      {/* ── Štatistiky ── */}
-      <section className="border-t border-[#FFEDDF]/5 bg-[#0D1321] px-6 py-24">
-        <div
-          ref={statsRef}
-          className="mx-auto grid max-w-[96rem] grid-cols-2 gap-10 md:grid-cols-4"
-          data-reveal="fade"
-          data-children
-          data-stagger="0.1"
-        >
-          {statValues.map((s, i) => (
-            <div key={i} className="relative text-center md:border-l md:border-[#FFEDDF]/10 md:first:border-l-0">
-              <p className="mb-3 font-display text-5xl font-bold tabular-nums text-[#C5D86D] md:text-6xl">
-                <span className="stat-num" data-target={s.value}>0</span>
-                <span>{s.suffix}</span>
-              </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#FFEDDF]/40">
-                {statsLabels[i]}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* ── Marquee ── */}
       <div className="overflow-hidden bg-[#C5D86D] py-3">
@@ -207,8 +160,11 @@ export default function HomeClient({
                   <p className="mb-4 font-mono text-xs text-[#FFEDDF]/40">
                     {w.thickness / 10} × {w.width / 10} × {w.length / 10} cm &nbsp;·&nbsp; {w.surface}
                   </p>
-                  <div className="flex items-center justify-between">
-                    <span className="font-display text-2xl font-bold text-[#C5D86D]">{w.price} €</span>
+                  <div className={`flex items-center ${SALES_ENABLED ? "justify-between" : "justify-end"}`}>
+                    {/* Cena len pri zapnutom predaji (lib/features.ts). */}
+                    {SALES_ENABLED && (
+                      <span className="font-display text-2xl font-bold text-[#C5D86D]">{w.price} €</span>
+                    )}
                     <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-[#FFEDDF]/40">
                       {dict.labels.states[w.state] ?? w.state}
                       <svg
@@ -308,12 +264,19 @@ export default function HomeClient({
             data-reveal="clip"
             data-clip="inset(0 100% 0 0)"
           >
+            {/* Predtým tu bola stock fotka z Unsplash s popisom „Náš ateliér" —
+                cudzia fotka vydávaná za vlastnú dielňu. Kým Filip nenahrá vlastnú
+                fotku cez admin, zobrazí sa neutrálny zástupný obrázok.
+                alt="" pri zástupnom obrázku: nenesie žiadnu informáciu, čítačka
+                obrazovky ho má preskočiť. Vlastná fotka dostane alt z nadpisu. */}
             <Image
-              src={settings.about?.img || "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=800&q=80"}
-              alt="Náš ateliér"
+              src={settings.about?.img || PLACEHOLDER_IMG}
+              alt={settings.about?.img ? aboutTitleParts.join(" ") : ""}
               fill
               className="object-cover"
-              unoptimized={!!(settings.about?.img?.startsWith("/uploads/"))}
+              // unoptimized: lokálne uploady a SVG zástupný obrázok nejdú cez
+              // optimalizátor obrázkov (SVG ním ani prejsť nesmie — bezpečnosť).
+              unoptimized={!settings.about?.img || settings.about.img.startsWith("/uploads/")}
               sizes="(max-width: 1024px) 100vw, 50vw"
               data-speed="auto"
             />

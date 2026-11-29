@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+// Spoločné metadáta pre všetky stránky (kým fáza 6 nedoplní vlastný
+// <title> a description pre každú stránku a jazyk).
+// PREČO zmena: pôvodný popis začínal „Predaj masívneho dreva…".
+// Web nesmie nič predávať — a to platí aj pre text, ktorý vidí Google
+// vo výsledkoch vyhľadávania, nielen pre viditeľnú stránku.
 export const metadata: Metadata = {
-  title: "BeliWood — Masívne drevo a nábytok",
-  description: "Predaj masívneho dreva — dosky, hranoly, živá hrana. Dub, orech, buk. Nábytok na mieru.",
+  title: "BeliWood — Ručná práca z masívneho dreva",
+  description: "BeliWood — ukážky ručnej práce z masívneho dreva: nábytok, drobné predmety a materiály.",
   icons: {
     icon: "/logo.svg",
     shortcut: "/logo.svg",
