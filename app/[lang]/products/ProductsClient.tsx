@@ -1,5 +1,6 @@
 "use client";
 
+import { countWord } from "@/lib/plural";
 import { useState } from "react";
 import ProductGrid from "@/components/ProductGrid";
 import PageHeader from "@/components/PageHeader";
@@ -42,11 +43,8 @@ export default function ProductsClient({
   const filtered =
     active === "all" ? products : products.filter((p) => p.category === active);
 
-  const countLabel = (n: number) => {
-    if (n === 1) return t.count1;
-    if (n >= 2 && n <= 4) return t.count2;
-    return t.count5;
-  };
+  // Tvar slova podľa počtu a jazyka (pozri lib/plural.ts — prečo nie n<5).
+  const countLabel = (n: number) => countWord(n, lang, t);
 
   return (
     <>

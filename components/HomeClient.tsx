@@ -110,7 +110,7 @@ export default function HomeClient({
               </p>
             </div>
             <Link
-              href={`/${lang}/drevo`}
+              href={`/${lang}/materialy`}
               className="link-line pb-1 text-sm font-semibold text-[#0D1321]"
               data-reveal="fade"
               data-delay="0.3"
@@ -128,7 +128,7 @@ export default function HomeClient({
             {featuredWood.map((w) => (
               <Link
                 key={w.id}
-                href={`/${lang}/drevo`}
+                href={`/${lang}/materialy`}
                 className="card-shine group block overflow-hidden bg-[#0D1321]"
                 data-cursor="view"
                 data-cursor-label={dict.labels.view}
@@ -214,7 +214,7 @@ export default function HomeClient({
           <div data-reveal="fade" data-delay="0.25">
             <Magnetic>
               <Link
-                href={`/${lang}/drevo`}
+                href={`/${lang}/materialy`}
                 className="btn-sweep inline-flex items-center gap-3 bg-[#0D1321] px-10 py-5 text-sm font-semibold tracking-wide text-[#FFEDDF] [--btn-sweep-bg:#86615C]"
               >
                 <span className="btn-label">
@@ -298,7 +298,7 @@ export default function HomeClient({
             </p>
             <div className="pt-2" data-reveal="fade">
               <Link
-                href={`/${lang}/kolekcia`}
+                href={`/${lang}/portfolio`}
                 className="link-line is-active inline-flex items-center gap-2 pb-1 text-sm font-semibold text-[#0D1321]"
               >
                 {about.link}

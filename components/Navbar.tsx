@@ -13,8 +13,8 @@ interface NavT {
   home: string;
   wood: string;
   kolekcia: string;
-  furniture: string;
   about: string;
+  contact: string;
   cartLabel: string;
   menuLabel: string;
 }
@@ -129,31 +129,23 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
     return () => cancelAnimationFrame(id);
   }, [pathname]);
 
-  const scrollToAbout = (e: React.MouseEvent) => {
-    const smoother = getSmoother();
-    const target = document.querySelector("#about");
-    if (smoother && target && (pathname === `/${lang}` || pathname === `/${lang}/`)) {
-      e.preventDefault();
-      smoother.scrollTo(target, true, "top 100px");
-      setMenuOpen(false);
-    }
-  };
-
+  // Nová informačná architektúra (SPEC §4). „O mne" je samostatná stránka
+  // (predtým skok na sekciu #about na domovskej stránke) a „Produkty"
+  // zanikli — výrobky sú súčasťou portfólia.
   const links = [
     { href: `/${lang}/`, label: t.home, path: `/${lang}` },
-    { href: `/${lang}/drevo`, label: t.wood, path: `/${lang}/drevo` },
-    { href: `/${lang}/kolekcia`, label: t.kolekcia, path: `/${lang}/kolekcia` },
-    { href: `/${lang}/products`, label: t.furniture, path: `/${lang}/products` },
+    { href: `/${lang}/portfolio`, label: t.kolekcia, path: `/${lang}/portfolio` },
+    { href: `/${lang}/materialy`, label: t.wood, path: `/${lang}/materialy` },
+    { href: `/${lang}/o-mne`, label: t.about, path: `/${lang}/o-mne` },
+    { href: `/${lang}/kontakt`, label: t.contact, path: `/${lang}/kontakt` },
   ];
 
   // priehľadný navbar len tam, kde stránka začína tmavou sekciou
   const normalized = pathname.replace(/\/+$/, "");
   const darkTop = [
     `/${lang}`,
-    `/${lang}/drevo`,
-    `/${lang}/products`,
-    `/${lang}/kolekcia`,
-    `/${lang}/checkout`,
+    `/${lang}/materialy`,
+    `/${lang}/portfolio`,
   ].includes(normalized);
 
   return (
@@ -179,13 +171,6 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
                 {l.label}
               </Link>
             ))}
-            <Link
-              href={`/${lang}/#about`}
-              onClick={scrollToAbout}
-              className="link-line text-sm font-medium text-[#FFEDDF]/70 transition-colors hover:text-[#FFEDDF]"
-            >
-              {t.about}
-            </Link>
           </div>
 
           <div className="relative z-50 flex items-center gap-4">
@@ -246,16 +231,13 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
         style={{ clipPath: "inset(0 0 100% 0)" }}
       >
         <nav className="flex flex-col gap-2">
-          {[...links, { href: `/${lang}/#about`, label: t.about, path: "#about" }].map((l) => (
+          {links.map((l) => (
             <div key={l.path} className="overflow-hidden py-1">
               <Link
                 href={l.href}
-                onClick={(e) => {
-                  if (l.path === "#about") scrollToAbout(e);
-                  else setMenuOpen(false);
-                }}
+                onClick={() => setMenuOpen(false)}
                 className={`m-link block font-display text-5xl font-bold leading-tight ${
-                  l.path !== "#about" && isActive(l.path) ? "text-[#C5D86D]" : "text-[#FFEDDF]"
+                  isActive(l.path) ? "text-[#C5D86D]" : "text-[#FFEDDF]"
                 }`}
               >
                 {l.label}

@@ -2,6 +2,11 @@ import { getDictionary } from "@/lib/i18n";
 import { getProducts } from "@/lib/db";
 import ProductDetailClient from "./ProductDetailClient";
 import { notFound } from "next/navigation";
+
+// Prepisuje `dynamicParams = false` z app/[lang]/layout.tsx: ID produktov nie sú
+// vopred známe (generateStaticParams tu nie je), takže ich musíme povoliť
+// renderovať na požiadanie. Neexistujúce ID rieši notFound() nižšie.
+export const dynamicParams = true;
 import { langOrNotFound } from "@/lib/lang";
 import { publicProducts } from "@/lib/publicData";
 

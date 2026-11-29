@@ -31,6 +31,14 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Zapína app/global-not-found.tsx — 404 pre adresy, ktoré nepatria
+    // žiadnej route. Potrebujeme ho, lebo koreňový layout je v app/[lang]
+    // (kvôli <html lang>) a admin má vlastný, takže chýba jeden spoločný
+    // layout pre 404. Funkcia je v Next.js 16 označená ako experimentálna
+    // (dostupná od 15.4) — pri aktualizácii Next.js skontrolovať jej stav.
+    globalNotFound: true,
+  },
   images: {
     // Povolené externé domény pre next/image optimalizáciu.
     // V deve idú nahrané obrázky do public/uploads (lokálny súbor),
@@ -44,6 +52,36 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
+  },
+  // ── Presmerovania starých adries na novú štruktúru (SPEC §4) ──────
+  // PREČO: staré odkazy (Google, záložky, zdieľané linky) majú naďalej
+  // fungovať a vyhľadávač má vedieť, že stránka sa natrvalo presunula
+  // (prenesie si jej hodnotenie na novú adresu).
+  //
+  // permanent: true = stav 308. SPEC hovorí o 301 — Next.js 16 podľa
+  // dokumentácie ponúka len 307/308. 308 je „trvalé presmerovanie" ako
+  // 301, len navyše zachová metódu požiadavky (POST ostane POST);
+  // vyhľadávače ho berú rovnako ako 301.
+  //
+  // :lang(sk|en|de|pl) — presmeruje len skutočné jazyky; iné adresy
+  // nechá na 404. Presmerovania bežia PRED proxy.ts, takže /sk/drevo
+  // ide priamo na /sk/materialy (bez medzikroku).
+  //
+  // /products/:id zámerne NIE JE presmerované: detail výrobku zostáva na
+  // starej adrese, kým fáza 4 nezlúči výrobky do portfólia (ID sa zatiaľ
+  // prekrývajú s portfolio_items).
+  async redirects() {
+    const lang = ":lang(sk|en|de|pl)";
+    return [
+      { source: `/${lang}/kolekcia`, destination: "/:lang/portfolio", permanent: true },
+      { source: `/${lang}/products`, destination: "/:lang/portfolio", permanent: true },
+      { source: `/${lang}/drevo`, destination: "/:lang/materialy", permanent: true },
+      { source: `/${lang}/drevo/:id`, destination: "/:lang/materialy/:id", permanent: true },
+      { source: `/${lang}/gdpr`, destination: "/:lang/ochrana-udajov", permanent: true },
+      // Predaj je vypnutý — namiesto prázdnej 404 pošleme človeka na úvod.
+      { source: `/${lang}/checkout`, destination: "/:lang", permanent: true },
+      { source: `/${lang}/success`, destination: "/:lang", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

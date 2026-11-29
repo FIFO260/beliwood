@@ -87,7 +87,7 @@ export default function CartPanel({ t, lang }: { t: CartT; lang: string }) {
               </svg>
               <p className="text-[#86615C] font-medium">{t.empty}</p>
               <Link
-                href={`/${lang}/products`}
+                href={`/${lang}/portfolio`}
                 onClick={closeCart}
                 className="text-[#C5D86D] text-sm font-semibold underline underline-offset-2"
               >

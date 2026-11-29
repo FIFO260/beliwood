@@ -152,7 +152,7 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
           <div ref={ctaRef} className="flex flex-wrap items-center gap-5">
             <Magnetic>
               <Link
-                href={`/${lang}/drevo`}
+                href={`/${lang}/materialy`}
                 className="btn-sweep inline-flex items-center gap-3 bg-[#C5D86D] px-9 py-4 text-sm font-semibold tracking-wide text-[#0D1321] [--btn-sweep-bg:#FFEDDF]"
               >
                 <span className="btn-label">
@@ -165,7 +165,7 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
             </Magnetic>
             <Magnetic strength={0.25}>
               <Link
-                href={`/${lang}/products`}
+                href={`/${lang}/portfolio`}
                 className="link-line inline-flex items-center gap-2 py-2 text-sm font-medium tracking-wide text-[#FFEDDF]/80 transition-colors hover:text-[#C5D86D]"
               >
                 {t.ctaFurniture}

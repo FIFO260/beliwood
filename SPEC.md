@@ -6,8 +6,8 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 
 ## 1. Kontext a obmedzenia
 
-- BELIWOOD je web slovenského majiteľa živnosti (spracovanie masívneho dreva, ručne vyrábané predmety a nábytok). Dnes je to e-shop (ceny, košík, checkout, objednávky).
-- **Živnosť nepovoľuje predávať tovar.** Web môže len **ukazovať tvorbu** (portfólio) a umožniť kontakt. Nesmie obsahovať ceny, „do košíka", „skladom", „predávame", objednávkový proces ani formuláre, ktoré sa tvária ako objednávka.
+- BELIWOOD je **osobné (hobby) portfólio** Filipa — práca s masívnym drevom, ručne vyrobené predmety a nábytok. Filip je **fyzická osoba bez živnosti a bez IČO**. Pôvodne to bol e-shop (ceny, košík, checkout, objednávky).
+- **Bez živnosti web nesmie nič predávať ani ponúkať služby.** Môže len **ukazovať tvorbu** (portfólio) a dať kontakt na všeobecné otázky. Nesmie obsahovať ceny, „do košíka", „skladom", „predávame", objednávkový proces, formuláre tváriace sa ako objednávka, ani **ponuku zákaziek** („nábytok na mieru", „výroba na objednávku", „cenová ponuka", „objednajte si"). Web nesmie pôsobiť ako firma (žiadne „naša firma", „zákazníci", obchodné meno).
 - Stack (ostáva): Next.js 16 (App Router, `proxy.ts` namiesto middleware), React 19, TypeScript, Tailwind v4, GSAP, Neon Postgres + Drizzle, Vercel Blob, Resend (len ak sa použije), hosting zatiaľ Vercel.
 - Pred písaním Next.js kódu čítaj `node_modules/next/dist/docs/` (pozri `AGENTS.md`).
 - Prerábame v existujúcom repozitári po častiach (žiadny prepis od nuly). Existujúce dáta a admin sa nestrácajú.
@@ -28,7 +28,7 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 - Vypnutie predaja (feature flag v kóde), odstránenie cien a košíka z UI.
 - Galéria materiálov (z dnešného `/drevo`) bez cien a skladu.
 - Portfólio (z dnešných `/kolekcia` a `/products`) ako galéria diel s detailom.
-- Kontakt: len e-mail a telefón (žiadny formulár).
+- Kontakt: len e-mail info@beliwood.sk (žiadny formulár, žiadny telefón).
 - Admin: správa portfólia a materiálov, nastavenia domovskej stránky, **štatistiky návštev**, opravené prihlásenie.
 - SEO, prístupnosť, výkon, nové právne texty.
 - Impeccable ako dizajnový nástroj (pozri 9).
@@ -48,7 +48,7 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 | `/portfolio/[id]` | detail diela: galéria fotiek, materiál, rozmery, rok, popis (bez ceny) |
 | `/materialy` (dnes `drevo`) | galéria druhov dreva a štruktúr, parametre ako informácia (druh, charakter), bez cien/skladu |
 | `/o-mne` (dnes „O nás") | príbeh a spôsob práce — **len pravdivé údaje od Filipa** |
-| `/kontakt` | e-mail, telefón (ak Filip schváli), mesto/región |
+| `/kontakt` | e-mail, krajina |
 | `/ochrana-udajov` (dnes `gdpr`) | prepísané zásady (bez objednávok, s popisom počítadla návštev) |
 
 - Staré cesty (`/products`, `/products/[id]`, `/drevo`, `/kolekcia`, `/checkout`, `/success`) presmerovať 301 na nové; `/checkout` a `/success` vypnúť.
@@ -107,7 +107,7 @@ Zdroj: `beliwood-review-2026-11-29` a kontrola živého webu.
 Živý web:
 - Odstrániť hotlink `cswoods.com` (hero) a Unsplash stock („Náš ateliér"); odstrániť domény z `next.config.ts` `remotePatterns`.
 - Odstrániť vymyslené údaje (počítadlá 10+/5/100 %/200+, „z generácie na generáciu", „certifikované", „komorovo sušené", „priamo z pily") — text len po overení Filipom.
-- GDPR: doplniť prevádzkovateľa (údaje od Filipa), prepísať podľa nového obsahu (bez objednávok).
+- GDPR: prevádzkovateľ je **Filip Kočiš, fyzická osoba**, kontakt info@beliwood.sk (bez adresy a IČO); prepísať podľa nového obsahu (bez objednávok).
 - SEO: unikátny `<title>` a meta description na stránku a jazyk, `hreflang`, `sitemap.xml`, `robots.txt`, Open Graph, správna 404.
 
 Kód:
@@ -121,7 +121,7 @@ Kód:
 ## 10. Impeccable
 
 - Inštalácia v projekte: `npx impeccable install`, potom `/impeccable init` (vznikne `PRODUCT.md`), `/impeccable document` (vznikne `DESIGN.md`), `/impeccable hooks on`.
-- `PRODUCT.md`: register = **brand/portfolio**, používatelia = ľudia, ktorí hľadajú stolára/remeselníka na zákazku a chcú vidieť kvalitu práce; princípy: pokoj, fotka vedie, minimum slov, žiadny predajný tón.
+- `PRODUCT.md`: register = **brand/portfolio**, používatelia = ľudia, ktorí si chcú pozrieť Filipovu tvorbu z masívneho dreva (inšpirácia, záujem o remeslo) — nie zákazníci; princípy: pokoj, fotka vedie, minimum slov, žiadny predajný tón.
 - Použiť príkazy: `shape` (náčrt), `critique`, `typeset`, `layout`, `colorize` (iba v rámci palette), `animate`, `adapt`, `harden`, `polish`, `audit`. Pred odovzdaním každej stránky musí byť výstup detektora čistý.
 
 ## 11. Fázy (návrh, plánovací režim ich spresní)
@@ -144,7 +144,37 @@ Každá fáza: samostatná vetva a commit, plán v `docs/plans/`, po dokončení
 ## 13. Otvorené otázky
 
 - Pinterest screenshoty štýlu (Filip dodá).
-- Hosting: Vercel Hobby je len na nekomerčné použitie → Pro alebo iný hosting.
-- Verejný telefón v pätičke a na kontakte: áno/nie.
-- Údaje prevádzkovateľa (meno/obchodný názov, adresa, IČO) pre GDPR a pätu.
+- Hosting: web je nekomerčné hobby portfólio (bez predaja a služieb), čo zodpovedá podmienkam Vercel Hobby → **ostávame na Verceli**, fáza 7 sa zúži na kontrolu. Ak by sa web neskôr stal komerčným (živnosť, predaj, zákazky), treba hosting prehodnotiť.
+- ~~Verejný telefón~~ → vyriešené 2026-11-29: **len e-mail**, telefón sa na webe nezverejňuje (Filip je súkromná osoba).
+- ~~Meno prevádzkovateľa~~ → vyriešené 2026-11-29: Filip Kočiš (fyzická osoba), info@beliwood.sk.
 - Pravdivý text „O mne" a zoznam druhov dreva dodá Filip; dovtedy zástupný neutrálny text.
+
+## 14. Právne požiadavky (checklist)
+
+Filip je fyzická osoba bez živnosti a IČO; web je nekomerčné hobby portfólio. Toto je praktický checklist, nie právna rada — pri pochybnosti (najmä o predaji v minulosti) sa obrátiť na živnostenský úrad alebo daňového poradcu.
+
+**Žiadna podnikateľská činnosť**
+- Žiadny predaj, ceny, košík, objednávky, ponuka zákaziek/služieb, doprava, „na požiadanie", cenové ponuky — ani v skrytom HTML, metadátach, OG obrázkoch, alt textoch či JSON-LD.
+- Web nepôsobí ako firma: žiadne „naša firma", „zákazníci", „s.r.o.", obchodné meno; „BeliWood" je len názov portfólia.
+- Kontakt je na všeobecné otázky, nie na objednávky.
+
+**GDPR / ochrana údajov** (`/ochrana-udajov`, 4 jazyky)
+- Prevádzkovateľ: Filip Kočiš, fyzická osoba, info@beliwood.sk.
+- Uviesť len spracúvania, ktoré **naozaj** prebiehajú: e-mailová komunikácia (ak niekto napíše), anonymné štatistiky návštev (fáza 5: bez cookies, IP sa neukladá, len denný hash), technické logy hostingu, prihlásenie do adminu (len Filip).
+- Právny základ, doba uchovávania, práva dotknutej osoby, ÚOOÚ SR, sprostredkovatelia, ktorí sa reálne používajú (Vercel, Neon; Resend len ak sa ešte používa) a prenos mimo EÚ.
+- **Cookies:** len nevyhnutné (admin session). Žiadne analytické/marketingové cookies → cookie lišta netreba. Ak by pribudli, najprv súhlas.
+- **Žiadne požiadavky na tretie strany s IP návštevníka bez dôvodu:** fonty hostovať lokálne (`next/font`), žiadne Google Fonts CDN, žiadne embedy (YouTube, mapy, sociálne siete) bez súhlasu.
+- **Staré objednávky v DB (`orders`):** overené 2026-11-29 — tabuľka je **prázdna (0 riadkov)**, v DB ani v zálohe nie sú osobné údaje zákazníkov. Starý Vercel Blob store skontrolovaný 2026-11-29: `data/orders.json` má 2 B (prázdne pole), osobné údaje tam nie sú. `data/products.json`, `wood.json`, `portfolio.json` sú staré kópie katalógu (aj so starými cenami) vo verejnom store, aplikácia ich už nepoužíva → **zmazané 2026-11-29** so súhlasom Filipa (v store ostali len `uploads/` a logo). Pôvodná poznámka: tabuľka by obsahovala osobné údaje zákazníkov. Bez živnosti nie je dôvod ich držať 10 rokov → zistiť, či sú skutočné alebo testovacie; testovacie zmazať, skutočné uchovať len ak je na to dôvod, inak zmazať. Rovnako zálohy (`.dump`) — uchovávať šifrované a s dátumom vymazania.
+- Text o 10-ročnom uchovávaní účtovných dokladov odstrániť (netýka sa fyzickej osoby bez podnikania).
+
+**Autorské práva**
+- Len vlastné fotky (alebo neutrálne zástupné), žiadne stock, hotlinky ani obrázky z inšpiračných webov; dizajn inšpiráciou, nie kópiou.
+- Fonty s voľnou licenciou (OFL), ikony s kompatibilnou licenciou; licencie zapísať do `docs/`.
+- Pri fotkách upravených AI ponechať pravdivú poznámku.
+
+**Bezpečnosť** (aj kvôli GDPR čl. 32)
+- Admin heslo silné a len vo Vercel env; session s expiráciou; žiadne tajomstvá v gite.
+- Závislosti bez známych kritických zraniteľností (`npm audit`).
+
+**Hosting**
+- Vercel Hobby je určený na osobné nekomerčné použitie — vyhovuje, kým web ostáva nekomerčný.

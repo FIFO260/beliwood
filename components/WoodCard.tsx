@@ -38,7 +38,7 @@ const stateColors: Record<string, string> = {
 
 export default function WoodCard({ wood, t, lang }: Props) {
   const { addItem, openCart } = useCartStore();
-  const href = `/${lang}/drevo/${wood.id}`;
+  const href = `/${lang}/materialy/${wood.id}`;
 
   const handleAdd = () => {
     addItem(woodToProduct(wood));
