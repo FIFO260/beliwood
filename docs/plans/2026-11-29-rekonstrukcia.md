@@ -3,16 +3,16 @@
 > After approval this file is copied to `docs/plans/2026-11-29-rekonstrukcia.md`. Each phase also gets its own `docs/plans/faza-N.md` and its own branch (`faza-0-rychle-opravy`, …). Code comments are in Slovak and explain *why* (CLAUDE.md).
 
 ## Context
-beliwood.sk is a working e-shop (prices, cart, checkout, order e-mails). The sole-trader licence does not allow selling, so the site must become a portfolio. It will show the work and give contact details, with no prices, cart, stock or orders anywhere in the UI, copy or SEO. The admin gets visitor statistics. The redesign uses Impeccable with a **new palette: black + brick** (changed 2026-11-29; the old ink/linen/lime/rose is replaced and `lime` removed; exact tokens come from `DESIGN.md`, inspiration in `docs/ref/odkazy.md`). Work happens in the existing repo, one phase at a time, without losing data.
+beliwood.sk is a working e-shop (prices, cart, checkout, order e-mails). **Update 2026-11-29:** Filip has no trade licence and no IČO (private person) — the site becomes a non-commercial hobby portfolio: no selling, no offering of services, must not read like a company (SPEC §1, legal checklist §14). It will show the work and give contact details, with no prices, cart, stock or orders anywhere in the UI, copy or SEO. The admin gets visitor statistics. The redesign uses Impeccable with a **new palette: black + brick** (changed 2026-11-29; the old ink/linen/lime/rose is replaced and `lime` removed; exact tokens come from `DESIGN.md`, inspiration in `docs/ref/odkazy.md`). Work happens in the existing repo, one phase at a time, without losing data.
 
 ### Decisions (2026-11-29)
 | topic | decision |
 |---|---|
 | Pinterest refs | `docs/ref/odkazy.md` exists (eladiodieste.com + vandanar.design notes); screenshots still to be added. **Phase 2 does not start until they exist.** |
 | Palette | **Black + brick** (SPEC §5): near-black base, brick accent, warm light neutral; `lime` removed. Phase 2 replaces every hard-coded `#0D1321/#FFEDDF/#C5D86D/#86615C` with tokens. Phase 0 adds no colours (placeholder SVG uses neutral greys only). |
-| Operator data (GDPR) | Not available yet. Phase 0 removes the placeholder and the order sections. The operator block is added later. |
+| Operator data (GDPR) | Filip Kočiš, private person, info@beliwood.sk (no address, no IČO) — added in phase 1, task 1. |
 | Phone +421 901 700 854 | Stays public (footer + /kontakt, `tel:` link). |
-| Hosting | **Free hosting only**, and its terms must allow commercial use by a sole trader (candidate: Cloudflare Workers via OpenNext + R2 + Neon free). Phases 0–6 stay on the current Vercel. Phase 7 checks the terms and Next 16 support. |
+| Hosting | **Stays on Vercel Hobby** — non-commercial personal use fits its terms while the site stays a hobby portfolio (SPEC §13). Phase 7 shrinks to a check. |
 | Route slugs | Default: the same slugs in all 4 languages (`/portfolio`, `/materialy`, `/o-mne`, `/kontakt`, `/ochrana-udajov`). Only the text is translated, not the URL. This is simpler and avoids a 4× rewrite map. |
 
 ---
@@ -85,6 +85,7 @@ Steps
 - **Manual (Filip):** 🔴 **change `ADMIN_PASSWORD` in Vercel env** (if `beliwood2024` is or was the production password) + redeploy. Make a `pg_dump` backup (I'll give you the command; the URL from `.env.local` stays with you). In the admin, fix or delete the products with pens and the "AI" description, and clear the `about` texts if they contain invented text.
 
 ## Phase 1: foundation (branch `faza-1-zaklad`)
+0. ✅ **Hobby portfolio, task 1:** dictionaries without sales/service/company wording (empty already in JSON), "O mne", GDPR with operator Filip Kočiš in first person singular, processors Vercel + Neon, `lib/plural.ts` (count words via `Intl.PluralRules`).
 1. Impeccable: `npx impeccable install` → `/impeccable init` (`PRODUCT.md`: register brand/portfolio, users per SPEC §10) → `/impeccable hooks on`. **`DESIGN.md` waits for `docs/ref/`.**
 2. New IA + 301 redirects (in `next.config.ts` `redirects()`, permanent): `/:lang/products` → `/:lang/portfolio`, `/:lang/products/:id` → `/:lang/portfolio`, `/:lang/kolekcia` → `/:lang/portfolio`, `/:lang/drevo(/:id)` → `/:lang/materialy(/:id)`, `/:lang/gdpr` → `/:lang/ochrana-udajov`, `/:lang/checkout|success` → `/:lang`. New routes come with temporary content (old components without prices); the new nav lists Portfólio, Materiály, O mne, Kontakt.
 3. Placeholder component `components/Placeholder.tsx` (correct aspect ratio, `data-placeholder`; its look is a visual decision → asked in phase 2 rounds, until then the neutral phase 0 SVG) + a helper `lib/images.ts` `isPlaceholder()`.
@@ -114,7 +115,7 @@ Home, `/portfolio` (filter by category and species, client-side, works without J
 ## Phase 5: statistics (branch `faza-5-statistiky`)
 1. Table `page_views` per SPEC §8 + indexes `(created_at)`, `(path, created_at)`.
 2. Collection: a small client component `components/Track.tsx` in `[lang]/layout`. On `pathname` change it calls `navigator.sendBeacon('/api/track', {path, lang, workId})`. Why the client and not `proxy.ts`: no prefetch hits, almost no bots without JS, and the proxy does not wait for the DB. `app/api/track/route.ts` checks Origin, the bot UA regex, path whitelist (not `/admin`), and rate limits by hash. `visitor_hash = HMAC-SHA256(TRACKING_SECRET, YYYY-MM-DD + ip + ua)`: the daily salt is derived from the date, so nothing needs storing and IP/UA are never stored.
-3. Retention: delete rows older than 13 months during writes (~1 % chance per request). Why: no cron dependency, which matters for the hosting move.
+3. Retention: delete rows older than 13 months during writes (~1 % chance per request). Why: no cron dependency (simpler; Vercel Hobby crons are limited).
 4. Admin tab: totals for today/7 days/30 days, a daily chart (inline SVG, no library), top 10 pages and top 10 works (`date_trunc`, `count(distinct visitor_hash)`).
 5. Add the visit counter to `/ochrana-udajov` (4 languages).
 - **DB:** migration + backup. **Risks:** Neon free-tier limits (one write per view is fine at this traffic); the CSP `connect-src 'self'` is already OK. **Acceptance:** a view in an incognito window shows up; `/admin` and a bot UA do not; the DB has no IP/UA. **Manual:** set `TRACKING_SECRET` in Vercel env (random 32 bytes).
@@ -123,11 +124,12 @@ Home, `/portfolio` (filter by category and species, client-side, works without J
 `generateMetadata` per page × language, `alternates.languages` (hreflang), `app/sitemap.ts`, `app/robots.ts` (disallow `/admin`, `/api`), OG images, `not-found.tsx` in design, admin `noindex`, WCAG 2.2 AA (`/impeccable audit` + keyboard + contrast of brick text on near-black!), Lighthouse (LCP < 2.5 s, CLS < 0.1), CSP tuned (remove `https:` from `img-src` → only `'self'` + the Blob/R2 domain), sales-word grep script over the build output (`.next/server/**/*.html`). Remove unused `zustand` only if the cart code is kept another way. Keep `resend` per SPEC (code is kept behind the flag).
 - **Acceptance:** SPEC §12 in full. **Manual:** Google Search Console + submit the sitemap.
 
-## Phase 7: deployment (branch `faza-7-nasadenie`)
-1. **Research (no code yet):** current terms of the Cloudflare Workers/Pages free plan for commercial use; OpenNext Cloudflare adapter support for **Next 16** (`proxy.ts`, next/image); R2 free tier; Neon free plan (commercial use, limits). Possible alternative: Netlify free. Output is `docs/plans/faza-7-hosting.md` with sources and dates, plus a recommendation **for your approval**.
-2. If Cloudflare: `@opennextjs/cloudflare`, Blob → R2 (`lib/uploads.ts`, `api/admin/upload`, migrate existing files + rewrite URLs in the DB), **`postgres.js` on Workers → Hyperdrive or `@neondatabase/serverless`** (risk: `lib/db/index.ts` uses TCP), next/image loader (Cloudflare Images is paid → `unoptimized` + pre-sized uploads), env in Wrangler secrets.
-3. Production DB migration: `pg_dump` → migrations → smoke test → DNS switch (with a lowered TTL beforehand) → keep Vercel running 1 week as fallback.
-- **Risks:** largest of all phases (runtime differences). **Manual:** Cloudflare account, DNS for beliwood.sk, secrets, final approval of the switch.
+## Phase 7: deployment check (branch `faza-7-nasadenie`)
+Hosting stays on **Vercel Hobby** (non-commercial personal portfolio). Phase 7 is only a check:
+1. Re-read the Vercel Hobby fair-use terms and confirm the site is still non-commercial (no sales, services, ads, company feel). If that ever changes, hosting must be re-evaluated.
+2. Production DB migrations from phases 4–5: `pg_dump` (encrypted, with a deletion date) → `drizzle-kit migrate` → smoke test.
+3. Env vars in Vercel (`ADMIN_PASSWORD`, `TRACKING_SECRET`), Blob store state, `npm audit`, final SPEC §12 + §14 checklist.
+- **Manual:** backup, env vars, approval of the production migration.
 
 ---
 
