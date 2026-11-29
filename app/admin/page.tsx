@@ -1462,7 +1462,7 @@ function HomepageSettingsPanel({
       {/* Ručne vyrobené — showcase */}
       <div>
         <h3 className="font-display text-lg font-semibold text-[#0D1321] mb-1">
-          Sekcia „Ručne vyrobené"
+          Sekcia „Ručne vyrobené“
         </h3>
         <p className="text-xs text-[#86615C] mb-4">
           Vyberte max. 7 produktov, ktoré sa zobrazia v horizontálnom scrolli. Ak nevyberiete žiadny, zobrazia sa všetky automaticky.
@@ -1513,7 +1513,7 @@ function HomepageSettingsPanel({
       {/* O nás */}
       <div>
         <h3 className="font-display text-lg font-semibold text-[#0D1321] mb-1">
-          Sekcia „O nás"
+          Sekcia „O nás“
         </h3>
         <p className="text-xs text-[#86615C] mb-4">
           Upravte texty sekcie na úvodnej stránke. Prázdne pole = použije sa predvolený text.

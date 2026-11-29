@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude Code lokálne nastavenia — obsahujú povolené príkazy (aj s heslom v curl),
+# repozitár je verejný, preto nikdy do gitu.
+.claude/settings.local.json
+
+# Zálohy databázy (pg_dump) a SQL výpisy — obsahujú osobné údaje a dáta z produkcie.
+*.dump
+*.sql
+# Výnimka: Drizzle migrácie (drizzle/*.sql) MUSIA byť v gite — podľa nich sa mení
+# štruktúra DB na každom prostredí. Je to len schéma (CREATE/ALTER), nie dáta.
+!drizzle/*.sql
