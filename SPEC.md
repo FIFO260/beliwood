@@ -62,6 +62,11 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
   - Základ: takmer čierna (navrhnúť odtieň, napr. okolo `#0B0B0B`), tehlová ako hlavný akcent (napr. okolo `#9C4A32`), jemne teplá svetlá neutrálna na text a svetlé plochy (napr. okolo `#EDE6DD`).
   - Uvedené hodnoty sú **len východisko**; presné tokeny určí `DESIGN.md` po prečítaní screenshotov a Impeccable `colorize`, vrátane kontroly kontrastu (WCAG AA).
   - Tokeny nahradia staré v `app/globals.css` a všade, kde sa používajú pevné farby (`#0D1321`, `#FFEDDF`, `#C5D86D`, `#86615C`).
+- **Fotky tvoria väčšinu webu (rozhodnuté 2026-11-30).** Ako pri Dieste: veľké fotky cez celú šírku alebo vo veľkých blokoch, text len doplnok. Fotky diel a dreva sú hlavný obsah, rozloženie sa im prispôsobuje (nie naopak).
+- **Hnedá farba vychádza z fotiek.** Filipovi sa páči teplá hnedá/tehlová z Dieste fotiek. Návrh na rozhodnutie vo fáze 2:
+  - globálny akcent = teplá hnedá blízko tehly (východisko ~`#A55F2D`, presný odtieň podľa Filipových fotiek),
+  - **farba z fotky:** pri nahratí fotky v admine sa z nej automaticky vypočíta dominantná teplá farba (napr. `sharp`), uloží sa k dielu a použije sa ako jemný akcent pri danom diele (pozadie pod fotkou, bodka na časovej osi, hover). Fotka sa tým nemení.
+- **Konzistentné fotky:** aby web pôsobil zladene, Filip dostane krátky **návod na fotenie** (teplé svetlo, tmavé/neutrálne pozadie, rovnaké uhly, detail kresby dreva) a voliteľne jednotnú jemnú úpravu (teplota, kontrast) — len úprava farieb, nie zmena obsahu fotky; pri výraznej úprave AI ponechať poznámku.
 - **Inšpirácia:** `docs/ref/odkazy.md` (Dieste: vrstvený hero, časová os diel, štítok „čoskoro"; Vandana: abstraktný hero reagujúci na kurzor, viditeľný vypínač animácií, číslovaný zoznam diel).
 - Fonty: dnes Playfair Display (nadpisy), Inter (text), JetBrains Mono. Zachovať, kým Impeccable `typeset` nenavrhne lepšie zdôvodnenú zmenu; pri maskovaných SplitText nadpisoch držať `leading` ≥ 1.15 (orezávanie písmen).
 - **Vzor štýlu:** Filip dodá screenshoty z Pinterestu (priložia sa do `docs/ref/`). Pred návrhom ich prečítať a zhrnúť do `DESIGN.md` (rytmus, mriežka, typografia, pomery fotka/text).

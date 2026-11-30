@@ -50,3 +50,7 @@ next-env.d.ts
 # Výnimka: Drizzle migrácie (drizzle/*.sql) MUSIA byť v gite — podľa nich sa mení
 # štruktúra DB na každom prostredí. Je to len schéma (CREATE/ALTER), nie dáta.
 !drizzle/*.sql
+
+# Screenshoty cudzích webov (inšpirácia) — obsahujú cudzie fotky a tváre,
+# repozitár je verejný, preto ostávajú len lokálne.
+docs/ref/screenshots/
