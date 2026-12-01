@@ -10,14 +10,15 @@
 //  - do HTML (props klientskych komponentov) ide LEN to, čo je
 //    potrebné — žiadne ceny, sklad ani interné stĺpce (SPEC §14).
 //
-// VÝPADOK DATABÁZY: getPortfolioItems / getWoodProducts zatiaľ nemajú
-// vlastnú zálohu (SPEC §9, rieši fáza 4). Tu ich obalíme try/catch,
-// aby domovská stránka pri výpadku DB nespadla na chybu 500, ale
-// ukázala zástupné diela označené [čoskoro].
+// VÝPADOK DATABÁZY (SPEC §9): volania idú cez safe() (lib/safe.ts),
+// takže domovská stránka pri výpadku DB nespadne na chybu 500, ale
+// ukáže zástupné diela označené [čoskoro]. Prevod riadkov z DB na
+// bezpečný tvar je spoločný pre všetky stránky (lib/works.ts).
 // ============================================================
 
 import { getPortfolioItems, getWoodProducts } from "./db";
-import { isPlaceholder } from "./placeholder";
+import { safe } from "./safe";
+import { toWork, placeholderWork, type Work } from "./works";
 import {
   DEV_SAMPLES,
   SAMPLE_HEROES,
@@ -26,29 +27,8 @@ import {
   SAMPLE_WORKS,
 } from "./devSamples";
 
-/** Dielo tak, ako ho potrebuje domovská stránka. */
-export interface HomeWork {
-  /** null = zástupné dielo (ešte nie je v databáze) */
-  id: number | null;
-  name: string;
-  /** null = fotka chýba → zobrazí sa plocha [čoskoro] */
-  img: string | null;
-  wood: string | null;
-  year: number | null;
-  /** vlastná farba diela (fáza 4: vypočíta sa z fotky); zatiaľ null */
-  tone: string | null;
-  category: string | null;
-  /** rozmery (napr. „120 × 60 cm") — DB ich zatiaľ nemá (fáza 4) */
-  dimensions: string | null;
-  /**
-   * Vyrezaný predmet z fotky (PNG s priehľadným pozadím) pre efekt
-   * hĺbky v hero: predmet prekryje obrie písmená. MUSÍ mať rovnaké
-   * rozmery ako fotka (inak nesedí). Pole v admine príde vo fáze 4.
-   */
-  cutout: string | null;
-  /** true = ukážková fotka len na vývoj (lib/devSamples.ts) → štítok [ukážka] */
-  sample: boolean;
-}
+/** Dielo pre domovskú stránku = spoločný tvar z lib/works.ts. */
+export type HomeWork = Work;
 
 export interface HomeData {
   /** dielo pre hero (prvé vybrané; v dev s vlastnou ukážkovou fotkou) */
@@ -69,15 +49,6 @@ const WORKS_COUNT = 5;
 // konceptu (docs/ref/koncept-redizajn.md, scéna 3).
 const FALLBACK_SPECIES = ["Dub", "Orech", "Buk", "Čerešňa"];
 
-async function safe<T>(fn: () => Promise<T>, fallback: T, label: string): Promise<T> {
-  try {
-    return await fn();
-  } catch (e) {
-    console.error(`${label} zlyhala, používam zástupné dáta:`, e);
-    return fallback;
-  }
-}
-
 /**
  * @param placeholderName  slovo „Dielo / Piece / Stück / Praca"
  *                         zo slovníka pre zástupné diela
@@ -93,18 +64,7 @@ export async function getHomeData(
   ]);
 
   // Prevod na bezpečný tvar + odfiltrovanie zástupného SVG zo starých dát
-  const real: HomeWork[] = items.map((it) => ({
-    id: it.id,
-    name: it.name,
-    img: isPlaceholder(it.img) ? null : it.img,
-    wood: it.woodSpecies || null,
-    year: it.year || null,
-    tone: null,
-    category: it.category || null,
-    dimensions: null,
-    cutout: null,
-    sample: false,
-  }));
+  const real: HomeWork[] = items.map(toWork);
 
   // Poradie: najprv „featured" (Filip ich označí v admine), potom
   // najnovšie podľa roku. Stabilné triedenie zachová poradie z DB.
@@ -119,18 +79,7 @@ export async function getHomeData(
   // názov „Dielo 3", žiadne drevo, žiadny rok, fotka [čoskoro].
   const works = ordered.slice(0, WORKS_COUNT);
   for (let n = works.length + 1; works.length < WORKS_COUNT; n++) {
-    works.push({
-      id: null,
-      name: `${placeholderName} ${n}`,
-      img: null,
-      wood: null,
-      year: null,
-      tone: null,
-      category: null,
-      dimensions: null,
-      cutout: null,
-        sample: false,
-    });
+    works.push(placeholderWork(`${placeholderName} ${n}`));
   }
 
   // Časová os: skupiny podľa roku (najviac 5 rokov, 2 diela na rok).
