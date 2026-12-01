@@ -322,6 +322,21 @@ html[data-motion="reduced"] *::after {
   :root {
     --mega-size: 27vw;
   }
+  /* „Napíš mi." podľa jazyka: veľkosť tak, aby najdlhšie slovo daného
+     jazyka ešte vyplnilo šírku a nepretieklo (SK Napíš, EN to me.,
+     DE Schreib, PL do mnie.). Jazyk berieme z <html lang>. */
+  :root:lang(sk) {
+    --giant-size: 27vw;
+  }
+  :root:lang(en) {
+    --giant-size: 25vw;
+  }
+  :root:lang(de) {
+    --giant-size: 22vw;
+  }
+  :root:lang(pl) {
+    --giant-size: 20vw;
+  }
   /* mobil: fotka pod BELI a nad WOOD, cez celú šírku (bez prekryvu) */
   .hero-frame {
     --ft: calc(var(--nav-h) + var(--mega-size) * 0.95);
