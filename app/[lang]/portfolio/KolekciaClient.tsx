@@ -50,7 +50,7 @@ export default function KolekciaClient({
   const rest = items.filter((i) => !i.featured);
 
   return (
-    <div className="bg-[#0D1321] min-h-screen">
+    <div className="bg-canvas min-h-screen">
       <PageHeader badge={t.badge} title={t.title} sub={t.sub} />
 
       {/* Portfolio grid */}
@@ -67,24 +67,24 @@ export default function KolekciaClient({
               priority
               data-speed="auto"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1321] via-[#0D1321]/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/30 to-transparent" />
 
             <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12">
               <div className="flex items-center gap-3 mb-3">
-                <span className="bg-[#C5D86D] text-[#0D1321] text-[10px] font-bold tracking-[0.2em] uppercase px-2.5 py-1">
+                <span className="bg-fg text-canvas text-[10px] font-bold tracking-[0.2em] uppercase px-2.5 py-1">
                   {speciesLabels[featured.woodSpecies] ?? featured.woodSpecies}
                 </span>
-                <span className="text-[#FFEDDF]/40 text-xs tracking-widest uppercase">
+                <span className="text-muted text-xs tracking-widest uppercase">
                   {t.madeFrom}
                 </span>
               </div>
-              <p className="text-[#FFEDDF]/50 text-sm uppercase tracking-widest mb-2">
+              <p className="text-muted text-sm uppercase tracking-widest mb-2">
                 {featured.category} · {featured.year}
               </p>
-              <h2 className="font-display text-3xl md:text-5xl font-bold text-[#FFEDDF] leading-tight mb-4">
+              <h2 className="text-3xl md:text-5xl font-bold text-fg leading-tight mb-4">
                 {featured.name}
               </h2>
-              <p className="text-[#FFEDDF]/60 text-sm md:text-base max-w-2xl leading-relaxed">
+              <p className="text-muted text-sm md:text-base max-w-2xl leading-relaxed">
                 {featured.description}
               </p>
             </div>
@@ -107,25 +107,25 @@ export default function KolekciaClient({
                 sizes="50vw"
                 data-speed="auto"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D1321]/95 via-[#0D1321]/20 to-transparent" />
-              <div className="absolute inset-0 border border-[#C5D86D]/0 group-hover:border-[#C5D86D]/20 transition-all duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-canvas/95 via-canvas/20 to-transparent" />
+              <div className="absolute inset-0 border border-accent/0 group-hover:border-accent/20 transition-all duration-500" />
 
               <div className="absolute bottom-0 left-0 right-0 p-6 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="bg-[#C5D86D] text-[#0D1321] text-[9px] font-bold tracking-[0.2em] uppercase px-2 py-0.5">
+                  <span className="bg-fg text-canvas text-[9px] font-bold tracking-[0.2em] uppercase px-2 py-0.5">
                     {speciesLabels[item.woodSpecies] ?? item.woodSpecies}
                   </span>
-                  <span className="text-[#FFEDDF]/40 text-[10px] tracking-widest uppercase">
+                  <span className="text-muted text-[10px] tracking-widest uppercase">
                     {t.madeFrom}
                   </span>
                 </div>
-                <p className="text-[#FFEDDF]/40 text-xs tracking-widest uppercase mb-1">
+                <p className="text-muted text-xs tracking-widest uppercase mb-1">
                   {item.category} · {item.year}
                 </p>
-                <h3 className="font-display text-xl md:text-2xl font-bold text-[#FFEDDF] leading-tight mb-2">
+                <h3 className="text-xl md:text-2xl font-bold text-fg leading-tight mb-2">
                   {item.name}
                 </h3>
-                <p className="text-[#FFEDDF]/50 text-sm leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <p className="text-muted text-sm leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   {item.description}
                 </p>
               </div>

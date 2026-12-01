@@ -20,14 +20,14 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
   const t = (await getDictionary(lang)).contact;
 
   return (
-    <div className="min-h-screen bg-[#0D1321] px-6 pb-24 pt-32 text-[#FFEDDF]">
+    <div className="min-h-screen bg-fg px-6 pb-24 pt-32 text-canvas">
       <div className="mx-auto max-w-3xl">
-        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#FFEDDF]/40">{t.badge}</p>
-        <h1 className="mb-6 font-display text-4xl font-bold leading-[1.15] md:text-5xl">{t.title}</h1>
-        <p className="mb-12 text-base leading-relaxed text-[#FFEDDF]/70">{t.intro}</p>
-        <dl className="space-y-6 border-t border-[#FFEDDF]/10 pt-8">
+        <p className="mb-3 text-[10px] uppercase tracking-[0.2em] text-muted">{t.badge}</p>
+        <h1 className="mb-6 text-4xl font-bold leading-[1.15] md:text-5xl">{t.title}</h1>
+        <p className="mb-12 text-base leading-relaxed text-fg/70">{t.intro}</p>
+        <dl className="space-y-6 border-t border-line pt-8">
           <div>
-            <dt className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#FFEDDF]/40">{t.emailLabel}</dt>
+            <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-muted">{t.emailLabel}</dt>
             <dd>
               <a href="mailto:info@beliwood.sk" className="text-lg underline underline-offset-4">
                 info@beliwood.sk
@@ -35,7 +35,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             </dd>
           </div>
           <div>
-            <dt className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#FFEDDF]/40">{t.regionLabel}</dt>
+            <dt className="mb-1 text-[10px] uppercase tracking-[0.2em] text-muted">{t.regionLabel}</dt>
             <dd className="text-lg">{t.region}</dd>
           </div>
         </dl>

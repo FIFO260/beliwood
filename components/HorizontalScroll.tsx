@@ -52,31 +52,31 @@ function CardContent({
           />
         )}
       </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0D1321]/90 via-[#0D1321]/20 to-transparent" />
-      <span className="absolute right-4 top-4 select-none font-display text-5xl font-bold leading-none text-[#FFEDDF]/10">
+      <div className="absolute inset-0 bg-gradient-to-t from-canvas/90 via-canvas/20 to-transparent" />
+      <span className="absolute right-4 top-4 select-none text-5xl font-bold leading-none text-fg/10">
         {String(i + 1).padStart(2, "0")}
       </span>
       <div className="absolute bottom-0 left-0 right-0 translate-y-2 p-5 transition-transform duration-300 group-hover:translate-y-0">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C5D86D]">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-text">
           {t.categories[p.category] ?? p.category}
         </span>
-        <h3 className="mt-1 font-display text-lg font-bold leading-tight text-[#FFEDDF] md:text-2xl">
+        <h3 className="mt-1 text-lg font-bold leading-tight text-fg md:text-2xl">
           {p.name}
         </h3>
         {/* justify-end: bez ceny ostane odkaz „detail" vpravo, ako bol. */}
         <div className={`mt-2 flex items-center ${SALES_ENABLED ? "justify-between" : "justify-end"}`}>
           {/* Cena len pri zapnutom predaji (lib/features.ts). */}
           {SALES_ENABLED && (
-            <span className="font-display text-lg font-bold text-[#FFEDDF]">
+            <span className="text-lg font-bold text-fg">
               {p.price} €
             </span>
           )}
-          <span className="text-xs font-medium tracking-wider text-[#C5D86D] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          <span className="text-xs font-medium tracking-wider text-accent-text opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             {t.view} →
           </span>
         </div>
       </div>
-      <div className="absolute inset-0 border border-[#C5D86D]/0 transition-all duration-500 group-hover:border-[#C5D86D]/30" />
+      <div className="absolute inset-0 border border-accent/0 transition-all duration-500 group-hover:border-accent/30" />
     </Link>
   );
 }
@@ -151,18 +151,18 @@ export default function HorizontalScroll({
   return (
     <>
       {/* ── MOBILE: natívny horizontálny scroll so snapom ── */}
-      <div className="bg-[#0D1321] md:hidden">
+      <div className="bg-canvas md:hidden">
         <div className="px-6 pb-6 pt-20">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#C5D86D]">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-accent-text">
             {t.badge}
           </p>
           <div className="flex items-end justify-between gap-4">
-            <h2 className="font-display text-4xl font-bold leading-tight text-[#FFEDDF]">
+            <h2 className="text-4xl font-bold leading-tight text-fg">
               {t.title1}
               <br />
               {t.title2}
             </h2>
-            <span className="mb-1 flex shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-[#FFEDDF]/30">
+            <span className="mb-1 flex shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-muted">
               {t.scroll}
               <svg
                 className="h-3 w-3"
@@ -209,16 +209,16 @@ export default function HorizontalScroll({
                   className="object-cover"
                   sizes="72vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1321]/90 via-[#0D1321]/10 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-canvas/90 via-canvas/10 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#C5D86D]">
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-accent-text">
                     {t.categories[p.category] ?? p.category}
                   </span>
-                  <h3 className="mt-0.5 font-display text-base font-bold leading-snug text-[#FFEDDF]">
+                  <h3 className="mt-0.5 text-base font-bold leading-snug text-fg">
                     {p.name}
                   </h3>
                   {SALES_ENABLED && (
-                    <span className="font-display text-base font-bold text-[#FFEDDF]">
+                    <span className="text-base font-bold text-fg">
                       {p.price} €
                     </span>
                   )}
@@ -228,36 +228,36 @@ export default function HorizontalScroll({
             <div className="w-6 flex-shrink-0" />
           </div>
           {/* pravý fade — naznačuje ďalší obsah */}
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#0D1321] to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-canvas to-transparent" />
         </div>
       </div>
 
       {/* ── DESKTOP: pripnutá sekcia, scroll ide doprava ── */}
       <section
         ref={sectionRef}
-        className="relative hidden overflow-hidden bg-[#0D1321] md:block"
+        className="relative hidden overflow-hidden bg-canvas md:block"
         style={{ height: "100dvh" }}
         data-cursor="drag"
       >
         {/* Hlavička */}
         <div className="pointer-events-none absolute left-0 top-0 z-20 px-16 pt-14 lg:px-24">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#C5D86D]">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-accent-text">
             {t.badge}
           </p>
-          <h2 className="font-display text-5xl font-bold leading-tight text-[#FFEDDF] lg:text-6xl">
+          <h2 className="text-5xl font-bold leading-tight text-fg lg:text-6xl">
             {t.title1}
             <br />
             {t.title2}
           </h2>
-          <p className="mt-3 text-sm text-[#FFEDDF]/30">{t.scroll}</p>
+          <p className="mt-3 text-sm text-muted">{t.scroll}</p>
         </div>
 
         {/* Počítadlo */}
         <div className="pointer-events-none absolute right-16 top-14 z-20 text-right">
-          <span className="font-display text-5xl font-bold leading-none text-[#FFEDDF]/10">
+          <span className="text-5xl font-bold leading-none text-fg/10">
             <span ref={counterRef}>01</span>
           </span>
-          <span className="block text-xs tracking-widest text-[#FFEDDF]/20">
+          <span className="block text-xs tracking-widest text-fg/20">
             / {String(products.length).padStart(2, "0")}
           </span>
         </div>
@@ -280,10 +280,10 @@ export default function HorizontalScroll({
         </div>
 
         {/* Progres */}
-        <div className="absolute bottom-0 left-0 right-0 z-20 h-px bg-[#FFEDDF]/10">
+        <div className="absolute bottom-0 left-0 right-0 z-20 h-px bg-fg/10">
           <div
             ref={progressRef}
-            className="h-full origin-left bg-[#C5D86D] will-change-transform"
+            className="h-full origin-left bg-accent will-change-transform"
             style={{ transform: "scaleX(0)" }}
           />
         </div>

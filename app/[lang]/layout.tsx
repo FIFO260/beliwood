@@ -21,6 +21,7 @@
 
 import type { Metadata } from "next";
 import "../globals.css";
+import { uncutSans } from "@/lib/fonts";
 import { getDictionary } from "@/lib/i18n";
 import { locales } from "@/lib/i18n-config";
 import { langOrNotFound } from "@/lib/lang";
@@ -73,8 +74,10 @@ export default async function LangLayout({
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={lang} className="h-full" data-scroll-behavior="smooth">
-      <body className="min-h-full flex flex-col font-body antialiased">
+    // uncutSans.variable nastaví CSS premennú --font-uncut (lib/fonts.ts),
+    // ktorú používa globals.css pre celé telo stránky.
+    <html lang={lang} className={`h-full ${uncutSans.variable}`} data-scroll-behavior="smooth">
+      <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
         <Preloader />
         <Cursor />
         <div className="fx-grain" aria-hidden />

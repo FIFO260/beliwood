@@ -74,44 +74,44 @@ export default function HomeClient({
       <Hero t={dict.hero} lang={lang} />
 
       {/* ── Marquee ── */}
-      <div className="overflow-hidden bg-[#C5D86D] py-3">
+      <div className="overflow-hidden bg-surface py-3">
         <div className="marquee-track flex gap-0 whitespace-nowrap" aria-hidden>
           {marqueeItems.map((item, i) => (
             <span
               key={i}
-              className="inline-flex items-center gap-6 px-8 text-xs font-semibold uppercase tracking-[0.2em] text-[#0D1321]"
+              className="inline-flex items-center gap-6 px-8 text-xs font-semibold uppercase tracking-[0.2em] text-fg"
             >
               {item}
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#0D1321]/40" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-canvas/40" />
             </span>
           ))}
         </div>
       </div>
 
       {/* ── Drevo — karty ── */}
-      <section className="bg-[#FFEDDF] px-6 py-28">
+      <section className="bg-canvas px-6 py-28">
         <div className="mx-auto max-w-[96rem]">
           <div className="mb-16 flex flex-wrap items-end justify-between gap-6">
             <div>
               <p
-                className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-[#86615C]"
+                className="mb-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-muted"
                 data-reveal="fade"
               >
                 {dict.home.woodBadge}
               </p>
               <h2
-                className="mb-4 font-display text-4xl font-bold leading-[1.15] text-[#0D1321] md:text-6xl"
+                className="mb-4 text-4xl font-bold leading-[1.15] text-fg md:text-6xl"
                 data-reveal="lines"
               >
                 {dict.home.woodTitle}
               </h2>
-              <p className="max-w-xl text-lg text-[#86615C]" data-reveal="fade" data-delay="0.15">
+              <p className="max-w-xl text-lg text-muted" data-reveal="fade" data-delay="0.15">
                 {dict.home.woodSub}
               </p>
             </div>
             <Link
               href={`/${lang}/materialy`}
-              className="link-line pb-1 text-sm font-semibold text-[#0D1321]"
+              className="link-line pb-1 text-sm font-semibold text-fg"
               data-reveal="fade"
               data-delay="0.3"
             >
@@ -129,7 +129,7 @@ export default function HomeClient({
               <Link
                 key={w.id}
                 href={`/${lang}/materialy`}
-                className="card-shine group block overflow-hidden bg-[#0D1321]"
+                className="card-shine group block overflow-hidden bg-canvas"
                 data-cursor="view"
                 data-cursor-label={dict.labels.view}
               >
@@ -141,34 +141,34 @@ export default function HomeClient({
                     className="object-cover opacity-80 transition-transform duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
                     sizes="(max-width: 768px) 100vw, 33vw"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D1321]/80 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-canvas/80 to-transparent" />
                   <div className="absolute left-3 top-3 flex gap-2">
-                    <span className="bg-[#C5D86D] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#0D1321]">
+                    <span className="bg-fg px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-canvas">
                       {dict.labels.species[w.species] ?? w.species}
                     </span>
                     {w.naturalEdge && (
-                      <span className="bg-[#86615C] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#FFEDDF]">
+                      <span className="bg-surface px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-fg">
                         {dict.home.naturalEdge}
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="p-5">
-                  <h3 className="mb-2 font-display text-lg font-semibold text-[#FFEDDF] transition-colors group-hover:text-[#C5D86D]">
+                  <h3 className="mb-2 text-lg font-semibold text-fg transition-colors group-hover:text-accent-text">
                     {w.label}
                   </h3>
-                  <p className="mb-4 font-mono text-xs text-[#FFEDDF]/40">
+                  <p className="mb-4 text-xs text-muted">
                     {w.thickness / 10} × {w.width / 10} × {w.length / 10} cm &nbsp;·&nbsp; {w.surface}
                   </p>
                   <div className={`flex items-center ${SALES_ENABLED ? "justify-between" : "justify-end"}`}>
                     {/* Cena len pri zapnutom predaji (lib/features.ts). */}
                     {SALES_ENABLED && (
-                      <span className="font-display text-2xl font-bold text-[#C5D86D]">{w.price} €</span>
+                      <span className="text-2xl font-bold text-accent-text">{w.price} €</span>
                     )}
-                    <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-[#FFEDDF]/40">
+                    <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted">
                       {dict.labels.states[w.state] ?? w.state}
                       <svg
-                        className="h-3.5 w-3.5 -translate-x-1 text-[#C5D86D] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                        className="h-3.5 w-3.5 -translate-x-1 text-accent-text opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -185,13 +185,13 @@ export default function HomeClient({
       </section>
 
       {/* ── CTA — drevo ── */}
-      <section className="relative overflow-hidden bg-[#C5D86D] px-6 py-28">
+      <section className="relative overflow-hidden bg-surface px-6 py-28">
         <div
           className="pointer-events-none absolute -bottom-8 left-0 select-none overflow-hidden"
           data-speed="0.92"
         >
           <span
-            className="block font-display font-bold leading-none text-[#0D1321]/[0.05]"
+            className="block font-bold leading-none text-fg/[0.05]"
             style={{ fontSize: "clamp(120px, 16vw, 240px)" }}
           >
             BELIWOOD
@@ -199,13 +199,13 @@ export default function HomeClient({
         </div>
         <div className="relative mx-auto max-w-4xl text-center">
           <h2
-            className="mb-6 font-display text-4xl font-bold leading-[1.15] text-[#0D1321] md:text-6xl"
+            className="mb-6 text-4xl font-bold leading-[1.15] text-fg md:text-6xl"
             data-reveal="lines"
           >
             {dict.home.woodCtaTitle}
           </h2>
           <p
-            className="mx-auto mb-12 max-w-xl text-lg text-[#0D1321]/70"
+            className="mx-auto mb-12 max-w-xl text-lg text-muted"
             data-reveal="fade"
             data-delay="0.15"
           >
@@ -215,7 +215,7 @@ export default function HomeClient({
             <Magnetic>
               <Link
                 href={`/${lang}/materialy`}
-                className="btn-sweep inline-flex items-center gap-3 bg-[#0D1321] px-10 py-5 text-sm font-semibold tracking-wide text-[#FFEDDF] [--btn-sweep-bg:#86615C]"
+                className="btn-sweep inline-flex items-center gap-3 bg-fg px-10 py-5 text-sm font-semibold tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)]"
               >
                 <span className="btn-label">
                   <span data-text={dict.home.woodCtaBtn}>{dict.home.woodCtaBtn}</span>
@@ -249,10 +249,10 @@ export default function HomeClient({
       />
 
       {/* ── O nás ── */}
-      <section id="about" className="overflow-hidden bg-[#FFEDDF] px-6 py-28">
+      <section id="about" className="overflow-hidden bg-canvas px-6 py-28">
         <div className="mx-auto max-w-[96rem]">
           <h2
-            className="mb-10 font-display text-4xl font-bold leading-[1.15] text-[#0D1321] md:text-6xl"
+            className="mb-10 text-4xl font-bold leading-[1.15] text-fg md:text-6xl"
             data-reveal="lines"
           >
             {about.badge}
@@ -284,22 +284,22 @@ export default function HomeClient({
 
           <div className="space-y-6">
             <h2
-              className="font-display text-4xl font-bold leading-tight text-[#0D1321] md:text-5xl"
+              className="text-4xl font-bold leading-tight text-fg md:text-5xl"
               data-reveal="lines"
             >
               {aboutTitleParts[0]}
               {aboutTitleParts[1] && <><br />{aboutTitleParts[1]}</>}
             </h2>
-            <p className="text-lg leading-relaxed text-[#86615C]" data-reveal="lines" data-stagger="0.05">
+            <p className="text-lg leading-relaxed text-muted" data-reveal="lines" data-stagger="0.05">
               {about.p1}
             </p>
-            <p className="leading-relaxed text-[#86615C]" data-reveal="lines" data-stagger="0.05">
+            <p className="leading-relaxed text-muted" data-reveal="lines" data-stagger="0.05">
               {about.p2}
             </p>
             <div className="pt-2" data-reveal="fade">
               <Link
                 href={`/${lang}/portfolio`}
-                className="link-line is-active inline-flex items-center gap-2 pb-1 text-sm font-semibold text-[#0D1321]"
+                className="link-line is-active inline-flex items-center gap-2 pb-1 text-sm font-semibold text-fg"
               >
                 {about.link}
               </Link>

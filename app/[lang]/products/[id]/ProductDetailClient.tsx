@@ -73,27 +73,27 @@ export default function ProductDetailClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#FFEDDF] pt-24 pb-20 px-6">
+    <div className="min-h-screen bg-canvas pt-24 pb-20 px-6">
       <div className="max-w-[96rem] mx-auto">
-        <nav className="flex items-center gap-2 text-sm text-[#86615C] mb-10">
-          <Link href={`/${lang}/`} className="hover:text-[#0D1321] transition-colors">
+        <nav className="flex items-center gap-2 text-sm text-muted mb-10">
+          <Link href={`/${lang}/`} className="hover:text-canvas transition-colors">
             {t.home}
           </Link>
           <span>/</span>
           <Link
             href={`/${lang}/portfolio`}
-            className="hover:text-[#0D1321] transition-colors"
+            className="hover:text-canvas transition-colors"
           >
             {t.products}
           </Link>
           <span>/</span>
-          <span className="text-[#0D1321] font-medium">{product.name}</span>
+          <span className="text-fg font-medium">{product.name}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           <div
             ref={imgRef}
-            className="card-shine relative aspect-square overflow-hidden bg-[#86615C]/10"
+            className="card-shine relative aspect-square overflow-hidden bg-surface"
           >
             <Image
               src={product.img}
@@ -103,61 +103,61 @@ export default function ProductDetailClient({
               sizes="(max-width: 1024px) 100vw, 50vw"
               priority
             />
-            <span className="absolute top-4 left-4 bg-[#0D1321]/80 text-[#C5D86D] text-xs font-medium px-3 py-1.5 tracking-widest uppercase">
+            <span className="absolute top-4 left-4 bg-canvas/80 text-accent-text text-xs font-medium px-3 py-1.5 tracking-widest uppercase">
               {categoryLabels[product.category] ?? product.category}
             </span>
           </div>
 
           <div ref={infoRef} className="py-4">
-            <h1 className="font-display text-4xl md:text-5xl font-bold text-[#0D1321] mb-4 leading-tight">
+            <h1 className="text-4xl md:text-5xl font-bold text-fg mb-4 leading-tight">
               {product.name}
             </h1>
             {/* Cena sa zobrazí len pri zapnutom predaji (lib/features.ts).
                 Podmienené vykreslenie (nie CSS skrytie) → cena nie je ani v HTML. */}
             {SALES_ENABLED && (
-              <p className="font-display text-4xl font-bold text-[#0D1321] mb-8">
+              <p className="text-4xl font-bold text-fg mb-8">
                 {product.price}{" "}
-                <span className="text-2xl font-normal text-[#86615C]">€</span>
+                <span className="text-2xl font-normal text-muted">€</span>
               </p>
             )}
 
-            <p className="text-[#86615C] text-base leading-relaxed mb-10">
+            <p className="text-muted text-base leading-relaxed mb-10">
               {product.description}
             </p>
 
-            <div className="border-t border-[#86615C]/20 pt-8 mb-10 space-y-4">
+            <div className="border-t border-line pt-8 mb-10 space-y-4">
               {/* SKU = predajný skladový kód; bez predaja návštevníkovi nič nehovorí. */}
               {SALES_ENABLED && product.sku && (
-                <div className="flex justify-between py-3 border-b border-[#86615C]/10">
-                  <span className="text-xs font-semibold text-[#86615C] tracking-widest uppercase">
+                <div className="flex justify-between py-3 border-b border-line">
+                  <span className="text-xs font-semibold text-muted tracking-widest uppercase">
                     SKU
                   </span>
-                  <span className="text-sm font-mono text-[#86615C]">
+                  <span className="text-sm text-muted">
                     {product.sku}
                   </span>
                 </div>
               )}
-              <div className="flex justify-between py-3 border-b border-[#86615C]/10">
-                <span className="text-xs font-semibold text-[#86615C] tracking-widest uppercase">
+              <div className="flex justify-between py-3 border-b border-line">
+                <span className="text-xs font-semibold text-muted tracking-widest uppercase">
                   {t.material}
                 </span>
-                <span className="text-sm text-[#0D1321] font-medium">
+                <span className="text-sm text-fg font-medium">
                   {product.material}
                 </span>
               </div>
-              <div className="flex justify-between py-3 border-b border-[#86615C]/10">
-                <span className="text-xs font-semibold text-[#86615C] tracking-widest uppercase">
+              <div className="flex justify-between py-3 border-b border-line">
+                <span className="text-xs font-semibold text-muted tracking-widest uppercase">
                   {t.dimensions}
                 </span>
-                <span className="text-sm text-[#0D1321] font-medium">
+                <span className="text-sm text-fg font-medium">
                   {product.dimensions}
                 </span>
               </div>
-              <div className="flex justify-between py-3 border-b border-[#86615C]/10">
-                <span className="text-xs font-semibold text-[#86615C] tracking-widest uppercase">
+              <div className="flex justify-between py-3 border-b border-line">
+                <span className="text-xs font-semibold text-muted tracking-widest uppercase">
                   {t.production}
                 </span>
-                <span className="text-sm text-[#0D1321] font-medium">
+                <span className="text-sm text-fg font-medium">
                   {t.productionValue}
                 </span>
               </div>
@@ -168,20 +168,20 @@ export default function ProductDetailClient({
             <div className="flex flex-col sm:flex-row gap-4">
               <button
                 onClick={handleAdd}
-                className="btn-sweep flex-1 bg-[#0D1321] py-4 text-center text-sm font-semibold tracking-wide text-[#FFEDDF] [--btn-sweep-bg:#C5D86D] hover:text-[#0D1321]"
+                className="btn-sweep flex-1 bg-fg py-4 text-center text-sm font-semibold tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)] hover:text-canvas"
               >
                 <span>{t.addToCart}</span>
               </button>
               <Link
                 href={`/${lang}/checkout`}
                 onClick={handleAdd}
-                className="flex-1 border-2 border-[#0D1321] text-[#0D1321] py-4 font-semibold text-sm tracking-wide text-center hover:bg-[#0D1321] hover:text-[#FFEDDF] transition-colors"
+                className="flex-1 border-2 border-fg text-fg py-4 font-semibold text-sm tracking-wide text-center hover:bg-canvas hover:text-fg transition-colors"
               >
                 {t.orderNow}
               </Link>
             </div>
 
-            <p className="text-[#86615C] text-xs mt-5 text-center">
+            <p className="text-muted text-xs mt-5 text-center">
               {t.delivery}
             </p>
             </>)}
@@ -190,7 +190,7 @@ export default function ProductDetailClient({
 
         {related.length > 0 && (
           <div className="mt-24">
-            <h2 className="font-display text-3xl font-bold text-[#0D1321] mb-10">
+            <h2 className="text-3xl font-bold text-fg mb-10">
               {t.related}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -209,11 +209,11 @@ export default function ProductDetailClient({
                       sizes="(max-width: 1024px) 50vw, 33vw"
                     />
                   </div>
-                  <p className="font-display font-semibold text-[#0D1321] group-hover:text-[#86615C] transition-colors">
+                  <p className="font-semibold text-fg group-hover:text-muted transition-colors">
                     {p.name}
                   </p>
                   {SALES_ENABLED && (
-                    <p className="text-[#86615C] text-sm mt-1">{p.price} €</p>
+                    <p className="text-muted text-sm mt-1">{p.price} €</p>
                   )}
                 </Link>
               ))}

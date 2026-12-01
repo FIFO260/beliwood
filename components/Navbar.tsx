@@ -37,7 +37,7 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
 
   const navClass = (path: string) =>
     `link-line text-sm font-medium transition-colors ${
-      isActive(path) ? "is-active text-[#C5D86D]" : "text-[#FFEDDF]/70 hover:text-[#FFEDDF]"
+      isActive(path) ? "is-active text-accent-text" : "text-fg/70 hover:text-fg"
     }`;
 
   // skry pri scrolle dole, ukáž pri scrolle hore + scrolled pozadie
@@ -154,7 +154,7 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
         ref={navRef}
         className={`fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
           scrolled || menuOpen || !darkTop
-            ? "border-b border-[#FFEDDF]/10 bg-[#0D1321]/95 backdrop-blur-sm"
+            ? "border-b border-line bg-canvas/95 backdrop-blur-sm"
             : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -180,7 +180,7 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
             {SALES_ENABLED && (
             <button
               onClick={openCart}
-              className="relative p-2 text-[#FFEDDF] transition-colors hover:text-[#C5D86D]"
+              className="relative p-2 text-fg transition-colors hover:text-accent-text"
               aria-label={t.cartLabel}
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -194,7 +194,7 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
               {itemCount > 0 && (
                 <span
                   ref={badgeRef}
-                  className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#C5D86D] text-xs font-bold leading-none text-[#0D1321]"
+                  className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-fg text-xs font-bold leading-none text-canvas"
                 >
                   {itemCount}
                 </span>
@@ -210,12 +210,12 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
               aria-expanded={menuOpen}
             >
               <span
-                className={`h-px w-6 bg-[#FFEDDF] transition-transform duration-300 ${
+                className={`h-px w-6 bg-fg transition-transform duration-300 ${
                   menuOpen ? "translate-y-[3px] rotate-45" : ""
                 }`}
               />
               <span
-                className={`h-px w-6 bg-[#FFEDDF] transition-transform duration-300 ${
+                className={`h-px w-6 bg-fg transition-transform duration-300 ${
                   menuOpen ? "-translate-y-[3px] -rotate-45" : ""
                 }`}
               />
@@ -227,7 +227,7 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
       {/* Fullscreen mobilné menu */}
       <div
         ref={menuRef}
-        className="pointer-events-none fixed inset-0 z-40 flex flex-col justify-between bg-[#0D1321] px-8 pb-10 pt-28 md:hidden"
+        className="pointer-events-none fixed inset-0 z-40 flex flex-col justify-between bg-canvas px-8 pb-10 pt-28 md:hidden"
         style={{ clipPath: "inset(0 0 100% 0)" }}
       >
         <nav className="flex flex-col gap-2">
@@ -236,8 +236,8 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
               <Link
                 href={l.href}
                 onClick={() => setMenuOpen(false)}
-                className={`m-link block font-display text-5xl font-bold leading-tight ${
-                  isActive(l.path) ? "text-[#C5D86D]" : "text-[#FFEDDF]"
+                className={`m-link block text-5xl font-bold leading-tight ${
+                  isActive(l.path) ? "text-accent-text" : "text-fg"
                 }`}
               >
                 {l.label}
@@ -247,12 +247,12 @@ export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
         </nav>
 
         <div className="flex items-end justify-between">
-          <span className="m-meta font-mono text-[10px] uppercase tracking-[0.25em] text-[#FFEDDF]/35">
+          <span className="m-meta text-[10px] uppercase tracking-[0.25em] text-muted">
             Beliwood — Slovensko
           </span>
           <a
             href="mailto:info@beliwood.sk"
-            className="m-meta text-sm text-[#C5D86D]"
+            className="m-meta text-sm text-accent-text"
           >
             info@beliwood.sk
           </a>

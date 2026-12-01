@@ -1,59 +1,181 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+/* ============================================================
+   app/globals.css — DIZAJNOVÉ TOKENY a základné štýly
+   ============================================================
+   Zdroj pravdy pre hodnoty je DESIGN.md (schválený Filipom
+   2026-12-01). Keď sa tu niečo mení, musí sa zmeniť aj DESIGN.md.
+
+   AKO TO FUNGUJE (dve vrstvy):
+   1) Surové CSS premenné na :root (--bg, --fg, …) — menia sa podľa
+      témy. Tmavá téma je predvolená (platí bez JavaScriptu), svetlá
+      sa zapne atribútom <html data-theme="light">, ktorý nastaví
+      prepínač témy (fáza 2, skupina 4).
+   2) @theme inline — Tailwind z nich vyrobí triedy: bg-canvas,
+      text-fg, text-muted, border-line, bg-surface, text-accent,
+      text-accent-text, bg-tone … „inline" znamená, že trieda
+      odkazuje priamo na var(--bg) a nie na skopírovanú hodnotu →
+      pri prepnutí témy sa farby zmenia bez prekreslenia CSS.
+
+   PRAVIDLÁ (DESIGN.md):
+   - Komponenty NIKDY nepoužívajú hex farby, len tieto tokeny.
+   - --accent (tehlová) má na pozadí kontrast len ~4,0 : 1 → iba na
+     čiary, bodky a text ≥ 24 px. Malý text a odkazy → --accent-text.
+   - --tone = vlastná farba diela (vypočítaná z fotky); kým ju dielo
+     nemá, je rovnaká ako --accent.
+   ============================================================ */
+
 @import "tailwindcss";
 
+/* ── 1. Surové hodnoty: TMAVÁ téma (predvolená) ─────────────────── */
 :root {
-  --ink: #0D1321;
-  --linen: #FFEDDF;
-  --lime: #C5D86D;
-  --rose: #86615C;
+  /* pozadie a plochy */
+  --bg: #0C0A09;          /* „Workshop Night" — teplá takmer čierna */
+  --surface: #171412;     /* zástupné obrázky, plochy pod fotkou pri načítaní */
+  /* text */
+  --fg: #F1ECE8;          /* „Shaving Cream" — hlavný text, kontrast 16,8 : 1 */
+  --muted: #A8A29A;       /* „Sawdust" — vedľajší text, metadáta, 7,8 : 1 */
+  /* vlasové čiary: popredie s nízkou priehľadnosťou, aby ladili s témou */
+  --line: rgb(241 236 232 / 0.14);
+  /* akcent — DOČASNÝ, finálny odtieň sa určí z Filipových fotiek
+     (scripts/photo-tone.ts, schvaľuje Filip) */
+  --accent: #A55F2D;      /* „Fired Brick" — len grafika a text ≥ 24 px */
+  --accent-text: #C47A45; /* „Lit Brick" — malý text a odkazy, 5,9 : 1 */
+  --tone: var(--accent);  /* prepisuje sa inline pri konkrétnom diele */
+
+  /* rozmery */
   --nav-h: 4rem;
+  --gutter: clamp(1rem, 2.5vw, 2rem);
+  --section: clamp(6rem, 14vw, 14rem);
+
+  /* pohyb — rovnaké krivky používa GSAP (components/fx/gsap.ts) */
+  --curve-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --curve-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-fast: 200ms;
+  --dur-base: 600ms;
+  --dur-slow: 1000ms;
+
+  /* povie prehliadaču, aby aj jeho vlastné prvky (scrollbar, formuláre)
+     boli tmavé */
+  color-scheme: dark;
 }
 
+/* ── 1b. SVETLÁ téma („papier") ────────────────────────────────── */
+:root[data-theme="light"] {
+  --bg: #E9E9E6;          /* „Paper" — studená sivá */
+  --surface: #DFDFDA;
+  --fg: #111111;          /* „Ink" — 15,5 : 1 */
+  --muted: #5C5C56;       /* „Pencil" — 5,5 : 1 */
+  --line: rgb(17 17 17 / 0.2);
+  /* --accent ostáva rovnaký (#A55F2D, 4,0 : 1 → len grafika) */
+  --accent-text: #8A4A20; /* „Deep Brick" — na svetlom treba tmavší, 5,6 : 1 */
+  color-scheme: light;
+}
+
+/* ── 2. Tailwind tokeny ────────────────────────────────────────── */
+@theme inline {
+  /* Predvolenú paletu Tailwindu (red-600…) zatiaľ NEVYPÍNAME: admin a
+     formuláre ňou farbia chybové hlášky a DESIGN.md ešte nemá farbu pre
+     chybu. Token „danger" navrhneme s Filipom vo fáze 4 (admin); potom
+     sa paleta môže vypnúť (--color-*: initial). Nové komponenty smú
+     používať LEN tokeny nižšie. */
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-tone: var(--tone);
+
+  /* Písmo: jediný font Uncut Sans. Premennú --font-uncut nastavuje
+     next/font (lib/fonts.ts) na <html>. Tailwind trieda font-sans. */
+  --font-sans: var(--font-uncut), Arial, sans-serif;
+
+  /* Typografická škála (DESIGN.md → Typography). Každá veľkosť má
+     priradené riadkovanie a rozostup písmen, takže stačí jedna trieda,
+     napr. text-display. clamp() = plynulá veľkosť podľa šírky okna. */
+  --text-mega: clamp(4.5rem, 17vw, 16rem);
+  --text-mega--line-height: 0.85;
+  --text-mega--letter-spacing: -0.05em;
+  /* display a headline: riadkovanie 1,15 — pri odhaľovaní po riadkoch
+     (maska) by menšie riadkovanie orezalo mäkčene a čiarky (Ľ, Č, Ż). */
+  --text-display: clamp(3rem, 8vw, 8rem);
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.04em;
+  --text-headline: clamp(2rem, 4.5vw, 4rem);
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.03em;
+  --text-lead: clamp(1.25rem, 2.2vw, 2.25rem);
+  --text-lead--line-height: 1.25;
+  --text-lead--letter-spacing: -0.02em;
+  --text-body: clamp(1.0625rem, 1.2vw, 1.25rem);
+  --text-body--line-height: 1.55;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
+
+  /* Ostré rohy všade (DESIGN.md → Shapes). Prepíšeme všetky rounded-*
+     na 0 — staré komponenty s rounded-full tak budú hranaté, kým ich
+     fáza 3 neprerobí. rounded-full necháme pre bodky (časová os). */
+  --radius-*: initial;
+  --radius-full: 9999px;
+
+  /* pohybové krivky ako Tailwind triedy: ease-out-expo, ease-in-out */
+  --ease-out-expo: var(--curve-out-expo);
+  --ease-in-out: var(--curve-in-out);
+
+  /* šírky a medzery */
+  --spacing-gutter: var(--gutter);
+  --spacing-section: var(--section);
+}
+
+/* ── 3. Základ ─────────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   overflow-x: hidden;
 }
 
 body {
-  background-color: var(--ink); /* okraje pri overscrolle splývajú s tmavými sekciami */
-  color: #0D1321;
-  font-family: 'Inter', sans-serif;
+  /* explicitné pozadie aj na body — okraje pri overscrolle (Safari)
+     tak majú farbu témy, nie bielu */
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-uncut), Arial, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* čísla rovnako široké → roky na časovej osi a rozmery sa nehýbu */
+  font-variant-numeric: tabular-nums;
 }
 
 #smooth-content {
-  background-color: var(--ink);
+  background-color: var(--bg);
 }
 
-.font-display {
-  font-family: 'Playfair Display', serif;
-}
-
-.font-body {
-  font-family: 'Inter', sans-serif;
-}
-
-.font-mono {
-  font-family: 'JetBrains Mono', monospace;
-}
-
+/* označený text: tehlové pozadie + text popredia */
 ::selection {
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--fg);
+}
+
+/* viditeľné zameranie klávesnicou (WCAG 2.4.7) — len pri klávesnici,
+   nie po kliknutí myšou (:focus-visible) */
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
 }
 
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--ink);
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--rose);
-  border-radius: 3px;
+  background: var(--muted);
 }
 
 /* ── Vlastný kurzor ───────────────────────────────────────────── */
@@ -100,7 +222,7 @@ html.fx-cursor * {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 0.45s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.6s var(--curve-out-expo);
 }
 .link-line:hover::after,
 .link-line.is-active::after {
@@ -119,7 +241,7 @@ html.fx-cursor * {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--btn-sweep-bg, var(--ink));
+  background: var(--btn-sweep-bg, var(--fg));
   transform: translateY(101%);
   transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
 }
@@ -155,7 +277,7 @@ button:hover > .btn-label > span {
 
 /* ── Obrysový text (watermarky) ──────────────────────────────── */
 .text-stroke {
-  -webkit-text-stroke: 1px rgba(255, 237, 223, 0.14);
+  -webkit-text-stroke: 1px var(--line);
   color: transparent;
 }
 
@@ -182,7 +304,7 @@ button:hover > .btn-label > span {
   left: 0;
   width: 50%;
   height: 100%;
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 237, 223, 0.14) 50%, transparent 80%);
+  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--fg) 14%, transparent) 50%, transparent 80%);
   /* transform namiesto left — animácia left spúšťa layout každý frame */
   transform: translateX(-170%) skewX(-18deg);
   transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);

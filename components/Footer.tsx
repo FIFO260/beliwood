@@ -34,13 +34,13 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
   return (
     <footer
       ref={ref}
-      className="bg-[#0D1321] px-6 pb-10 pt-24 text-[#FFEDDF]/60"
+      className="bg-canvas px-6 pb-10 pt-24 text-muted"
     >
       <div className="mx-auto max-w-[96rem]">
         {/* Veľké CTA */}
-        <div className="mb-20 border-b border-[#FFEDDF]/10 pb-16">
+        <div className="mb-20 border-b border-line pb-16">
           <p
-            className="mb-6 font-mono text-[10px] uppercase tracking-[0.3em] text-[#C5D86D]"
+            className="mb-6 text-[10px] uppercase tracking-[0.3em] text-accent-text"
             data-reveal="fade"
           >
             {t.contactTitle}
@@ -51,11 +51,11 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
               className="group block w-fit max-w-full"
               data-reveal="lines"
             >
-              <span className="font-display text-3xl font-bold leading-tight text-[#FFEDDF] transition-colors duration-300 group-hover:text-[#C5D86D] sm:text-5xl md:text-7xl break-all sm:break-normal">
-                info<em className="italic text-[#C5D86D]">@</em>
+              <span className="text-3xl font-bold leading-tight text-fg transition-colors duration-300 group-hover:text-accent-text sm:text-5xl md:text-7xl break-all sm:break-normal">
+                info<em className="italic text-accent-text">@</em>
                 beliwood.sk
               </span>
-              <span className="mt-4 block h-px w-full origin-left scale-x-0 bg-[#C5D86D] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
+              <span className="mt-4 block h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-500 [transition-timing-function:cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
             </a>
           </Magnetic>
         </div>
@@ -78,14 +78,14 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
           </div>
 
           <div>
-            <h3 className="mb-5 text-sm font-semibold uppercase tracking-widest text-[#FFEDDF]">
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-widest text-fg">
               {t.navTitle}
             </h3>
             <ul className="space-y-3 text-sm">
               <li>
                 <Link
                   href={`/${lang}/`}
-                  className="link-line transition-colors hover:text-[#C5D86D]"
+                  className="link-line transition-colors hover:text-accent-text"
                 >
                   {t.home}
                 </Link>
@@ -93,7 +93,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
               <li>
                 <Link
                   href={`/${lang}/portfolio`}
-                  className="link-line transition-colors hover:text-[#C5D86D]"
+                  className="link-line transition-colors hover:text-accent-text"
                 >
                   {t.products}
                 </Link>
@@ -101,7 +101,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
               <li>
                 <Link
                   href={`/${lang}/o-mne`}
-                  className="link-line transition-colors hover:text-[#C5D86D]"
+                  className="link-line transition-colors hover:text-accent-text"
                 >
                   {t.about}
                 </Link>
@@ -111,7 +111,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
                 <li>
                   <Link
                     href={`/${lang}/checkout`}
-                    className="link-line transition-colors hover:text-[#C5D86D]"
+                    className="link-line transition-colors hover:text-accent-text"
                   >
                     {t.order}
                   </Link>
@@ -120,7 +120,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
               <li>
                 <Link
                   href={`/${lang}/ochrana-udajov`}
-                  className="link-line transition-colors hover:text-[#C5D86D]"
+                  className="link-line transition-colors hover:text-accent-text"
                 >
                   {t.privacy}
                 </Link>
@@ -129,14 +129,14 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
           </div>
 
           <div>
-            <h3 className="mb-5 text-sm font-semibold uppercase tracking-widest text-[#FFEDDF]">
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-widest text-fg">
               {t.contactTitle}
             </h3>
             <ul className="space-y-3 text-sm">
               <li>
                 <a
                   href="mailto:info@beliwood.sk"
-                  className="link-line transition-colors hover:text-[#C5D86D]"
+                  className="link-line transition-colors hover:text-accent-text"
                 >
                   info@beliwood.sk
                 </a>
@@ -150,7 +150,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
         </div>
 
         <div
-          className="flex flex-col items-center justify-between gap-4 border-t border-[#FFEDDF]/10 pt-8 text-xs md:flex-row"
+          className="flex flex-col items-center justify-between gap-4 border-t border-line pt-8 text-xs md:flex-row"
           data-reveal="fade"
         >
           <p>
@@ -159,11 +159,11 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
           <div className="flex items-center gap-6">
             <Link
               href={`/${lang}/ochrana-udajov`}
-              className="transition-colors hover:text-[#C5D86D]"
+              className="transition-colors hover:text-accent-text"
             >
               {t.privacy}
             </Link>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em]">
+            <p className="text-[10px] uppercase tracking-[0.2em]">
               {t.bottomTag}
             </p>
           </div>

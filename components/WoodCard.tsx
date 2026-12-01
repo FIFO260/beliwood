@@ -31,9 +31,9 @@ interface Props {
 }
 
 const stateColors: Record<string, string> = {
-  "Sušené v sušičke": "bg-[#C5D86D] text-[#0D1321]",
-  Vzduchosuché: "bg-[#FFEDDF] text-[#86615C]",
-  Čerstvé: "bg-[#0D1321]/70 text-[#FFEDDF]",
+  "Sušené v sušičke": "bg-fg text-canvas",
+  Vzduchosuché: "bg-canvas text-muted",
+  Čerstvé: "bg-canvas/70 text-fg",
 };
 
 export default function WoodCard({ wood, t, lang }: Props) {
@@ -47,13 +47,13 @@ export default function WoodCard({ wood, t, lang }: Props) {
 
   return (
     <div
-      className={`group flex flex-col border border-[#86615C]/15 bg-white transition-all duration-500 hover:-translate-y-1 hover:border-[#86615C]/35 hover:shadow-[0_18px_40px_-18px_rgba(13,19,33,0.25)] ${SALES_ENABLED && !wood.inStock ? "opacity-70" : ""}`}
+      className={`group flex flex-col border border-line bg-surface transition-all duration-500 hover:-translate-y-1 hover:border-line ${SALES_ENABLED && !wood.inStock ? "opacity-70" : ""}`}
     >
       {/* Image — klik na detail */}
       <Link
         href={href}
         aria-label={wood.label}
-        className="card-shine relative aspect-[16/10] overflow-hidden bg-[#86615C]/10 block"
+        className="card-shine relative aspect-[16/10] overflow-hidden bg-surface block"
         data-cursor="view"
         data-cursor-label={t.viewLabel}
       >
@@ -65,22 +65,22 @@ export default function WoodCard({ wood, t, lang }: Props) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
         <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
-          <span className="bg-[#0D1321]/80 text-[#FFEDDF] text-xs font-semibold px-2.5 py-1 tracking-wide">
+          <span className="bg-canvas/80 text-fg text-xs font-semibold px-2.5 py-1 tracking-wide">
             {t.speciesLabels[wood.species] ?? wood.species}
           </span>
           <span className={`text-xs font-semibold px-2.5 py-1 ${stateColors[wood.state] ?? ""}`}>
             {t.stateLabels[wood.state] ?? wood.state}
           </span>
           {wood.naturalEdge && (
-            <span className="bg-[#86615C]/70 text-white text-xs px-2.5 py-1">
+            <span className="bg-surface/70 text-fg text-xs px-2.5 py-1">
               {t.naturalEdge}
             </span>
           )}
         </div>
         {/* „Na objednávku" = informácia o sklade → len pri predaji. */}
         {SALES_ENABLED && !wood.inStock && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#0D1321]/40">
-            <span className="bg-[#0D1321] text-[#FFEDDF] text-xs font-semibold px-3 py-1.5 tracking-widest uppercase">
+          <div className="absolute inset-0 flex items-center justify-center bg-canvas/40">
+            <span className="bg-fg text-canvas text-xs font-semibold px-3 py-1.5 tracking-widest uppercase">
               {t.onOrder}
             </span>
           </div>
@@ -89,8 +89,8 @@ export default function WoodCard({ wood, t, lang }: Props) {
 
       {/* Content */}
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-display font-semibold text-[#0D1321] text-base mb-3 leading-snug">
-          <Link href={href} className="transition-colors hover:text-[#86615C]">
+        <h3 className="font-semibold text-fg text-base mb-3 leading-snug">
+          <Link href={href} className="transition-colors hover:text-muted">
             {wood.label}
           </Link>
         </h3>
@@ -104,13 +104,13 @@ export default function WoodCard({ wood, t, lang }: Props) {
           <Spec label={t.specSurface} value={t.surfaceLabels[wood.surface] ?? wood.surface} className="col-span-2" />
         </div>
 
-        <Link href={href} className="text-[#86615C] text-xs leading-relaxed mb-3 line-clamp-2 block hover:text-[#0D1321] transition-colors">
+        <Link href={href} className="text-muted text-xs leading-relaxed mb-3 line-clamp-2 block hover:text-canvas transition-colors">
           {wood.description}
         </Link>
 
         <Link
           href={href}
-          className="link-line mb-5 inline-flex w-fit items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#0D1321]"
+          className="link-line mb-5 inline-flex w-fit items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-fg"
         >
           {t.viewDetail} →
         </Link>
@@ -119,13 +119,13 @@ export default function WoodCard({ wood, t, lang }: Props) {
         {SALES_ENABLED && (
         <div className="mt-auto flex items-center justify-between gap-3">
           <div>
-            <span className="font-display text-2xl font-bold text-[#0D1321]">{wood.price} €</span>
-            <span className="text-[#86615C] text-xs ml-1">{t.perPiece}</span>
+            <span className="text-2xl font-bold text-fg">{wood.price} €</span>
+            <span className="text-muted text-xs ml-1">{t.perPiece}</span>
           </div>
           <button
             onClick={handleAdd}
             disabled={!wood.inStock}
-            className="bg-[#0D1321] text-[#FFEDDF] text-xs font-semibold px-4 py-2.5 hover:bg-[#C5D86D] hover:text-[#0D1321] transition-colors disabled:opacity-40 disabled:cursor-not-allowed tracking-wide uppercase"
+            className="bg-fg text-canvas text-xs font-semibold px-4 py-2.5 hover:bg-accent-text hover:text-canvas transition-colors disabled:opacity-40 disabled:cursor-not-allowed tracking-wide uppercase"
           >
             {wood.inStock ? t.addToCart : t.inquire}
           </button>
@@ -139,8 +139,8 @@ export default function WoodCard({ wood, t, lang }: Props) {
 function Spec({ label, value, className = "" }: { label: string; value: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="text-[#86615C] text-[10px] font-semibold tracking-widest uppercase leading-none mb-0.5">{label}</p>
-      <p className="text-[#0D1321] text-xs font-medium">{value}</p>
+      <p className="text-muted text-[10px] font-semibold tracking-widest uppercase leading-none mb-0.5">{label}</p>
+      <p className="text-fg text-xs font-medium">{value}</p>
     </div>
   );
 }

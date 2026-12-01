@@ -105,13 +105,13 @@ export default function Preloader() {
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[#0D1321]"
+      className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-canvas"
       aria-hidden
     >
       <div className="overflow-hidden">
-        <div ref={wordRef} className="flex font-display text-5xl font-bold text-[#FFEDDF] md:text-7xl">
+        <div ref={wordRef} className="flex text-5xl font-bold text-fg md:text-7xl">
           {"BeliWood".split("").map((ch, i) => (
-            <span key={i} className={ch === "W" || ch === "o" || ch === "d" ? "text-[#C5D86D]" : ""}>
+            <span key={i} className={ch === "W" || ch === "o" || ch === "d" ? "text-accent-text" : ""}>
               {ch}
             </span>
           ))}
@@ -119,8 +119,8 @@ export default function Preloader() {
       </div>
 
       <div className="mt-8 flex w-56 items-center gap-4 md:w-72">
-        <div ref={lineRef} className="h-px flex-1 bg-[#FFEDDF]/25" />
-        <span ref={pctRef} className="font-mono text-xs tracking-widest text-[#C5D86D]">
+        <div ref={lineRef} className="h-px flex-1 bg-fg/25" />
+        <span ref={pctRef} className="text-xs tracking-widest text-accent-text">
           000
         </span>
       </div>

@@ -22,10 +22,10 @@ export default function NotFoundContent({
   const t = texts[lang];
 
   return (
-    <section className="flex min-h-[70vh] flex-col items-center justify-center bg-[#0D1321] px-6 pt-24 text-center text-[#FFEDDF]">
-      <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-[#FFEDDF]/40">404</p>
-      <h1 className="mb-4 font-display text-4xl font-bold md:text-5xl">{t.title}</h1>
-      <p className="mb-10 text-sm text-[#FFEDDF]/70">{t.text}</p>
+    <section className="flex min-h-[70vh] flex-col items-center justify-center bg-fg px-6 pt-24 text-center text-canvas">
+      <p className="mb-4 text-[10px] uppercase tracking-[0.25em] text-muted">404</p>
+      <h1 className="mb-4 text-4xl font-bold md:text-5xl">{t.title}</h1>
+      <p className="mb-10 text-sm text-fg/70">{t.text}</p>
       <Link href={`/${lang}`} className="text-sm underline underline-offset-4">
         {t.back}
       </Link>

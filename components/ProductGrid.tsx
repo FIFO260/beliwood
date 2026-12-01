@@ -51,20 +51,20 @@ export default function ProductGrid({ products, title, subtitle, addToCartLabel,
   }, [products]);
 
   return (
-    <section ref={sectionRef} className="bg-[#FFEDDF] px-6 py-28">
+    <section ref={sectionRef} className="bg-canvas px-6 py-28">
       <div className="mx-auto max-w-[96rem]">
         {(title || subtitle) && (
           <div className="mb-6">
             {title && (
               <h2
-                className="mb-4 font-display text-4xl font-bold leading-[1.15] text-[#0D1321] md:text-6xl"
+                className="mb-4 text-4xl font-bold leading-[1.15] text-fg md:text-6xl"
                 data-reveal="lines"
               >
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="max-w-xl text-lg text-[#86615C]" data-reveal="fade" data-delay="0.15">
+              <p className="max-w-xl text-lg text-muted" data-reveal="fade" data-delay="0.15">
                 {subtitle}
               </p>
             )}

@@ -25,50 +25,50 @@ export default async function GdprPage({ params }: { params: Promise<{ lang: str
   ].filter((s) => s.h.trim() !== "");
 
   return (
-    <main className="min-h-screen bg-[#0D1321] px-6 pb-24 pt-32 text-[#FFEDDF]">
+    <main className="min-h-screen bg-fg px-6 pb-24 pt-32 text-canvas">
       <div className="mx-auto max-w-3xl">
         <Link
           href={`/${lang}/`}
-          className="mb-10 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#FFEDDF]/40 transition-colors hover:text-[#C5D86D]"
+          className="mb-10 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent-text"
         >
           ← BeliWood
         </Link>
 
-        <h1 className="mb-3 font-display text-4xl font-bold md:text-5xl">{t.title}</h1>
-        <p className="mb-12 font-mono text-[10px] uppercase tracking-[0.2em] text-[#FFEDDF]/40">
+        <h1 className="mb-3 text-4xl font-bold md:text-5xl">{t.title}</h1>
+        <p className="mb-12 text-[10px] uppercase tracking-[0.2em] text-muted">
           {t.updated}
         </p>
 
-        <p className="mb-12 text-sm leading-relaxed text-[#FFEDDF]/70">{t.intro}</p>
+        <p className="mb-12 text-sm leading-relaxed text-fg/70">{t.intro}</p>
 
         <div className="space-y-10">
           {sections.map((s, i) => (
-            <section key={i} className="border-t border-[#FFEDDF]/10 pt-8">
-              <h2 className="mb-4 text-lg font-semibold text-[#C5D86D]">{s.h}</h2>
+            <section key={i} className="border-t border-line pt-8">
+              <h2 className="mb-4 text-lg font-semibold text-accent-text">{s.h}</h2>
               {s.p.split("\n\n").map((para, j) => (
-                <p key={j} className="mb-3 whitespace-pre-line text-sm leading-relaxed text-[#FFEDDF]/70">
+                <p key={j} className="mb-3 whitespace-pre-line text-sm leading-relaxed text-fg/70">
                   {para}
                 </p>
               ))}
               {s.list && (
                 <ul className="mb-3 space-y-2 pl-4">
                   {s.list.split("|").map((item, j) => (
-                    <li key={j} className="flex items-start gap-2 text-sm leading-relaxed text-[#FFEDDF]/70">
-                      <span className="mt-1.5 h-1 w-1 flex-shrink-0 rounded-full bg-[#C5D86D]" />
+                    <li key={j} className="flex items-start gap-2 text-sm leading-relaxed text-fg/70">
+                      <span className="mt-1.5 h-1 w-1 flex-shrink-0 rounded-full bg-accent" />
                       {item}
                     </li>
                   ))}
                 </ul>
               )}
               {s.end && (
-                <p className="mt-3 text-sm leading-relaxed text-[#FFEDDF]/70">{s.end}</p>
+                <p className="mt-3 text-sm leading-relaxed text-fg/70">{s.end}</p>
               )}
             </section>
           ))}
         </div>
 
-        <div className="mt-16 border-t border-[#FFEDDF]/10 pt-8">
-          <p className="text-xs text-[#FFEDDF]/30">© {new Date().getFullYear()} BeliWood</p>
+        <div className="mt-16 border-t border-line pt-8">
+          <p className="text-xs text-muted">© {new Date().getFullYear()} BeliWood</p>
         </div>
       </div>
     </main>

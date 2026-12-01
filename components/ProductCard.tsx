@@ -49,8 +49,8 @@ export default function ProductCard({
       data-cursor="view"
       data-cursor-label={labels?.view ?? "Detail"}
     >
-      <div className="overflow-hidden bg-[#FFEDDF]">
-        <div className="product-img-reveal card-shine relative aspect-[4/3] overflow-hidden bg-[#86615C]/10">
+      <div className="overflow-hidden bg-canvas">
+        <div className="product-img-reveal card-shine relative aspect-[4/3] overflow-hidden bg-surface">
           {product.img && (
             <Image
               src={product.img}
@@ -60,30 +60,30 @@ export default function ProductCard({
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           )}
-          <div className="absolute inset-0 bg-[#0D1321]/0 transition-colors duration-300 group-hover:bg-[#0D1321]/10" />
-          <span className="absolute left-3 top-3 bg-[#0D1321]/70 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-[#C5D86D] backdrop-blur-sm">
+          <div className="absolute inset-0 bg-canvas/0 transition-colors duration-300 group-hover:bg-canvas/10" />
+          <span className="absolute left-3 top-3 bg-canvas/70 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-accent-text backdrop-blur-sm">
             {labels?.categories?.[product.category] ?? product.category}
           </span>
         </div>
 
         <div className="p-5">
-          <h3 className="mb-1 font-display text-lg font-semibold text-[#0D1321] transition-colors group-hover:text-[#86615C]">
+          <h3 className="mb-1 text-lg font-semibold text-fg transition-colors group-hover:text-muted">
             {product.name}
           </h3>
-          <p className="mb-4 line-clamp-2 text-sm text-[#86615C]">
+          <p className="mb-4 line-clamp-2 text-sm text-muted">
             {product.description}
           </p>
           {/* Cena + „do košíka" len pri zapnutom predaji (lib/features.ts).
               Podmienené vykreslenie → cena ani text tlačidla nie sú v HTML. */}
           {SALES_ENABLED && (
           <div className="flex items-center justify-between">
-            <span className="font-display text-2xl font-bold text-[#0D1321]">
+            <span className="text-2xl font-bold text-fg">
               {product.price} €
             </span>
             <button
               ref={btnRef}
               onClick={handleAdd}
-              className="btn-sweep bg-[#0D1321] px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-[#FFEDDF] [--btn-sweep-bg:#C5D86D] hover:text-[#0D1321]"
+              className="btn-sweep bg-fg px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)] hover:text-canvas"
             >
               <span>{addToCartLabel ?? ""}</span>
             </button>

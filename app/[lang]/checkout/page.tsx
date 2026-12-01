@@ -15,7 +15,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ lang:
   if (!SALES_ENABLED) notFound();
   const dict = await getDictionary(lang);
   return (
-    <div className="min-h-screen bg-[#FFEDDF]">
+    <div className="min-h-screen bg-canvas">
       <PageHeader badge={dict.checkout.badge} title={dict.checkout.title} />
       <div className="max-w-[96rem] mx-auto px-6 py-14">
         <OrderForm />

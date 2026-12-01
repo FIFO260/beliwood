@@ -25,17 +25,17 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   };
 
   return (
-    <div className="min-h-screen bg-[#0D1321] px-6 pb-24 pt-32 text-[#FFEDDF]">
+    <div className="min-h-screen bg-fg px-6 pb-24 pt-32 text-canvas">
       <div className="mx-auto max-w-3xl">
-        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#FFEDDF]/40">
+        <p className="mb-3 text-[10px] uppercase tracking-[0.2em] text-muted">
           {about.badge}
         </p>
         {/* whitespace-pre-line: nadpis v slovníku obsahuje \n (zalomenie riadku) */}
-        <h1 className="mb-10 whitespace-pre-line font-display text-4xl font-bold leading-[1.15] md:text-5xl">
+        <h1 className="mb-10 whitespace-pre-line text-4xl font-bold leading-[1.15] md:text-5xl">
           {about.title}
         </h1>
-        <p className="mb-6 text-base leading-relaxed text-[#FFEDDF]/70">{about.p1}</p>
-        <p className="text-base leading-relaxed text-[#FFEDDF]/70">{about.p2}</p>
+        <p className="mb-6 text-base leading-relaxed text-fg/70">{about.p1}</p>
+        <p className="text-base leading-relaxed text-fg/70">{about.p2}</p>
       </div>
     </div>
   );

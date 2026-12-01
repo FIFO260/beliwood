@@ -50,7 +50,7 @@ export default function ProductsClient({
     <>
       <PageHeader badge={t.badge} title={t.title} sub={t.sub} />
 
-      <div className="border-b border-[#86615C]/20 bg-[#FFEDDF]">
+      <div className="border-b border-line bg-canvas">
         <div className="max-w-[96rem] mx-auto px-6 flex gap-2 overflow-x-auto py-4">
           {categories.map((cat) => (
             <button
@@ -58,14 +58,14 @@ export default function ProductsClient({
               onClick={() => setActive(cat.value)}
               className={`flex-shrink-0 px-5 py-2 text-sm font-medium transition-all duration-300 active:scale-95 ${
                 active === cat.value
-                  ? "bg-[#0D1321] text-[#FFEDDF]"
-                  : "bg-white border border-[#86615C]/30 text-[#86615C] hover:border-[#0D1321] hover:text-[#0D1321]"
+                  ? "bg-fg text-canvas"
+                  : "bg-surface border border-line text-muted hover:border-fg hover:text-canvas"
               }`}
             >
               {cat.label}
             </button>
           ))}
-          <span className="ml-auto flex-shrink-0 self-center font-mono text-xs text-[#86615C]">
+          <span className="ml-auto flex-shrink-0 self-center text-xs text-muted">
             {filtered.length} {countLabel(filtered.length)}
           </span>
         </div>

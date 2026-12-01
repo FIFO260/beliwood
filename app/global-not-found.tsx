@@ -19,6 +19,7 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import { uncutSans } from "@/lib/fonts";
 import Link from "next/link";
 import sk from "@/dictionaries/sk.json";
 
@@ -30,12 +31,12 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="sk" className="h-full">
-      <body className="min-h-full flex flex-col font-body antialiased">
-        <main className="flex flex-1 flex-col items-center justify-center bg-[#0D1321] px-6 text-center text-[#FFEDDF]">
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-[#FFEDDF]/40">404</p>
-          <h1 className="mb-4 font-display text-4xl font-bold md:text-5xl">{t.title}</h1>
-          <p className="mb-10 text-sm text-[#FFEDDF]/70">{t.text}</p>
+    <html lang="sk" className={`h-full ${uncutSans.variable}`}>
+      <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
+        <main className="flex flex-1 flex-col items-center justify-center bg-fg px-6 text-center text-canvas">
+          <p className="mb-4 text-[10px] uppercase tracking-[0.25em] text-muted">404</p>
+          <h1 className="mb-4 text-4xl font-bold md:text-5xl">{t.title}</h1>
+          <p className="mb-10 text-sm text-fg/70">{t.text}</p>
           {/* "/" → proxy.ts presmeruje na jazyk podľa prehliadača. */}
           <Link href="/" className="text-sm underline underline-offset-4">
             {t.back}

@@ -87,7 +87,7 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen items-center overflow-hidden bg-[#0D1321]"
+      className="relative flex min-h-screen items-center overflow-hidden bg-canvas"
     >
       {/* Pozadie s parallaxou (ScrollSmoother data-speed) */}
       <div className="absolute inset-0" data-speed="0.75">
@@ -101,8 +101,8 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
           className="scale-110 object-cover opacity-25"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0D1321] via-[#0D1321]/85 to-[#0D1321]/40" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0D1321] to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/85 to-canvas/40" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-canvas to-transparent" />
       </div>
 
       {/* Drevený prach — WebGL (sám sa vypne na mobile/reduced-motion) */}
@@ -114,7 +114,7 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
         data-speed="0.9"
       >
         <span
-          className="text-stroke block font-display font-bold leading-none"
+          className="text-stroke block font-bold leading-none"
           style={{ fontSize: "clamp(140px, 20vw, 300px)" }}
         >
           MASÍV
@@ -127,24 +127,24 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
           <div className="mb-7 overflow-hidden">
             <span
               ref={taglineRef}
-              className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.3em] text-[#C5D86D] md:text-sm"
+              className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.3em] text-accent-text md:text-sm"
             >
-              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#C5D86D]" />
+              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
               {t.tagline}
             </span>
           </div>
 
           <h1
             ref={headingRef}
-            className="mb-7 font-display text-6xl font-bold leading-[1.2] text-[#FFEDDF] md:text-8xl lg:text-9xl"
+            className="mb-7 text-6xl font-bold leading-[1.2] text-fg md:text-8xl lg:text-9xl"
           >
             {t.line1}{" "}
-            <em className="italic text-[#C5D86D]">{t.line2}</em>
+            <em className="italic text-accent-text">{t.line2}</em>
           </h1>
 
           <p
             ref={subRef}
-            className="mb-11 max-w-lg text-lg leading-relaxed text-[#FFEDDF]/60 md:text-xl"
+            className="mb-11 max-w-lg text-lg leading-relaxed text-muted md:text-xl"
           >
             {t.sub}
           </p>
@@ -153,7 +153,7 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
             <Magnetic>
               <Link
                 href={`/${lang}/materialy`}
-                className="btn-sweep inline-flex items-center gap-3 bg-[#C5D86D] px-9 py-4 text-sm font-semibold tracking-wide text-[#0D1321] [--btn-sweep-bg:#FFEDDF]"
+                className="btn-sweep inline-flex items-center gap-3 bg-fg px-9 py-4 text-sm font-semibold tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)]"
               >
                 <span className="btn-label">
                   <span data-text={t.ctaWood}>{t.ctaWood}</span>
@@ -166,7 +166,7 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
             <Magnetic strength={0.25}>
               <Link
                 href={`/${lang}/portfolio`}
-                className="link-line inline-flex items-center gap-2 py-2 text-sm font-medium tracking-wide text-[#FFEDDF]/80 transition-colors hover:text-[#C5D86D]"
+                className="link-line inline-flex items-center gap-2 py-2 text-sm font-medium tracking-wide text-fg/80 transition-colors hover:text-accent-text"
               >
                 {t.ctaFurniture}
               </Link>
@@ -178,14 +178,14 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
       {/* Spodný meta riadok */}
       <div
         ref={metaRef}
-        className="absolute bottom-8 left-0 right-0 z-10 hidden items-end justify-between px-8 font-mono text-[10px] uppercase tracking-[0.25em] text-[#FFEDDF]/30 md:flex md:px-16 lg:px-24"
+        className="absolute bottom-8 left-0 right-0 z-10 hidden items-end justify-between px-8 text-[10px] uppercase tracking-[0.25em] text-muted md:flex md:px-16 lg:px-24"
       >
         <span>Beliwood — Slovensko</span>
-        <div className="flex flex-col items-center gap-2 text-[#FFEDDF]/40">
+        <div className="flex flex-col items-center gap-2 text-muted">
           <span>{t.scroll}</span>
           <div
             ref={scrollLineRef}
-            className="h-14 w-px bg-gradient-to-b from-[#C5D86D]/70 to-transparent"
+            className="h-14 w-px bg-gradient-to-b from-accent/70 to-transparent"
           />
         </div>
         <span>Dub · Orech · Buk</span>

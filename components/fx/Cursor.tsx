@@ -124,7 +124,7 @@ export default function Cursor() {
       >
         <span
           ref={labelRef}
-          className="select-none whitespace-nowrap text-[6.5px] font-semibold uppercase tracking-[0.1em] text-[#0D1321] opacity-0"
+          className="select-none whitespace-nowrap text-[6.5px] font-semibold uppercase tracking-[0.1em] text-fg opacity-0"
         >
         </span>
       </div>

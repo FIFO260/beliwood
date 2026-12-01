@@ -22,14 +22,14 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
             onClick={() => switchLang(locale)}
             className={`text-[10px] font-bold tracking-widest transition-colors px-1 py-0.5 ${
               currentLang === locale
-                ? "text-[#C5D86D]"
-                : "text-[#FFEDDF]/30 hover:text-[#FFEDDF]/60"
+                ? "text-accent-text"
+                : "text-muted hover:text-muted"
             }`}
           >
             {labels[locale]}
           </button>
           {i < locales.length - 1 && (
-            <span className="text-[#FFEDDF]/20 text-[10px]">·</span>
+            <span className="text-fg/20 text-[10px]">·</span>
           )}
         </span>
       ))}

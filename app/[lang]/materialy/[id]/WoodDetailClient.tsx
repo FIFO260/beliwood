@@ -93,18 +93,18 @@ export default function WoodDetailClient({
   ];
 
   return (
-    <div className="min-h-screen bg-[#FFEDDF] px-6 pb-20 pt-24">
+    <div className="min-h-screen bg-canvas px-6 pb-20 pt-24">
       <div className="mx-auto max-w-[96rem]">
-        <nav className="mb-10 flex items-center gap-2 text-sm text-[#86615C]">
-          <Link href={`/${lang}/`} className="transition-colors hover:text-[#0D1321]">{detailT.home}</Link>
+        <nav className="mb-10 flex items-center gap-2 text-sm text-muted">
+          <Link href={`/${lang}/`} className="transition-colors hover:text-canvas">{detailT.home}</Link>
           <span>/</span>
-          <Link href={`/${lang}/materialy`} className="transition-colors hover:text-[#0D1321]">{navWood}</Link>
+          <Link href={`/${lang}/materialy`} className="transition-colors hover:text-canvas">{navWood}</Link>
           <span>/</span>
-          <span className="font-medium text-[#0D1321]">{wood.label}</span>
+          <span className="font-medium text-fg">{wood.label}</span>
         </nav>
 
         <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-2">
-          <div ref={imgRef} className="card-shine relative aspect-square overflow-hidden bg-[#86615C]/10">
+          <div ref={imgRef} className="card-shine relative aspect-square overflow-hidden bg-surface">
             <Image
               src={wood.img}
               alt={wood.label}
@@ -114,19 +114,19 @@ export default function WoodDetailClient({
               priority
             />
             <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-              <span className="bg-[#0D1321]/80 px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-[#C5D86D] backdrop-blur-sm">
+              <span className="bg-canvas/80 px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-accent-text backdrop-blur-sm">
                 {labels.species[wood.species] ?? wood.species}
               </span>
               {wood.naturalEdge && (
-                <span className="bg-[#86615C]/80 px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-[#FFEDDF] backdrop-blur-sm">
+                <span className="bg-surface/80 px-3 py-1.5 text-xs font-medium uppercase tracking-widest text-fg backdrop-blur-sm">
                   {t.naturalEdge}
                 </span>
               )}
             </div>
             {/* Štítok „na objednávku" je informácia o sklade → len pri predaji. */}
             {SALES_ENABLED && !wood.inStock && (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#0D1321]/40">
-                <span className="bg-[#0D1321] px-4 py-2 text-xs font-semibold uppercase tracking-widest text-[#FFEDDF]">
+              <div className="absolute inset-0 flex items-center justify-center bg-canvas/40">
+                <span className="bg-fg px-4 py-2 text-xs font-semibold uppercase tracking-widest text-canvas">
                   {t.onOrder}
                 </span>
               </div>
@@ -134,27 +134,27 @@ export default function WoodDetailClient({
           </div>
 
           <div ref={infoRef} className="py-4">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#86615C]">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">
               {labels.states[wood.state] ?? wood.state}
             </p>
-            <h1 className="mb-4 font-display text-4xl font-bold leading-tight text-[#0D1321] md:text-5xl">
+            <h1 className="mb-4 text-4xl font-bold leading-tight text-fg md:text-5xl">
               {wood.label}
             </h1>
             {/* Cena len pri zapnutom predaji (lib/features.ts); inak nie je ani v HTML. */}
             {SALES_ENABLED && (
-              <p className="mb-8 font-display text-4xl font-bold text-[#0D1321]">
-                {wood.price} <span className="text-2xl font-normal text-[#86615C]">€</span>
-                <span className="ml-2 text-base font-normal text-[#86615C]">{t.perPiece}</span>
+              <p className="mb-8 text-4xl font-bold text-fg">
+                {wood.price} <span className="text-2xl font-normal text-muted">€</span>
+                <span className="ml-2 text-base font-normal text-muted">{t.perPiece}</span>
               </p>
             )}
 
-            <p className="mb-10 text-base leading-relaxed text-[#86615C]">{wood.description}</p>
+            <p className="mb-10 text-base leading-relaxed text-muted">{wood.description}</p>
 
-            <div className="mb-10 grid grid-cols-2 gap-x-8 gap-y-1 border-t border-[#86615C]/20 pt-8">
+            <div className="mb-10 grid grid-cols-2 gap-x-8 gap-y-1 border-t border-line pt-8">
               {specs.map((s) => (
-                <div key={s.label} className="flex justify-between border-b border-[#86615C]/10 py-3">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-[#86615C]">{s.label}</span>
-                  <span className="text-sm font-medium text-[#0D1321]">{s.value}</span>
+                <div key={s.label} className="flex justify-between border-b border-line py-3">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-muted">{s.label}</span>
+                  <span className="text-sm font-medium text-fg">{s.value}</span>
                 </div>
               ))}
             </div>
@@ -165,14 +165,14 @@ export default function WoodDetailClient({
               <button
                 onClick={handleAdd}
                 disabled={!wood.inStock}
-                className="btn-sweep flex-1 bg-[#0D1321] py-4 text-center text-sm font-semibold tracking-wide text-[#FFEDDF] [--btn-sweep-bg:#C5D86D] hover:text-[#0D1321] disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-sweep flex-1 bg-fg py-4 text-center text-sm font-semibold tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)] hover:text-canvas disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <span>{wood.inStock ? t.addToCart : t.inquire}</span>
               </button>
               <Link
                 href={`/${lang}/checkout`}
                 onClick={handleAdd}
-                className={`flex-1 border-2 border-[#0D1321] py-4 text-center text-sm font-semibold tracking-wide text-[#0D1321] transition-colors hover:bg-[#0D1321] hover:text-[#FFEDDF] ${
+                className={`flex-1 border-2 border-fg py-4 text-center text-sm font-semibold tracking-wide text-fg transition-colors hover:bg-canvas hover:text-fg ${
                   !wood.inStock ? "pointer-events-none opacity-40" : ""
                 }`}
               >
@@ -180,14 +180,14 @@ export default function WoodDetailClient({
               </Link>
             </div>
 
-            <p className="mt-5 text-center text-xs text-[#86615C]">{detailT.delivery}</p>
+            <p className="mt-5 text-center text-xs text-muted">{detailT.delivery}</p>
             </>)}
           </div>
         </div>
 
         {related.length > 0 && (
           <div className="mt-24">
-            <h2 className="mb-10 font-display text-3xl font-bold text-[#0D1321]">{detailT.related}</h2>
+            <h2 className="mb-10 text-3xl font-bold text-fg">{detailT.related}</h2>
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((w) => (
                 <Link key={w.id} href={`/${lang}/materialy/${w.id}`} className="group block">
@@ -200,10 +200,10 @@ export default function WoodDetailClient({
                       sizes="(max-width: 1024px) 50vw, 33vw"
                     />
                   </div>
-                  <p className="font-display font-semibold text-[#0D1321] transition-colors group-hover:text-[#86615C]">
+                  <p className="font-semibold text-fg transition-colors group-hover:text-muted">
                     {w.label}
                   </p>
-                  {SALES_ENABLED && <p className="mt-1 text-sm text-[#86615C]">{w.price} €</p>}
+                  {SALES_ENABLED && <p className="mt-1 text-sm text-muted">{w.price} €</p>}
                 </Link>
               ))}
             </div>
