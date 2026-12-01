@@ -30,15 +30,19 @@ function logProfile(where: string, extra?: string) {
   if (process.env.NODE_ENV !== "development") return;
   const reasons = weakReasons();
   const osReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  console.info(
-    `[pohyb] ${where}: profil "${currentProfile()}"`,
-    {
-      volbaMotion: readPref() ?? "auto",
-      systemObmedzitPohyb: osReduce,
-      slabeZariadenie: reasons.length ? reasons : "nie",
-      ...(extra ? { meranie: extra } : {}),
-    },
-  );
+  const pref = readPref();
+  const profile = currentProfile();
+  // Dôvod ako čitateľný text (nie zbalený Object v konzole).
+  // Pozn.: WebGL profil NEOVPLYVŇUJE — týka sa len vírenia fotky.
+  const why =
+    profile === "reduced"
+      ? pref === "off"
+        ? "Pohyb vypnutý prepínačom"
+        : "systém: obmedziť pohyb"
+      : profile === "lite"
+        ? `slabšie zariadenie / okno: ${reasons.join(", ")}`
+        : "všetko v poriadku";
+  console.info(`[pohyb] ${where}: profil "${profile}" — dôvod: ${why}${extra ? ` (meranie: ${extra})` : ""}${pref ? ` · voľba Motion: ${pref}` : ""}${osReduce && pref === "on" ? " · systém žiada obmedziť pohyb, ale Motion je zapnutý" : ""}`);
 }
 import { gsap, ScrollTrigger, setupGsap } from "./gsap";
 

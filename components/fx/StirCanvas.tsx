@@ -131,6 +131,8 @@ function cssColor(el: Element, varName: string): [number, number, number] {
  * statická fotka — žiadna chyba v konzole (Filip 2026-12-01).
  */
 let webglSupport: boolean | null = null;
+/** pri vývoji vypíšeme zlyhanie shadera najviac raz (nie pri každej fotke) */
+let shaderDebugLogged = false;
 function hasWebGL(): boolean {
   if (webglSupport !== null) return webglSupport;
   try {
@@ -149,7 +151,7 @@ function compile(gl: WebGLRenderingContext, vs: string, fs: string) {
     const kind = type === gl.VERTEX_SHADER ? "vertex" : "fragment";
     // Poistka pri vývoji: znak mimo ASCII v shaderi = istá chyba kompilácie
     if (process.env.NODE_ENV === "development" && /[^\x00-\x7F]/.test(src)) {
-      console.warn(`StirCanvas: ${kind} shader obsahuje znak mimo ASCII — GLSL ho odmietne.`);
+      console.debug(`StirCanvas: ${kind} shader obsahuje znak mimo ASCII — GLSL ho odmietne.`);
     }
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);
@@ -188,16 +190,21 @@ export default function StirCanvas({ mode, getImage, toneVar = "--accent", alpha
     } catch {
       gl = null;
     }
-    if (!gl) return;
+    // Stratený kontext (napr. z predošlého behu efektu) sa nedá použiť:
+    // createShader by vrátil null → „vertex shader: neznáma chyba".
+    if (!gl || gl.isContextLost()) return;
 
     let program: WebGLProgram;
     try {
       program = compile(gl, VERT, mode === "image" ? FRAG_IMAGE : FRAG_FIELD);
     } catch (e) {
-      // celá správa kompilátora (getShaderInfoLog) — LEN pri vývoji;
-      // návštevník dostane ticho statickú fotku
-      if (process.env.NODE_ENV === "development") {
-        console.warn("StirCanvas: shader sa nepodaril, efekt vypnutý —", e instanceof Error ? e.message : e);
+      // Shader sa nepodaril (niektoré prehliadače vrátia aj prázdny log)
+      // → „bez vírenia": ticho ostane statická fotka. Pri vývoji len
+      // JEDNA nenápadná správa console.debug (nie warn/error).
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      if (process.env.NODE_ENV === "development" && !shaderDebugLogged) {
+        shaderDebugLogged = true;
+        console.debug("StirCanvas: shader sa nepodaril, vírenie vypnuté —", e instanceof Error ? e.message : e);
       }
       return;
     }
@@ -360,7 +367,10 @@ export default function StirCanvas({ mode, getImage, toneVar = "--accent", alpha
       document.removeEventListener("visibilitychange", onVis);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.style.opacity = "0";
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // OPRAVA 2026-12-01: kontext tu NEZNIČÍME (loseContext). React pri
+      // vývoji spúšťa efekt dvakrát a pri zmene profilu znova — to isté
+      // plátno by potom vrátilo zničený kontext a každý shader by zlyhal
+      // s prázdnym logom. Kontext uvoľní prehliadač spolu s plátnom.
     };
   }, [profile, mode, getImage, toneVar, alpha]);
 
