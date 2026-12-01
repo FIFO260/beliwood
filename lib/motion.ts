@@ -43,6 +43,8 @@ export type MotionPref = "on" | "off" | null;
 /** Kľúče v localStorage — rovnaké používa hlavičkový skript nižšie. */
 export const MOTION_KEY = "bw-motion";
 export const THEME_KEY = "bw-theme";
+/** sessionStorage: úvod v hero (malá fotka → celý rám) už prebehol. */
+export const INTRO_KEY = "bw-intro";
 /** sessionStorage: výsledok merania FPS, aby sa nemeral na každej stránke. */
 export const FPS_KEY = "bw-fps-lite";
 
@@ -182,4 +184,4 @@ export function probeLowFps(durationMs = 800): Promise<{ low: boolean; fps: numb
  * CSP: inline skript dnes povoľuje 'unsafe-inline'. Vo fáze 6 ho
  * nahradíme nonce alebo SHA-256 hashom (docs/plans/faza-2.md §10).
  */
-export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var p=null;try{p=localStorage.getItem("${MOTION_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("motion");if(q==="on"||q==="off")p=q;var m=window.matchMedia,n=navigator,f=false;try{f=sessionStorage.getItem("${FPS_KEY}")==="low"}catch(e){}var w=m("(pointer: coarse)").matches||innerWidth<768||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||(n.connection&&n.connection.saveData===true)||f;var r=m("(prefers-reduced-motion: reduce)").matches;d.setAttribute("data-motion",p==="off"||(p!=="on"&&r)?"reduced":w?"lite":"full")})()`;
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var p=null;try{p=localStorage.getItem("${MOTION_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("motion");if(q==="on"||q==="off")p=q;var m=window.matchMedia,n=navigator,f=false;try{f=sessionStorage.getItem("${FPS_KEY}")==="low"}catch(e){}var w=m("(pointer: coarse)").matches||innerWidth<768||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||(n.connection&&n.connection.saveData===true)||f;var r=m("(prefers-reduced-motion: reduce)").matches;var pr=p==="off"||(p!=="on"&&r)?"reduced":w?"lite":"full";d.setAttribute("data-motion",pr);try{if(pr==="full"&&sessionStorage.getItem("${INTRO_KEY}")!=="1")d.setAttribute("data-intro","1")}catch(e){}})()`;

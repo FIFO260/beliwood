@@ -3,14 +3,23 @@
 // ============================================================
 // components/home/TimelineTeaser.tsx — scéna 5: ukážka časovej osi
 // ============================================================
-// (koncept scéna 5 — Dieste) Zvislá vlasová linka v strede, na nej
-// roky, fotky striedavo vľavo a vpravo v rôznych veľkostiach. Pri
-// scrolle po linke putuje štvorcová bodka vo farbe diela a aktuálny
-// rok sa rozsvieti. Celá os je na /portfolio — tu je len ukážka.
+// Podľa eladiodieste.com (Obras), zmerané v prehliadači (koncept →
+// „Animácie podľa Dieste"):
+//  - tenká zvislá LINKA v strede; malý ŠTVOREC putuje po nej podľa
+//    scrollu a časť linky NAD ním je jasnejšia (progres),
+//  - aktuálny ROK je jasný, ostatné tlmené (plynulé prepínanie),
+//  - fotky v „schodíkovej" MOZAIKE: dotýkajú sa linky (a tým aj seba)
+//    rohmi, rôzne veľkosti, striedavo vľavo / vpravo,
+//  - ešte nedosiahnutá fotka je TMAVOSIVÁ PLOCHA a pri scrolle sa do nej
+//    fotka ODHALÍ ZHORA NADOL,
+//  - HOVER: ostatné fotky stmavnú, hovernutá sa jemne zmenší a VEDĽA
+//    nej sa objaví názov diela.
+// Celá os bude na /portfolio (fáza 3) — tu je ukážka.
 //
-// Mobil: linka vľavo, rok a fotky pod sebou cez celú šírku.
-// Profil reduced / bez JS: bodka stojí hore, všetky roky sú plne
-// viditeľné (stlmenie neaktuálnych rokov platí len pri pohybe — CSS).
+// Profil pohybu: všetko vyššie len vo „full". „lite" / „reduced" / bez
+// JS: fotky hneď viditeľné, názvy pod fotkami, bodka stojí.
+// Animujú sa len transform / opacity / clip-path → plynulé, bez
+// prepočtu rozloženia.
 // ============================================================
 
 import { useEffect, useRef } from "react";
@@ -28,12 +37,13 @@ interface TimelineT {
   heroPhotoAlt: string;
 }
 
-// Striedanie veľkostí a pomerov strán, aby os nepôsobila ako mriežka.
+// Šírka fotky v rámci svojej polovice a pomer strán — striedanie
+// vytvára „schodíky" ako na Dieste.
 const SHAPES = [
-  { aspect: "4 / 3", width: "md:w-[78%]" },
-  { aspect: "3 / 4", width: "md:w-[52%]" },
-  { aspect: "3 / 2", width: "md:w-[66%]" },
-  { aspect: "1 / 1", width: "md:w-[46%]" },
+  { aspect: "4 / 3", width: "md:w-[88%]" },
+  { aspect: "3 / 4", width: "md:w-[56%]" },
+  { aspect: "3 / 2", width: "md:w-[72%]" },
+  { aspect: "1 / 1", width: "md:w-[50%]" },
 ];
 
 function Item({
@@ -42,18 +52,18 @@ function Item({
   lang,
   soonLabel,
   alt,
-  align,
+  side,
   sampleLabel,
 }: {
-  sampleLabel: string;
   work: HomeWork;
   shape: (typeof SHAPES)[number];
   lang: string;
   soonLabel: string;
   alt: string;
-  align: "left" | "right";
+  side: "left" | "right";
+  sampleLabel: string;
 }) {
-  const body = (
+  const inner = (
     <>
       <Photo
         src={work.img}
@@ -62,21 +72,25 @@ function Item({
         sampleLabel={work.sample ? sampleLabel : undefined}
         tone={work.tone}
         aspect={shape.aspect}
-        sizes="(min-width: 768px) 30vw, 90vw"
+        sizes="(min-width: 768px) 40vw, 90vw"
+        imgClassName="tl-img"
+        className="tl-figure"
       />
-      <span className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 text-label">
+      {/* názov: bez JS / lite / dotyk pod fotkou; vo full s myšou sa
+          ukáže VEDĽA fotky pri hoveri (globals.css → .tl-caption) */}
+      <span className="tl-caption mt-3 flex flex-wrap items-baseline justify-between gap-x-4 text-label" data-side={side}>
         <span>{work.name}</span>
         <span className="text-muted">[{work.wood ?? soonLabel}]</span>
       </span>
     </>
   );
-  const cls = `block w-full ${shape.width} ${align === "left" ? "md:ml-auto" : ""}`;
+  const cls = `tl-item relative block w-full ${shape.width} ${side === "left" ? "md:ml-auto" : ""}`;
   return work.id !== null ? (
-    <Link href={`/${lang}/portfolio/${work.id}`} className={`${cls} group`}>
-      {body}
+    <Link href={`/${lang}/portfolio/${work.id}`} className={cls}>
+      {inner}
     </Link>
   ) : (
-    <div className={cls}>{body}</div>
+    <div className={cls}>{inner}</div>
   );
 }
 
@@ -93,32 +107,23 @@ export default function TimelineTeaser({
 }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
   const { profile } = useMotion();
 
   useEffect(() => {
     const body = bodyRef.current;
     const dot = dotRef.current;
-    if (!body || !dot || profile === "reduced") return;
+    const progress = progressRef.current;
+    if (!body || !dot || !progress || profile !== "full") return;
     setupGsap();
     const ctx = gsap.context(() => {
-      // bodka putuje po linke podľa scrollu (transform, nie top → plynulé)
-      gsap.fromTo(
-        dot,
-        { y: 0 },
-        {
-          y: () => body.offsetHeight - dot.offsetHeight,
-          ease: "none",
-          scrollTrigger: {
-            trigger: body,
-            start: "top 60%",
-            end: "bottom 60%",
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
-      // aktuálny rok: keď prejde stredom obrazovky, rozsvieti sa a bodka
-      // preberie farbu jeho diela
+      const range = { trigger: body, start: "top 60%", end: "bottom 60%", scrub: 0.5, invalidateOnRefresh: true };
+      // štvorček putuje po linke (transform, nie top → plynulé)
+      gsap.fromTo(dot, { y: 0 }, { y: () => body.offsetHeight - dot.offsetHeight, ease: "none", scrollTrigger: range });
+      // jasnejšia časť linky NAD štvorčekom = progres (scaleY od vrchu)
+      gsap.fromTo(progress, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: range });
+
+      // aktuálny rok (prechádza úrovňou 60 % obrazovky) sa rozsvieti
       body.querySelectorAll<HTMLElement>("[data-year-row]").forEach((row) => {
         gsap.timeline({
           scrollTrigger: {
@@ -127,10 +132,25 @@ export default function TimelineTeaser({
             end: "bottom 60%",
             toggleClass: { targets: row, className: "is-current" },
             onToggle: (self) => {
-              if (self.isActive) dot.style.setProperty("--dot", row.dataset.tone || "var(--accent)");
+              if (self.isActive) dot.style.setProperty("--dot", row.dataset.tone || "var(--fg)");
             },
           },
         });
+      });
+
+      // fotky: tmavosivá plocha → fotka sa odhalí zhora nadol
+      body.querySelectorAll<HTMLElement>(".tl-figure").forEach((fig) => {
+        const img = fig.querySelector<HTMLElement>(".tl-img");
+        if (!img) return; // zástupná plocha [čoskoro] ostáva plochou
+        gsap.fromTo(
+          img,
+          { clipPath: "inset(0% 0% 100% 0%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "none",
+            scrollTrigger: { trigger: fig, start: "top 92%", end: "top 45%", scrub: 0.6 },
+          },
+        );
       });
     }, body);
     return () => ctx.revert();
@@ -142,23 +162,32 @@ export default function TimelineTeaser({
         <h2 id="timeline-title" className="text-headline font-medium">
           {t.timelineTitle}
         </h2>
-        <Link href={`/${lang}/portfolio`} className="inline-flex w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label transition-surface hover:border-fg">
+        <Link
+          href={`/${lang}/portfolio`}
+          className="inline-flex w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label text-fg transition-surface hover:border-fg"
+        >
           {t.timelineAll}
           <Arrow />
         </Link>
       </div>
 
       <div ref={bodyRef} className="timeline relative">
-        {/* vlasová linka: mobil vľavo, počítač v strede */}
+        {/* tenká linka: mobil vľavo, počítač v strede */}
         <span aria-hidden className="absolute top-0 bottom-0 left-[5px] w-px bg-line md:left-1/2" />
-        {/* putujúca bodka (štvorec) vo farbe diela */}
+        {/* jasnejšia časť linky nad štvorčekom (progres; mení sa len scaleY) */}
+        <span
+          ref={progressRef}
+          aria-hidden
+          className="tl-progress absolute top-0 bottom-0 left-[5px] w-px origin-top bg-fg/60 md:left-1/2"
+        />
+        {/* malý štvorček, ktorý putuje po linke (farba aktuálneho diela) */}
         <span
           ref={dotRef}
           aria-hidden
-          className="absolute top-0 left-[5px] z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-[var(--dot,var(--accent))] transition-[background-color] duration-500 md:left-1/2"
+          className="absolute top-0 left-[5px] z-10 h-2 w-2 -translate-x-1/2 rounded-[2px] bg-[var(--dot,var(--fg))] md:left-1/2"
         />
 
-        <ol className="relative flex flex-col gap-16 md:gap-28">
+        <ol className="relative flex flex-col gap-12 md:gap-0">
           {groups.map((g, gi) => (
             <li
               // rok + poradie: skupín bez roku ([čoskoro]) môže byť viac,
@@ -166,19 +195,22 @@ export default function TimelineTeaser({
               key={`${g.year ?? "soon"}-${gi}`}
               data-year-row
               data-tone={g.works[0]?.tone ?? undefined}
-              className="grid gap-6 pl-8 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-10 md:pl-0"
+              className="relative grid gap-6 pl-8 md:grid-cols-2 md:gap-0 md:pt-16 md:pl-0"
             >
-              {/* rok na linke (pozadie prekryje linku pod číslom) */}
-              <p className="tl-year order-first text-headline font-medium tabular-nums md:order-none md:col-start-2 md:row-start-1 md:bg-canvas md:px-4 md:text-center">
+              {/* rok NA linke (pozadie zakryje linku pod číslom) */}
+              <p className="tl-year text-headline font-medium tabular-nums md:absolute md:top-0 md:left-1/2 md:-translate-x-1/2 md:bg-canvas md:px-4">
                 {g.year ?? <span className="text-label font-normal tracking-normal text-muted">[{soonLabel}]</span>}
               </p>
               {g.works.map((w, wi) => {
-                // striedanie strán: párne roky začínajú vľavo
+                // striedanie strán: fotky sa dotýkajú linky (vnútorným rohom)
                 const left = (gi + wi) % 2 === 0;
                 return (
                   <div
                     key={w.id ?? `${gi}-${wi}`}
-                    className={`md:row-start-1 ${left ? "md:col-start-1" : "md:col-start-3"}`}
+                    className={`md:row-start-1 ${left ? "md:col-start-1" : "md:col-start-2"} ${
+                      // druhá fotka v skupine je posunutá nižšie → „schodík"
+                      wi === 1 ? "md:mt-[18%]" : ""
+                    }`}
                   >
                     <Item
                       work={w}
@@ -186,7 +218,7 @@ export default function TimelineTeaser({
                       lang={lang}
                       soonLabel={soonLabel}
                       alt={t.heroPhotoAlt}
-                      align={left ? "left" : "right"}
+                      side={left ? "left" : "right"}
                       sampleLabel={t.sample}
                     />
                   </div>

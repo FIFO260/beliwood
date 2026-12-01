@@ -360,12 +360,27 @@ html[data-motion="reduced"] *::after {
    neostal viditeľný. */
 html[data-motion="full"] [data-assemble]:not(.is-assembled) .ch,
 html[data-motion="lite"] [data-assemble]:not(.is-assembled) .ch {
-  transform: translateY(105%);
+  opacity: 0; /* písmená sa zjavia natiahnuté (JS), dovtedy neviditeľné */
   animation: assemble-failsafe 0.01s linear 2.5s forwards;
 }
 @keyframes assemble-failsafe {
   to {
-    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Úvod v hero (Dieste): pred prvým vykreslením je fotka orezaná na malý
+   obdĺžnik v strede — inak by sa najprv ukázala celá a potom „skočila".
+   Platí len keď hlavičkový skript nastavil data-intro (profil full,
+   prvá návšteva v session) a len kým JS animáciu neprevezme (.is-intro).
+   Poistka: po 3 s sa fotka ukáže celá aj bez JS. */
+html[data-intro] [data-intro-clip]:not(.is-intro) {
+  clip-path: inset(36% 37.5% 36% 37.5% round 1.25rem);
+  animation: intro-failsafe 0.01s linear 3s forwards;
+}
+@keyframes intro-failsafe {
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -481,3 +496,54 @@ html[data-motion="lite"] [data-enter]:not(.is-entered) {
   transition-timing-function: var(--curve-out-expo);
 }
 
+
+/* ── Časová os: hover ako Dieste (len full + myš) ───────────────────
+   Ostatné fotky stmavnú, hovernutá sa jemne zmenší a jej názov sa
+   ukáže VEDĽA nej (cez linku, v sklenenej pilulke). Bez JS, v lite /
+   reduced a na dotyku je názov obyčajne pod fotkou. Len opacity a
+   transform → plynulé. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  html[data-motion="full"] .timeline .tl-figure {
+    transition:
+      opacity 0.45s var(--curve-out-expo),
+      transform 0.6s var(--curve-out-expo);
+  }
+  html[data-motion="full"] .timeline:has(.tl-item:hover) .tl-item:not(:hover) .tl-figure {
+    opacity: 0.35;
+  }
+  html[data-motion="full"] .timeline .tl-item:hover .tl-figure {
+    transform: scale(0.97);
+  }
+  html[data-motion="full"] .timeline .tl-caption {
+    position: absolute;
+    top: 1rem;
+    z-index: 2;
+    margin: 0;
+    width: max-content;
+    max-width: 16rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    border-radius: 9999px;
+    padding: 0.4rem 0.9rem;
+    background: rgb(0 0 0 / 0.45);
+    color: var(--on-photo);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s var(--curve-out-expo);
+  }
+  html[data-motion="full"] .timeline .tl-caption .text-muted {
+    color: color-mix(in srgb, var(--on-photo) 70%, transparent);
+  }
+  /* ľavá fotka → názov vpravo cez linku; pravá → vľavo */
+  html[data-motion="full"] .timeline .tl-caption[data-side="left"] {
+    left: calc(100% + 1.25rem);
+  }
+  html[data-motion="full"] .timeline .tl-caption[data-side="right"] {
+    right: calc(100% + 1.25rem);
+    text-align: right;
+  }
+  html[data-motion="full"] .timeline .tl-item:hover .tl-caption {
+    opacity: 1;
+  }
+}
