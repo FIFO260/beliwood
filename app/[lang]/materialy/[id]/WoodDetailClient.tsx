@@ -165,7 +165,7 @@ export default function WoodDetailClient({
               <button
                 onClick={handleAdd}
                 disabled={!wood.inStock}
-                className="btn-sweep flex-1 bg-fg py-4 text-center text-sm font-semibold tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)] hover:text-canvas disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex-1 bg-fg py-4 text-center text-sm font-semibold tracking-wide text-canvas hover:text-canvas disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <span>{wood.inStock ? t.addToCart : t.inquire}</span>
               </button>

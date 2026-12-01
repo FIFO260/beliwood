@@ -54,3 +54,10 @@ next-env.d.ts
 # Screenshoty cudzích webov (inšpirácia) — obsahujú cudzie fotky a tváre,
 # repozitár je verejný, preto ostávajú len lokálne.
 docs/ref/screenshots/
+
+# Impeccable — lokálna cache hooku a pracovné screenshoty (nie do gitu)
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/build/

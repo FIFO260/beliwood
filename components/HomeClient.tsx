@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 import { wireReveals } from "@/components/fx/reveal";
-import Magnetic from "@/components/fx/Magnetic";
 import Hero from "@/components/Hero";
 import ProductGrid from "@/components/ProductGrid";
 import HorizontalScroll from "@/components/HorizontalScroll";
@@ -212,16 +211,14 @@ export default function HomeClient({
             {dict.home.woodCtaSub}
           </p>
           <div data-reveal="fade" data-delay="0.25">
-            <Magnetic>
               <Link
                 href={`/${lang}/materialy`}
-                className="btn-sweep inline-flex items-center gap-3 bg-fg px-10 py-5 text-sm font-semibold tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)]"
+                className="inline-flex items-center gap-3 bg-fg px-10 py-5 text-sm font-semibold tracking-wide text-canvas"
               >
-                <span className="btn-label">
+                <span>
                   <span data-text={dict.home.woodCtaBtn}>{dict.home.woodCtaBtn}</span>
                 </span>
               </Link>
-            </Magnetic>
           </div>
         </div>
       </section>

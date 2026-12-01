@@ -168,7 +168,7 @@ export default function ProductDetailClient({
             <div className="flex flex-col sm:flex-row gap-4">
               <button
                 onClick={handleAdd}
-                className="btn-sweep flex-1 bg-fg py-4 text-center text-sm font-semibold tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)] hover:text-canvas"
+                className="flex-1 bg-fg py-4 text-center text-sm font-semibold tracking-wide text-canvas hover:text-canvas"
               >
                 <span>{t.addToCart}</span>
               </button>

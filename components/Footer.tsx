@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 import { wireReveals } from "@/components/fx/reveal";
-import Magnetic from "@/components/fx/Magnetic";
 import { SALES_ENABLED } from "@/lib/features";
 
 interface FooterT {
@@ -45,7 +44,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
           >
             {t.contactTitle}
           </p>
-          <Magnetic strength={0.12} className="block w-fit max-w-full">
+          <div className="block w-fit max-w-full">
             <a
               href="mailto:info@beliwood.sk"
               className="group block w-fit max-w-full"
@@ -57,7 +56,7 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
               </span>
               <span className="mt-4 block h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-500 [transition-timing-function:cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
             </a>
-          </Magnetic>
+          </div>
         </div>
 
         <div

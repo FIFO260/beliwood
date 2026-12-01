@@ -1,0 +1,154 @@
+// ============================================================
+// lib/motion.ts — PROFIL POHYBU (koľko animácií si zariadenie zaslúži)
+// ============================================================
+// Jedno miesto, ktoré rozhoduje, aké animácie web spustí. Všetky
+// komponenty sa pýtajú tohto profilu, nikto si to nerozhoduje sám.
+//
+// Tri profily:
+//   "full"    — všetko: plynulý scroll, paralaxa, víriaca fotka (WebGL),
+//               pripnuté (pinned) scény, skladanie písmen.
+//   "lite"    — dotyk, malá obrazovka alebo slabý hardvér: krátke
+//               odhalenia (fotky, riadky textu), ale BEZ plynulého
+//               scrollu, paralaxy, WebGL a pripínania.
+//   "reduced" — systém hlási „obmedziť pohyb" alebo návštevník vypol
+//               Motion: len jemné prelínanie (≤ 200 ms), nič sa nehýbe.
+//
+// Ako sa profil určí (poradie je dôležité):
+//   1. Návštevník vypol Motion (localStorage bw-motion = "off") → reduced.
+//   2. Návštevník Motion výslovne zapol ("on") → jeho voľba má prednosť
+//      pred systémovým nastavením, ale slabé zariadenie dostane aj tak
+//      len "lite" (zapnutie nikdy nevynúti ťažké efekty na slabom HW).
+//   3. Bez voľby: systém „prefers-reduced-motion" → reduced.
+//   4. Inak: slabé zariadenie → lite, ostatné → full.
+//   5. Po načítaní ešte krátke meranie FPS (~0,5 s): ak prehliadač
+//      nestíha (< 45 snímok/s), full sa zníži na lite.
+//
+// Profil sa zapisuje na <html data-motion="…">. CSS aj JS ho čítajú
+// odtiaľ. Bez JavaScriptu atribút chýba → žiadne skryté počiatočné
+// stavy, celý obsah je viditeľný (pravidlo: obsah funguje bez JS).
+//
+// Súkromie: voľba sa ukladá len v prehliadači návštevníka
+// (localStorage, kľúč "bw-motion"), nie je to cookie a nič sa
+// neposiela na server (popísané v /ochrana-udajov).
+// ============================================================
+
+export type MotionProfile = "full" | "lite" | "reduced";
+export type MotionPref = "on" | "off" | null;
+
+/** Kľúče v localStorage — rovnaké používa hlavičkový skript nižšie. */
+export const MOTION_KEY = "bw-motion";
+export const THEME_KEY = "bw-theme";
+/** sessionStorage: výsledok merania FPS, aby sa nemeral na každej stránke. */
+export const FPS_KEY = "bw-fps-lite";
+
+/** Vstupy pre rozhodnutie (zistené v prehliadači). */
+export interface MotionSignals {
+  pref: MotionPref;
+  osReduce: boolean; // prefers-reduced-motion: reduce
+  weak: boolean; // dotyk / úzke okno / slabý HW / šetrenie dát / nízke FPS
+}
+
+/**
+ * Čisté rozhodnutie z vstupov (bez prístupu k prehliadaču) —
+ * dá sa ľahko otestovať a rovnakú logiku má hlavičkový skript.
+ */
+export function decideProfile({ pref, osReduce, weak }: MotionSignals): MotionProfile {
+  if (pref === "off") return "reduced";
+  if (pref !== "on" && osReduce) return "reduced";
+  return weak ? "lite" : "full";
+}
+
+/** Bezpečné čítanie localStorage — v súkromnom režime môže hodiť výnimku. */
+export function readPref(): MotionPref {
+  try {
+    const v = window.localStorage.getItem(MOTION_KEY);
+    return v === "on" || v === "off" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writePref(pref: Exclude<MotionPref, null>) {
+  try {
+    window.localStorage.setItem(MOTION_KEY, pref);
+  } catch {
+    // úložisko nedostupné → voľba platí len do obnovenia stránky
+  }
+}
+
+/**
+ * Je zariadenie „slabé"? Každý signál osobitne:
+ *  - (pointer: coarse)     dotyk — bez myši nemá zmysel víriaca fotka,
+ *                          a mobilné GPU šetríme
+ *  - šírka < 768 px        malé okno = jednoduchšie rozloženie scén
+ *  - hardwareConcurrency   ≤ 4 jadrá
+ *  - deviceMemory          ≤ 4 GB (len Chrome; inde undefined → ignorujeme)
+ *  - saveData              návštevník si zapol šetrenie dát
+ *  - sessionStorage FPS    predchádzajúce meranie vyšlo nízke
+ */
+export function detectWeak(): boolean {
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  let lowFps = false;
+  try {
+    lowFps = window.sessionStorage.getItem(FPS_KEY) === "1";
+  } catch {}
+  return (
+    window.matchMedia("(pointer: coarse)").matches ||
+    window.innerWidth < 768 ||
+    (nav.hardwareConcurrency ?? 8) <= 4 ||
+    (nav.deviceMemory ?? 8) <= 4 ||
+    nav.connection?.saveData === true ||
+    lowFps
+  );
+}
+
+/** Profil z aktuálneho stavu prehliadača. */
+export function detectProfile(): MotionProfile {
+  return decideProfile({
+    pref: readPref(),
+    osReduce: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    weak: detectWeak(),
+  });
+}
+
+/** Aktuálny profil zapísaný na <html> (bez JS / na serveri → "reduced"). */
+export function currentProfile(): MotionProfile {
+  if (typeof document === "undefined") return "reduced";
+  const v = document.documentElement.dataset.motion;
+  return v === "full" || v === "lite" ? v : "reduced";
+}
+
+/**
+ * Krátke meranie FPS: počíta snímky ~500 ms cez requestAnimationFrame.
+ * Volá sa raz za návštevu (výsledok v sessionStorage). Vráti true, ak
+ * prehliadač nestíha — vtedy sa full zníži na lite.
+ */
+export function probeLowFps(durationMs = 500): Promise<boolean> {
+  return new Promise((resolve) => {
+    let frames = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      frames++;
+      if (t - t0 < durationMs) requestAnimationFrame(tick);
+      else resolve((frames * 1000) / (t - t0) < 45);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/**
+ * HLAVIČKOVÝ SKRIPT — beží v <head> synchrónne, ešte PRED prvým
+ * vykreslením. Nastaví <html data-theme> a <html data-motion>, aby:
+ *  - svetlá téma nezablikala najprv tmavou (FOUC),
+ *  - animácie vedeli svoj profil hneď, nie až po načítaní Reactu.
+ * Je to tá istá logika ako decideProfile + detectWeak, len ako
+ * samostatný reťazec (inline skript nemôže importovať moduly).
+ * POZOR pri úprave: zmeň obe miesta naraz.
+ *
+ * CSP: inline skript dnes povoľuje 'unsafe-inline'. Vo fáze 6 ho
+ * nahradíme nonce alebo SHA-256 hashom (docs/plans/faza-2.md §10).
+ */
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var p=null;try{p=localStorage.getItem("${MOTION_KEY}")}catch(e){}var m=window.matchMedia,n=navigator,f=false;try{f=sessionStorage.getItem("${FPS_KEY}")==="1"}catch(e){}var w=m("(pointer: coarse)").matches||innerWidth<768||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||(n.connection&&n.connection.saveData===true)||f;var r=m("(prefers-reduced-motion: reduce)").matches;d.setAttribute("data-motion",p==="off"||(p!=="on"&&r)?"reduced":w?"lite":"full")})()`;

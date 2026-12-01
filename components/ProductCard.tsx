@@ -83,7 +83,7 @@ export default function ProductCard({
             <button
               ref={btnRef}
               onClick={handleAdd}
-              className="btn-sweep bg-fg px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)] hover:text-canvas"
+              className="bg-fg px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-canvas hover:text-canvas"
             >
               <span>{addToCartLabel ?? ""}</span>
             </button>

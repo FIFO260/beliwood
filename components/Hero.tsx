@@ -4,12 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { PLACEHOLDER_IMG } from "@/lib/placeholder";
-import dynamic from "next/dynamic";
 import { gsap, setupGsap, SplitText, prefersReducedMotion } from "@/components/fx/gsap";
-import { onSiteReady } from "@/components/fx/Preloader";
-import Magnetic from "@/components/fx/Magnetic";
-
-const HeroScene = dynamic(() => import("@/components/fx/HeroScene"), { ssr: false });
 
 interface HeroT {
   tagline: string;
@@ -50,10 +45,8 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
         .from(metaRef.current!.children, { y: 16, autoAlpha: 0, duration: 0.6, stagger: 0.08 }, "-=0.5")
         .from(scrollLineRef.current, { scaleY: 0, transformOrigin: "top center", duration: 1 }, "-=0.4");
 
-      const cancel = onSiteReady(() => tl.play());
-      // poistka — keby signál z preloadera nedorazil (zaseknutý storage,
-      // chyba v inom skripte…), úvodný text sa po chvíli ukáže aj tak
-      const failSafe = window.setTimeout(() => tl.play(), 4000);
+      // preloader bol odstránený (fáza 2) → úvod sa spustí hneď
+      tl.play();
 
       // ── Odchod pri scrolle — obsah sa prepadá do hĺbky ────────
       // explicitný fromTo: štart sa nesmie zachytávať z computed štýlov
@@ -75,8 +68,6 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
       );
 
       return () => {
-        cancel();
-        window.clearTimeout(failSafe);
         split.revert();
       };
     }, sectionRef);
@@ -104,9 +95,6 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
         <div className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/85 to-canvas/40" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-canvas to-transparent" />
       </div>
-
-      {/* Drevený prach — WebGL (sám sa vypne na mobile/reduced-motion) */}
-      <HeroScene />
 
       {/* Obrovský obrysový watermark */}
       <div
@@ -150,27 +138,23 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
           </p>
 
           <div ref={ctaRef} className="flex flex-wrap items-center gap-5">
-            <Magnetic>
               <Link
                 href={`/${lang}/materialy`}
-                className="btn-sweep inline-flex items-center gap-3 bg-fg px-9 py-4 text-sm font-semibold tracking-wide text-canvas [--btn-sweep-bg:var(--accent-text)]"
+                className="inline-flex items-center gap-3 bg-fg px-9 py-4 text-sm font-semibold tracking-wide text-canvas"
               >
-                <span className="btn-label">
+                <span>
                   <span data-text={t.ctaWood}>{t.ctaWood}</span>
                 </span>
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </Link>
-            </Magnetic>
-            <Magnetic strength={0.25}>
               <Link
                 href={`/${lang}/portfolio`}
                 className="link-line inline-flex items-center gap-2 py-2 text-sm font-medium tracking-wide text-fg/80 transition-colors hover:text-accent-text"
               >
                 {t.ctaFurniture}
               </Link>
-            </Magnetic>
           </div>
         </div>
       </div>

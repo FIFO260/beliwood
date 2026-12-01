@@ -30,8 +30,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CartPanel from "@/components/Cart";
 import SmoothScroll from "@/components/fx/SmoothScroll";
-import Preloader from "@/components/fx/Preloader";
-import Cursor from "@/components/fx/Cursor";
+import MotionProvider from "@/components/fx/MotionProvider";
+import { HEAD_SCRIPT } from "@/lib/motion";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -76,20 +76,34 @@ export default async function LangLayout({
   return (
     // uncutSans.variable nastaví CSS premennú --font-uncut (lib/fonts.ts),
     // ktorú používa globals.css pre celé telo stránky.
-    <html lang={lang} className={`h-full ${uncutSans.variable}`} data-scroll-behavior="smooth">
+    // suppressHydrationWarning: hlavičkový skript pridá na <html>
+    // data-theme a data-motion ešte pred Reactom; bez tohto by React
+    // hlásil nezhodu medzi HTML zo servera a tým v prehliadači.
+    <html
+      lang={lang}
+      className={`h-full ${uncutSans.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Téma + profil pohybu PRED prvým vykreslením (lib/motion.ts).
+            Bez JS sa nespustí → tmavá téma, žiadne animácie. */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
-        <Preloader />
-        <Cursor />
-        <div className="fx-grain" aria-hidden />
-        <Navbar t={dict.nav} lang={lang} />
-        {/* Košík sa vôbec nevykreslí, kým je predaj vypnutý (lib/features.ts).
-            Nestačí ho skryť cez CSS — jeho texty by ostali v HTML a videli
-            by ich vyhľadávače aj čítačky obrazovky. */}
-        {SALES_ENABLED && <CartPanel t={dict.cart} lang={lang} />}
-        <SmoothScroll>
-          <main className="flex-1">{children}</main>
-          <Footer t={dict.footer} lang={lang} />
-        </SmoothScroll>
+        {/* Preloader, vlastný kurzor a filmové zrno boli odstránené
+            (DESIGN.md: zdržiavali obsah a „špinili" fotky). */}
+        <MotionProvider>
+          <Navbar t={dict.nav} lang={lang} />
+          {/* Košík sa vôbec nevykreslí, kým je predaj vypnutý (lib/features.ts).
+              Nestačí ho skryť cez CSS — jeho texty by ostali v HTML a videli
+              by ich vyhľadávače aj čítačky obrazovky. */}
+          {SALES_ENABLED && <CartPanel t={dict.cart} lang={lang} />}
+          <SmoothScroll>
+            <main className="flex-1">{children}</main>
+            <Footer t={dict.footer} lang={lang} />
+          </SmoothScroll>
+        </MotionProvider>
       </body>
     </html>
   );
