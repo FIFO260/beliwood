@@ -6,7 +6,7 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 
 ## 1. Kontext a obmedzenia
 
-- BELIWOOD je **osobné (hobby) portfólio** Filipa — práca s masívnym drevom, ručne vyrobené predmety a nábytok. Filip je **fyzická osoba bez živnosti a bez IČO**. Pôvodne to bol e-shop (ceny, košík, checkout, objednávky).
+- BELIWOOD je **hobby portfólio** prác z masívneho dreva. **Autorom diel je Matej** (ručne vyrobené predmety a nábytok); **Filip** web vyvíja a prevádzkuje ako **fyzická osoba bez živnosti a bez IČO** (zmena 2026-12-01: pôvodne sa predpokladalo, že autorom je Filip). Pôvodne to bol e-shop (ceny, košík, checkout, objednávky).
 - **Bez živnosti web nesmie nič predávať ani ponúkať služby.** Môže len **ukazovať tvorbu** (portfólio) a dať kontakt na všeobecné otázky. Nesmie obsahovať ceny, „do košíka", „skladom", „predávame", objednávkový proces, formuláre tváriace sa ako objednávka, ani **ponuku zákaziek** („nábytok na mieru", „výroba na objednávku", „cenová ponuka", „objednajte si"). Web nesmie pôsobiť ako firma (žiadne „naša firma", „zákazníci", obchodné meno).
 - Stack (ostáva): Next.js 16 (App Router, `proxy.ts` namiesto middleware), React 19, TypeScript, Tailwind v4, GSAP, Neon Postgres + Drizzle, Vercel Blob, Resend (len ak sa použije), hosting zatiaľ Vercel.
 - Pred písaním Next.js kódu čítaj `node_modules/next/dist/docs/` (pozri `AGENTS.md`).
@@ -164,7 +164,8 @@ Filip je fyzická osoba bez živnosti a IČO; web je nekomerčné hobby portfól
 - Kontakt je na všeobecné otázky, nie na objednávky.
 
 **GDPR / ochrana údajov** (`/ochrana-udajov`, 4 jazyky)
-- Prevádzkovateľ: Filip Kočiš, fyzická osoba, info@beliwood.sk.
+- Prevádzkovateľ: Filip Kočiš, fyzická osoba, info@beliwood.sk (prevádzkuje web; autorom diel je Matej).
+- **Matej je na webe uvedený menom (a neskôr fotkou) → treba jeho súhlas** so zverejnením mena, fotky a textu „O mne"; ideálne písomne (stačí e-mail). Texty o ňom len od neho.
 - Uviesť len spracúvania, ktoré **naozaj** prebiehajú: e-mailová komunikácia (ak niekto napíše), anonymné štatistiky návštev (fáza 5: bez cookies, IP sa neukladá, len denný hash), technické logy hostingu, prihlásenie do adminu (len Filip).
 - Právny základ, doba uchovávania, práva dotknutej osoby, ÚOOÚ SR, sprostredkovatelia, ktorí sa reálne používajú (Vercel, Neon; Resend len ak sa ešte používa) a prenos mimo EÚ.
 - **Cookies:** len nevyhnutné (admin session). Žiadne analytické/marketingové cookies → cookie lišta netreba. Ak by pribudli, najprv súhlas.
