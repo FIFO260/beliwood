@@ -34,13 +34,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
   const lang = langOrNotFound(rawLang);
   const dict = await getDictionary(lang);
-  const { works, timeline, species } = await getHomeData(dict.scenes.worksPiece);
+  const { hero, works, timeline, species } = await getHomeData(dict.scenes.worksPiece);
   const s = dict.scenes;
   const soon = dict.ui.soon;
 
   return (
     <>
-      <HomeHero t={s} work={works[0]} soonLabel={soon} nextId="uvod" lang={lang} />
+      <HomeHero t={s} work={hero} soonLabel={soon} nextId="uvod" lang={lang} />
       <HomeIntro id="uvod" text={s.intro} />
       <SpeciesMarquee species={species} href={`/${lang}/materialy`} label={s.speciesLabel} />
       <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />

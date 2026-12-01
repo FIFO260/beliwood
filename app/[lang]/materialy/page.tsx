@@ -3,6 +3,7 @@ import { getWoodProducts } from "@/lib/db";
 import DrevoClient from "./DrevoClient";
 import { langOrNotFound } from "@/lib/lang";
 import { publicWoodList } from "@/lib/publicData";
+import { withSpeciesSamples } from "@/lib/devSamples";
 
 export default async function DrevoPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: rawLang } = await params;
@@ -11,7 +12,8 @@ export default async function DrevoPage({ params }: { params: Promise<{ lang: st
   const [allWood, dict] = await Promise.all([getWoodProducts(), getDictionary(lang)]);
   // Bez ceny/SKU/skladu: props klientskeho komponentu sa zapisujú do HTML,
   // takže by tam ceny ostali, aj keď sa nevykreslia (pozri lib/publicData.ts).
-  const woodProducts = publicWoodList(allWood);
+  // + ukážkové vzorky dreva LEN v `next dev` (lib/devSamples.ts)
+  const woodProducts = withSpeciesSamples(publicWoodList(allWood));
   return (
     <DrevoClient
       woodProducts={woodProducts}

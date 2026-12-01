@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { isSample } from "@/lib/devSamples";
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
 import { SALES_ENABLED } from "@/lib/features";
@@ -22,6 +23,8 @@ export interface WoodCardT {
   surfaceLabels: Record<string, string>;
   viewDetail: string;
   viewLabel: string;
+  /** štítok ukážkovej fotky (len vývoj) */
+  sample: string;
 }
 
 interface Props {
@@ -65,6 +68,10 @@ export default function WoodCard({ wood, t, lang }: Props) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
         <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
+          {/* ukážková vzorka (len vývoj) — nie Filipova fotka */}
+          {isSample(wood.img) && (
+            <span className="rounded-full bg-black/45 px-2.5 py-1 text-xs text-on-photo backdrop-blur-md">[{t.sample}]</span>
+          )}
           <span className="bg-canvas/80 text-fg text-xs font-semibold px-2.5 py-1 tracking-wide">
             {t.speciesLabels[wood.species] ?? wood.species}
           </span>

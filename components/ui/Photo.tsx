@@ -38,6 +38,8 @@ interface PhotoProps {
   /** zaoblenie rohov; predvolene jemné (rounded-lg). Hero dáva false —
    *  jeho rám je zaoblený sám a fotka ho vypĺňa celý. */
   rounded?: boolean;
+  /** štítok ukážkovej fotky (len vývoj, lib/devSamples.ts), napr. „ukážka" */
+  sampleLabel?: string;
   children?: React.ReactNode;
 }
 
@@ -53,6 +55,7 @@ export default function Photo({
   imgClassName = "",
   labelPlacement = "bottom",
   rounded = true,
+  sampleLabel,
   children,
 }: PhotoProps) {
   const style: React.CSSProperties = {
@@ -92,6 +95,12 @@ export default function Photo({
             </span>
           )}
         </div>
+      )}
+      {/* [ukážka] — fotka je len dočasná ukážka na vývoj, nie Filipova práca */}
+      {src && sampleLabel && (
+        <span className="absolute top-3 left-3 z-[1] rounded-full bg-black/45 px-2.5 py-1 text-label text-on-photo backdrop-blur-md md:top-4 md:left-4">
+          [{sampleLabel}]
+        </span>
       )}
       {children}
     </figure>

@@ -65,3 +65,7 @@ docs/ref/screenshots/
 # Lokálne nahrané fotky z adminu (vývoj) — nikdy nie do verejného repozitára.
 # V produkcii sú fotky vo Vercel Blob.
 public/uploads/
+
+# Ukážkové fotky LEN na vývoj (CLAUDE.md, výnimka 2026-12-01): nikdy do gitu,
+# takže sa nedostanú ani na Vercel. Zdroje: docs/ref/ukazky-zdroje.md
+public/dev-ukazky/

@@ -22,6 +22,7 @@ import { useMotion } from "@/components/fx/MotionProvider";
 import type { HomeWork } from "@/lib/homeData";
 
 interface TimelineT {
+  sample: string;
   timelineTitle: string;
   timelineAll: string;
   heroPhotoAlt: string;
@@ -42,7 +43,9 @@ function Item({
   soonLabel,
   alt,
   align,
+  sampleLabel,
 }: {
+  sampleLabel: string;
   work: HomeWork;
   shape: (typeof SHAPES)[number];
   lang: string;
@@ -56,6 +59,7 @@ function Item({
         src={work.img}
         alt={work.img ? work.name : alt}
         soonLabel={soonLabel}
+        sampleLabel={work.sample ? sampleLabel : undefined}
         tone={work.tone}
         aspect={shape.aspect}
         sizes="(min-width: 768px) 30vw, 90vw"
@@ -157,7 +161,7 @@ export default function TimelineTeaser({
         <ol className="relative flex flex-col gap-16 md:gap-28">
           {groups.map((g, gi) => (
             <li
-              key={g.year ?? "soon"}
+              key={g.year ?? `soon-${gi}`}
               data-year-row
               data-tone={g.works[0]?.tone ?? undefined}
               className="grid gap-6 pl-8 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-10 md:pl-0"
@@ -181,6 +185,7 @@ export default function TimelineTeaser({
                       soonLabel={soonLabel}
                       alt={t.heroPhotoAlt}
                       align={left ? "left" : "right"}
+                      sampleLabel={t.sample}
                     />
                   </div>
                 );

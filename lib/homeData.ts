@@ -18,6 +18,7 @@
 
 import { getPortfolioItems, getWoodProducts } from "./db";
 import { isPlaceholder } from "./placeholder";
+import { DEV_SAMPLES, SAMPLE_HERO, SAMPLE_TIMELINE, SAMPLE_WORKS } from "./devSamples";
 
 /** Dielo tak, ako ho potrebuje domovská stránka. */
 export interface HomeWork {
@@ -41,9 +42,13 @@ export interface HomeWork {
   cutout: string | null;
   /** body na fotke (x, y v %, popis); z adminu vo fáze 4 */
   hotspots: { x: number; y: number; label: string }[] | null;
+  /** true = ukážková fotka len na vývoj (lib/devSamples.ts) → štítok [ukážka] */
+  sample: boolean;
 }
 
 export interface HomeData {
+  /** dielo pre hero (prvé vybrané; v dev s vlastnou ukážkovou fotkou) */
+  hero: HomeWork;
   /** presne 5 diel pre scénu „Vybrané práce" (doplnené zástupnými) */
   works: HomeWork[];
   /** diela pre ukážku časovej osi, od najnovšieho roku */
@@ -89,6 +94,7 @@ export async function getHomeData(placeholderName: string): Promise<HomeData> {
     dimensions: null,
     cutout: null,
     hotspots: null,
+    sample: false,
   }));
 
   // Poradie: najprv „featured" (Filip ich označí v admine), potom
@@ -115,6 +121,7 @@ export async function getHomeData(placeholderName: string): Promise<HomeData> {
       dimensions: null,
       cutout: null,
       hotspots: null,
+      sample: false,
     });
   }
 
@@ -134,5 +141,40 @@ export async function getHomeData(placeholderName: string): Promise<HomeData> {
   // Druhy dreva: unikátne, v poradí z DB
   const species = [...new Set(woods.map((w) => String(w.species).trim()).filter(Boolean))];
 
-  return { works, timeline, species: species.length ? species : FALLBACK_SPECIES };
+  // ── Ukážkové fotky LEN v `next dev` (lib/devSamples.ts) ─────────
+  // Dostanú ich len položky BEZ skutočnej fotky. V builde (preview aj
+  // produkcia) je DEV_SAMPLES false → všetko ostáva ako vyššie.
+  const withSample = (w: HomeWork, img: string): HomeWork =>
+    !DEV_SAMPLES || w.img ? w : { ...w, img, sample: true };
+
+  const hero = withSample(works[0], SAMPLE_HERO);
+  const shownWorks = works.map((w, i) => withSample(w, SAMPLE_WORKS[i % SAMPLE_WORKS.length]));
+
+  let shownTimeline = timeline;
+  if (DEV_SAMPLES && real.length === 0) {
+    // Bez skutočných diel: 3 skupiny po 2 ukážkach, aby bolo vidieť
+    // striedanie strán a veľkostí. Rok ostáva prázdny ([čoskoro]) —
+    // žiadne vymyslené roky.
+    shownTimeline = [0, 1, 2].map((g) => ({
+      year: null,
+      works: [0, 1].map((k) => ({
+        ...works[(g * 2 + k) % works.length],
+        img: SAMPLE_TIMELINE[g * 2 + k],
+        sample: true,
+      })),
+    }));
+  } else if (DEV_SAMPLES) {
+    let k = 0;
+    shownTimeline = timeline.map((g) => ({
+      ...g,
+      works: g.works.map((w) => withSample(w, SAMPLE_TIMELINE[k++ % SAMPLE_TIMELINE.length])),
+    }));
+  }
+
+  return {
+    hero,
+    works: shownWorks,
+    timeline: shownTimeline,
+    species: species.length ? species : FALLBACK_SPECIES,
+  };
 }

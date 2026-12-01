@@ -109,7 +109,8 @@
     "catAtyp": "Atypical",
     "count1": "item",
     "count2": "items",
-    "count5": "items"
+    "count5": "items",
+    "sample": "sample"
   },
   "detail": {
     "home": "Home",

@@ -32,6 +32,7 @@ import { ScrollTrigger, setupGsap } from "@/components/fx/gsap";
 import type { HomeWork } from "@/lib/homeData";
 
 interface WorksT {
+  sample: string;
   worksTitle: string;
   worksView: string;
   worksOf: string;
@@ -41,7 +42,19 @@ interface WorksT {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Jedna fotka diela; plátno na vírenie len keď je dielo aktívne. */
-function WorkPhoto({ work, stir, soonLabel, alt }: { work: HomeWork; stir: boolean; soonLabel: string; alt: string }) {
+function WorkPhoto({
+  work,
+  stir,
+  soonLabel,
+  alt,
+  sampleLabel,
+}: {
+  work: HomeWork;
+  stir: boolean;
+  soonLabel: string;
+  alt: string;
+  sampleLabel: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const getImage = useCallback(() => ref.current?.querySelector("img") ?? null, []);
   return (
@@ -50,6 +63,7 @@ function WorkPhoto({ work, stir, soonLabel, alt }: { work: HomeWork; stir: boole
         src={work.img}
         alt={work.img ? work.name : alt}
         soonLabel={soonLabel}
+        sampleLabel={work.sample ? sampleLabel : undefined}
         tone={work.tone}
         aspect="3 / 2"
         sizes="(min-width: 768px) 58vw, 100vw"
@@ -186,7 +200,13 @@ export default function SelectedWorks({
                   )}
                 </div>
                 <div className="order-first md:order-none md:col-span-7 md:h-full">
-                  <WorkPhoto work={w} stir={pinned && i === active} soonLabel={soonLabel} alt={t.heroPhotoAlt} />
+                  <WorkPhoto
+                    work={w}
+                    stir={pinned && i === active}
+                    soonLabel={soonLabel}
+                    alt={t.heroPhotoAlt}
+                    sampleLabel={t.sample}
+                  />
                 </div>
               </article>
             );

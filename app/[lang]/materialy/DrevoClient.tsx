@@ -10,6 +10,8 @@ import type { WoodProduct, WoodSpecies, WoodSurface, WoodState, WoodCategory, Th
 import { allSpecies, allSurfaces, allStates, allCategories, allThicknessRanges, getThicknessRange } from "@/lib/wood";
 
 interface WoodT {
+  /** štítok ukážkovej fotky (len vývoj, lib/devSamples.ts) */
+  sample: string;
   badge: string;
   title: string;
   sub: string;
@@ -198,6 +200,7 @@ export default function DrevoClient({
     stateLabels: labels.states,
     surfaceLabels: labels.surfaces,
     viewDetail: labels.viewDetail,
+    sample: t.sample,
     viewLabel: labels.view,
   };
 

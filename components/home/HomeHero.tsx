@@ -293,7 +293,11 @@ export default function HomeHero({
           aria-label={t.cardTitle}
           className="absolute inset-x-3 bottom-3 rounded-md border border-on-photo/15 bg-black/30 p-4 text-on-photo backdrop-blur-md md:inset-x-auto md:bottom-[9%] md:left-[5%] md:w-[min(23rem,32vw)] md:p-5"
         >
-          <p className="text-body font-medium">{work.name}</p>
+          <p className="flex items-baseline justify-between gap-3 text-body font-medium">
+            {work.name}
+            {/* ukážková fotka (len vývoj) — nikto si ju nesmie pomýliť s prácou */}
+            {work.sample && <span className="text-label font-normal text-on-photo/70">[{t.sample}]</span>}
+          </p>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-label">
             {shownRows.map(([k, v]) => (
               <div key={k} className="contents">

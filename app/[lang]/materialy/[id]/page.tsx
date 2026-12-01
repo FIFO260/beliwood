@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 export const dynamicParams = true;
 import { langOrNotFound } from "@/lib/lang";
 import { publicWoodList } from "@/lib/publicData";
+import { withSpeciesSamples } from "@/lib/devSamples";
 
 export default async function WoodDetailPage({
   params,
@@ -21,7 +22,8 @@ export default async function WoodDetailPage({
   const [allWood, dict] = await Promise.all([getWoodProducts(), getDictionary(lang)]);
   // Bez ceny/SKU/skladu: props klientskeho komponentu sa zapisujú do HTML,
   // takže by tam ceny ostali, aj keď sa nevykreslia (pozri lib/publicData.ts).
-  const woodProducts = publicWoodList(allWood);
+  // + ukážkové vzorky dreva LEN v `next dev` (lib/devSamples.ts)
+  const woodProducts = withSpeciesSamples(publicWoodList(allWood));
   // Number() namiesto parseInt() — dôvod je v products/[id]/page.tsx.
   const wood = woodProducts.find((w) => w.id === Number(id));
   // Neexistujúce drevo → 404, nie prázdna stránka so stavom 200.
