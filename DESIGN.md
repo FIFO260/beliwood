@@ -13,13 +13,26 @@ colors:
   brick: "#A55F2D"
   brick-light: "#C47A45"
   brick-deep: "#8A4A20"
+  on-photo: "#F1ECE8"
+  glass-dark: "rgb(0 0 0 / 0.45)"
 typography:
-  mega:
+  hero:
     fontFamily: "Uncut Sans, Arial, sans-serif"
-    fontSize: "clamp(4.5rem, 17vw, 16rem)"
-    fontWeight: 400
+    fontSize: "clamp(3.75rem, 19.5vw, 26rem)"
+    fontWeight: 500
+    lineHeight: 0.8
+    letterSpacing: "-0.05em"
+  giant:
+    fontFamily: "Uncut Sans, Arial, sans-serif"
+    fontSize: "clamp(4.5rem, 20vw, 16rem)"
+    fontWeight: 500
     lineHeight: 0.85
     letterSpacing: "-0.05em"
+  script:
+    fontFamily: "Ephesis, cursive"
+    fontSize: "calc(var(--hero-size) * 0.58)"
+    fontWeight: 400
+    lineHeight: 1
   display:
     fontFamily: "Uncut Sans, Arial, sans-serif"
     fontSize: "clamp(3rem, 8vw, 8rem)"
@@ -49,27 +62,47 @@ typography:
     fontWeight: 500
     lineHeight: 1.3
 rounded:
-  none: "0"
+  sm: "0.5rem"
+  md: "0.875rem"
+  lg: "1.25rem"
+  xl: "1.75rem"
+  full: "9999px"
 spacing:
   unit: "4px"
   gutter: "clamp(1rem, 2.5vw, 2rem)"
   section: "clamp(6rem, 14vw, 14rem)"
+  nav-h: "4.5rem"
 components:
-  button-outline:
+  nav-pill:
+    backgroundColor: "{colors.glass-dark}"
+    textColor: "{colors.on-photo}"
+    rounded: "{rounded.full}"
+    padding: "8px 16px"
+  nav-pill-active:
+    backgroundColor: "{colors.on-photo}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    padding: "8px 16px"
+  button-pill:
     backgroundColor: "transparent"
     textColor: "{colors.cream}"
-    rounded: "{rounded.none}"
-    padding: "10px 16px"
-  text-link:
-    textColor: "{colors.brick-light}"
-    typography: "{typography.body}"
+    rounded: "{rounded.full}"
+    padding: "8px 16px"
+  glass-card:
+    backgroundColor: "{colors.glass-dark}"
+    textColor: "{colors.on-photo}"
+    rounded: "{rounded.md}"
+    padding: "20px"
+  photo:
+    backgroundColor: "{colors.night-surface}"
+    rounded: "{rounded.lg}"
   photo-placeholder:
     backgroundColor: "{colors.night-surface}"
     textColor: "{colors.cream-muted}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.lg}"
 ---
 
-<!-- DECIDED, NOT YET IMPLEMENTED: every value below was chosen with Filip in the phase 2 question rounds (2026-11-30, docs/plans/faza-2.md). Re-run /impeccable document after phase 2 commit 4 to check it against the shipped code and write .impeccable/design.json. -->
+<!-- Updated 2026-12-01 after Filip approved the prototype: palette NEW (black + brick), hero and navigation (TERRA / JAPAN references), rounded corners, Dieste motion. Source of truth for values: app/globals.css. -->
 
 # Design System: BELIWOOD
 
@@ -77,38 +110,42 @@ components:
 
 **Creative North Star: "The Grain Archive"**
 
-The site works like an archive of physical pieces: large photographs of the work and the wood laid out on a dark wall, each one labelled quietly with what it is, what it is made of and when it was made. The photograph is the content. Type is large but calm and never decorative, colour comes from the wood itself, and empty space gives each piece room.
+The site works like an archive of physical pieces: large photographs of the work and the wood, each one labelled quietly with what it is, what it is made of and when it was made. The photograph is the content. Type is large but calm, colour comes from the wood itself, and empty space gives each piece room. All pieces are by Matej; the site is run by Filip (PRODUCT.md).
 
-Density is low. A screen usually holds one photograph or one sentence, rarely both at full strength. The dark theme is the default because warm-lit wood reads best against near-black; a cool paper theme is available through a visible toggle. Motion reveals photographs and text as you reach them and then stops. It adapts to the device and can be switched off by the visitor.
+Density is low. A screen usually holds one photograph or one sentence, rarely both at full strength. The dark theme is the default because warm-lit wood reads best against near-black; a cool paper theme is available through a visible toggle. Motion follows eladiodieste.com: a short intro on the first visit, text that slides away to the sides on scroll, and a timeline that reveals photographs as you reach them. It adapts to the device and can be switched off by the visitor.
 
 Nothing reads as a shop: no prices, badges, call-to-action blocks or promotional language (PRODUCT.md, "Show, never sell").
 
 **Key Characteristics:**
-- Photo-led: full-bleed and large-block photographs, text as a supplement.
-- One typeface (Uncut Sans) at very different sizes; normal case, tight tracking.
+- Photo-led: the home page opens on a full-screen photograph under a transparent navigation.
+- One typeface (Uncut Sans) at very different sizes, plus one decorative script word (Ephesis) in the hero.
 - Black + brick: warm near-black base, brick/brown accent taken from wood photos.
-- Square corners, hairline rules, no shadows.
+- Softly rounded: pill buttons and navigation, rounded photos and cards; hairline rules, no shadows.
 - Metadata in square brackets: [Orech] [2025] [120 × 60 cm].
 
 ## Colors
 
-A warm near-black and a cool grey paper, each paired with one brick/brown accent that is provisional until it is retuned from Filip's own photographs.
+A warm near-black and a cool grey paper, each paired with one brick/brown accent. Palette "New" was chosen by Filip on 2026-12-01 after a live comparison with the old ink/linen/lime/rose palette, which is removed.
 
 ### Primary
-- **Fired Brick** (`brick`): the global accent. Used for lines, the timeline dot, selection and type at 24 px or larger. Contrast on both backgrounds is about 4.0:1, so it is **never used for small text**. The value is temporary: `scripts/photo-tone.ts` proposes the final one from Filip's photos, and Filip approves it.
+- **Fired Brick** (`brick`): the global accent for lines, markers and type of 24 px or more. Contrast on both backgrounds is about 4.0:1, so it is **never used for small text**. The value may still be retuned from Matej's photographs (`scripts/photo-tone.ts`, Filip approves).
 - **Lit Brick** (`brick-light`): accent for small text and links on the dark theme (5.9:1).
 - **Deep Brick** (`brick-deep`): accent for small text and links on the light theme (5.6:1).
 
 ### Work Tone (per piece)
-Each work carries its own **tone**, computed from its photograph at upload time and editable in the admin. It tints the photo's loading surface, the timeline dot and hover states for that piece only, and falls back to Fired Brick. A derived text variant is always pushed to at least 4.5:1 against both backgrounds.
+Each work can carry its own **tone**, computed from its photograph (admin, phase 4). It tints the photo's loading surface and the timeline marker for that piece and falls back to Fired Brick.
+
+### On Photo
+- **On Photo** (`on-photo`): text over a photograph (hero, glass card, navigation over the hero) stays light in **both** themes, because the hero photo is dark and moody.
+- **Dark Glass** (`glass-dark`, black 45 %, with background blur): behind navigation pills, the hero card and hover captions, so light text stays readable over any photograph.
 
 ### Neutral
 - **Workshop Night** (`night`): dark theme background.
-- **Night Surface** (`night-surface`): placeholders and loading surfaces on dark.
+- **Night Surface** (`night-surface`): placeholders, loading surfaces and not-yet-revealed timeline photos.
 - **Shaving Cream** (`cream`): primary text on dark (16.8:1).
 - **Sawdust** (`cream-muted`): secondary text and metadata on dark (7.8:1).
 - **Paper** (`paper`): light theme background.
-- **Paper Surface** (`paper-surface`): placeholders and loading surfaces on light.
+- **Paper Surface** (`paper-surface`): placeholders on light.
 - **Ink** (`ink`): primary text on light (15.5:1).
 - **Pencil** (`ink-muted`): secondary text on light (5.5:1).
 - **Hairline**: rules and dividers, foreground at 14 % (dark) or 20 % (light) opacity.
@@ -118,86 +155,111 @@ Each work carries its own **tone**, computed from its photograph at upload time 
 
 **The Large Brick Rule.** Fired Brick is for graphics and type of 24 px or more. Small text uses Lit Brick or Deep Brick.
 
+**The Still Text Colour Rule.** Text colour is never animated (no `color` transitions). Hover changes text colour instantly; only backgrounds, borders, opacity and transforms transition (utility `transition-surface`). A stuck colour transition once left links black in Chrome.
+
 ## Typography
 
-**Display Font:** Uncut Sans (with Arial-metric fallback)
-**Body Font:** Uncut Sans
-**Label Font:** Uncut Sans
+**Display and body:** Uncut Sans (self-hosted variable woff2, SIL OFL 1.1).
+**Decorative script:** Ephesis (self-hosted, SIL OFL 1.1), **one short word in the hero only** ("masív" / "solid wood" / "Massivholz" / "lite drewno"). Filip chose it explicitly as the one exception to the single-typeface rule.
 
-**Character:** A single soft grotesk carries everything, so the voice stays calm and hierarchy comes only from size, weight (400/500) and space. Self-hosted variable woff2 under SIL OFL 1.1, with full Slovak, Polish and German coverage.
+**Character:** A single soft grotesk carries everything, so hierarchy comes only from size, weight (400/500) and space. The script word adds one handwritten note, like "cotta" in the TERRA reference. Both fonts cover Slovak, Polish and German.
 
 ### Hierarchy
-- **Mega** (400, 4.5–16 rem, lh 0.85): only the split name BELI / WOOD in the home hero. Never line-masked, never used for words with diacritics.
-- **Display** (400, 3–8 rem, lh 1.15): page and work titles. Line height stays at least 1.15 so masked line reveals do not clip Ľ, Č, Ż or Ü.
-- **Headline** (400, 2–4 rem, lh 1.15): section titles and timeline years.
-- **Lead** (400, 1.25–2.25 rem, lh 1.25): one large introductory paragraph per page, Dieste-style.
+- **Hero** (500, up to 26 rem, lh 0.8): only BELIWOOD across the hero photograph, about 90 % of the width.
+- **Giant** (500, up to 16 rem, lh 0.85): the split "Napíš / mi." in the contact scene; on mobile its size is set per language so the longest word still fits.
+- **Script** (Ephesis, 0.58 × hero): the decorative word below the end of BELIWOOD, never touching the letters.
+- **Display** (400, 3–8 rem, lh 1.15) and **Headline** (400, 2–4 rem, lh 1.15): titles; line height at least 1.15 so masked line reveals do not clip Ľ, Č, Ż or Ü.
+- **Lead** (400, 1.25–2.25 rem, lh 1.25): one large paragraph per page.
 - **Body** (400, ~17–20 px, lh 1.55, max 65ch): descriptions.
-- **Label** (500, 13 px): metadata in square brackets, filters, nav items.
+- **Label** (500, 13 px): navigation pills, metadata in square brackets, captions.
 
 ### Named Rules
-**The Normal Case Rule.** Headings use normal sentence case. Capitals are reserved for proper names and the BELI / WOOD wordmark.
+**The Normal Case Rule.** Headings use normal sentence case. Capitals only for proper names and the BELIWOOD wordmark.
 
-**The Bracket Rule.** Metadata is written as `[value]` in the label style, never as pills, badges or capitals with tracking.
+**The Bracket Rule.** Metadata is written as `[value]` in the label style.
+
+**The One Script Word Rule.** Ephesis appears once per page at most, on one short word, never on text meant to be read.
 
 ## Layout
 
-Full-width pages with a fluid gutter (`spacing.gutter`) and no outer max-width; photographs may bleed edge to edge, and text blocks are limited by their measure instead. A 12-column grid with gutter-sized gaps places photographs in varied sizes. Sections are separated by large vertical space (`spacing.section`) on a 4 px base unit.
+Full-width pages with a fluid gutter (`spacing.gutter`) and no outer max-width; text blocks are limited by their measure instead. Sections are separated by large vertical space (`spacing.section`) on a 4 px base unit; the gap after the hero is short (about 2.5–3.5 rem) because the hero itself fills the screen.
 
-Page patterns (built in phase 3):
-- **Home hero:** BELI at top left, WOOD at bottom right, the strongest work photo between them; it widens to full bleed on scroll. Moving the cursor over the photo gently distorts ("stirs") it (see Motion). On mobile it is stacked BELI / photo / WOOD with no scroll effect and no distortion.
-- **Portfolio:** a timeline by year. A hairline down the centre carries the years, photos of varied sizes alternate left and right, a dot in the work's tone travels along the line, and filters sit above. On mobile the line sits on the left and photos are full width.
-- **Work detail:** title, `[wood] [year] [dimensions]`, short text, then photos stacked large (full width or pairs) on the work-tone surface, with previous/next at the end.
-- **Materials:** a 2–3 column grid of large square grain swatches with name and `[character]`.
+Home page scenes:
+1. **Hero:** a full-screen photograph in a softly rounded frame (`rounded.xl`, 8–12 px inset), with the navigation transparent over it. BELIWOOD spans the width; an optional **cut-out PNG** of the photo's subject (same canvas size) sits above the letters so the subject overlaps only the **bottom third** of them (depth like the JAPAN / TERRA references). The script word sits under the end of the word. Bottom-left: a glass card with `[Drevo] [Rok] [Rozmery] [Kategória]`; bottom-right: two short columns of text and "Scroll"; top-left `[Slovensko]`.
+2. **Intro paragraph** in the headline size, revealed line by line.
+3. **Species marquee** in display size, translated names, round brick separators.
+4. **Selected work:** on desktop with full motion a pinned scene, one work per screen: title + `[wood] [year]` + pill link on the left, photo on the right, both vertically centred, a 01–05 progress list at the bottom. Elsewhere aligned photo + title pairs (desktop: title at the photo's bottom edge; mobile: photo above title).
+5. **Timeline teaser** (Dieste): thin centre line with a travelling square marker, years on the line, photographs in a stepped mosaic touching the line from both sides; mobile: line on the left, photos full width.
+6. **About:** "Ahoj, som Matej." overlapping the portrait.
+7. **Contact:** the giant split "Napíš mi." and one e-mail row with a copy button.
 
 ## Elevation & Depth
 
-Flat. There are no shadows. Depth comes from photographs overlapping the grid, hairline rules and the parallax movement of a photo inside its frame (desktop, full motion only).
+No shadows. Depth comes from the photograph itself: the cut-out subject in front of the hero type, frosted dark glass behind light text over photos, and scroll-linked scale and parallax (full motion only).
 
-**The No Shadow Rule.** No `box-shadow` or glow anywhere; separation comes from space and hairlines.
+**The No Shadow Rule.** No `box-shadow` or glow anywhere; separation comes from space, hairlines and glass.
 
 ## Shapes
 
-Square corners everywhere (radius 0): photos, buttons, toggles and menus. Rules are 1 px hairlines; a divider may carry a small centred diamond. Photographs are clipped to fixed aspect ratios (4:5 portrait, 3:2 landscape, 1:1 swatches) so nothing shifts while images load.
+Softly rounded everywhere (Filip 2026-12-01: "square design" rejected). One radius scale:
+- `rounded.sm` (0.5 rem): small labels and tags.
+- `rounded.md` (0.875 rem): cards (hero glass card, e-mail row).
+- `rounded.lg` (1.25 rem): photographs.
+- `rounded.xl` (1.75 rem): the hero frame.
+- `rounded.full`: pills (navigation, buttons, toggles, captions) and round markers; the timeline marker is a small square with 2 px corners.
+
+Photographs keep fixed aspect ratios (4:5, 3:2, 1:1, 4:3) so nothing shifts while images load.
 
 ## Components
 
-### Buttons
-- **Shape:** square (0).
-- **Outline:** transparent background, 1 px hairline border, label type. Used for filters and toggles, never as a call-to-action.
-- **Hover / Focus:** the border moves to full foreground; focus shows a 2 px outline in the accent-text colour with offset.
+### Navigation (TERRA reference)
+- **Desktop:** pill links on the left (Portfólio, Materiály, O mne, Kontakt), the BELIWOOD wordmark in the centre, language (one pill with SK EN DE PL), theme and Motion on the right.
+- **Over the hero photo:** light text (`on-photo`) on dark frosted glass; elsewhere the pills use frosted glass of the page background. The active page is a filled pill.
+- Hides on scroll down, returns on scroll up.
+- **Mobile:** wordmark pill + "Menu" pill opening a full-screen menu of large pills; works without JavaScript (`<details>`).
 
-### Text Links
-- Accent-text colour; a 1 px underline draws in from left to right on hover (out-expo, 600 ms) and is always present on focus.
+### Buttons and Links
+- **Pill:** 1 px border, label type, 8 × 16 px padding; hover strengthens the border. Never a call-to-action.
+- **Text links** inherit their colour; a link reset outside CSS layers keeps them readable even if a browser extension injects its own link styles.
 
 ### Photo
-- Fixed aspect ratio, work-tone surface while loading, alt text in all four languages.
-- Optional clip-path reveal when it enters the viewport, and optional parallax inside the frame.
-- **Placeholder:** flat surface in the dark tone at the correct ratio with a small `[čoskoro]` label; never a fake texture that could be mistaken for a real photograph.
+- Fixed aspect ratio, rounded (`rounded.lg`), work-tone surface while loading, alt text in all four languages.
+- **Placeholder:** flat surface with a small `[čoskoro]` label, never a fake texture.
+- **Dev samples** (only in `next dev`): CC0 photographs labelled `[ukážka]`, never shipped (docs/ref/ukazky-zdroje.md).
 
-### Navigation
-- **Desktop:** a minimal bar with the logo on the left and Portfolio · Materiály · O mne · Kontakt · `[SK]` · theme · Motion on the right, in label type. It hides when scrolling down and returns when scrolling up.
-- **Mobile:** logo + "Menu" opens a full-screen menu with large links; language, theme and Motion are at its bottom. It works without JavaScript.
-- **Toggles:** theme (dark/light) and Motion (on/off) are switches with visible labels; the choice is kept only in the visitor's browser.
+### Glass Card (hero)
+- Dark glass, `rounded.md`, 20 px padding, light text; work name, bracket metadata and a pill link to the work.
 
-### Motion
-- Profiles: **full** (smooth scroll, parallax, reveals), **lite** (touch, small screen, weak hardware: short reveals, no smooth scroll or parallax), **reduced** (OS setting or Motion off: fades of 200 ms or less only).
-- **Hero stir:** the cursor gently distorts the hero photo, like disturbing still water, and it settles back when the cursor stops (WebGL or SVG displacement filter). Only with the **full** profile and a fine pointer; on touch, lite, reduced motion or with Motion off it is the plain static photo. The distortion is subtle enough that the piece stays recognisable and never hides it.
-- Easing out-expo `cubic-bezier(.16,1,.3,1)`; durations 200 / 600 / 1000 ms.
-- Content is fully visible without JavaScript; hidden start states exist only after the script has chosen a profile.
+### Toggles
+- **Theme:** pill with a small round swatch (filled = light).
+- **Motion:** pill with a ball in a capsule. Both are switches with visible labels; the choice stays in the visitor's browser only.
+
+### Motion (eladiodieste.com, measured)
+Three profiles: **full** (desktop with a mouse and enough performance), **lite** (touch, narrow screen, weak hardware: simple fades only), **reduced** (system setting or Motion off: nothing moves). Without JavaScript everything is visible; every hidden start state exists only while a profile is set and has a CSS fail-safe.
+
+In **full** only:
+- **Hero intro** (once per session): black frame → a small photograph in the centre grows to fill the frame; BELIWOOD's letters appear stretched tall and narrow and settle into shape one by one; then the script word is "written" left to right and the card fades in.
+- **Hero on scroll:** BELI slides out up and to the left, WOOD and the script word to the right; the photograph stays and zooms in slightly; card and labels fade out.
+- **Selected work:** pinned, one work per screen, title letters scramble, the photo reveals bottom-up, the progress list fills.
+- **Timeline:** the square marker travels down the line and the line above it brightens; the current year is bright and the others dim; a not-yet-reached photograph is a dark surface that the photo fills from top to bottom; hovering a photograph dims the others, scales it to 0.97 and shows its title beside it in a glass pill.
+- **Hero stir:** on a real photograph without a cut-out, the cursor gently distorts it (WebGL); without WebGL the static photograph stays, silently.
+- Smooth scrolling (GSAP ScrollSmoother); only transform, opacity and clip-path are animated.
+- Easing out-expo `cubic-bezier(.16,1,.3,1)`; durations 200 / 600 / 1000 ms; the intro takes about 2.5 s.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** let a photograph fill the screen before adding words to it.
+- **Do** open with a full-screen photograph and let BELIWOOD cross it, with the subject overlapping only the bottom third of the letters.
 - **Do** write metadata as `[Orech] [2025] [120 × 60 cm]`.
-- **Do** use the work's tone for its loading surface, timeline dot and hover.
-- **Do** keep every motion effect optional and adapted to the device profile.
+- **Do** put light text over photos on dark glass, in both themes.
+- **Do** keep every motion effect optional and adapted to the device profile, with content visible without JavaScript.
 - **Do** check every text colour against AA (4.5:1) in both themes.
 
 ### Don't:
 - **Don't** show prices, stock, "order", "made to measure" or any shop-like element (PRODUCT.md).
 - **Don't** use Fired Brick for text under 24 px.
-- **Don't** add shadows, rounded corners, gradients or film grain.
-- **Don't** use a second typeface, capitalised headings or tracked-out capital labels.
+- **Don't** animate text colour; use `transition-surface`.
+- **Don't** add shadows, gradients or film grain.
+- **Don't** use a third typeface, or Ephesis on anything but the one hero word.
 - **Don't** add a preloader, custom cursor or magnetic effects.
-- **Don't** use stock, hotlinked or inspiration-site images; placeholders stay flat and labelled `[čoskoro]`.
+- **Don't** ship stock or inspiration-site images; dev samples stay local and labelled `[ukážka]`.
