@@ -1,38 +1,46 @@
 "use client";
-import { usePathname, useRouter } from "next/navigation";
+
+// ============================================================
+// components/LanguageSwitcher.tsx — výber jazyka (SK EN DE PL)
+// ============================================================
+// Obyčajné odkazy (<a>) namiesto tlačidiel s router.push: fungujú aj
+// bez JavaScriptu, dajú sa otvoriť v novej karte a vyhľadávač vidí
+// jazykové verzie. Aktuálny jazyk je zvýraznený a má aria-current.
+// hrefLang + lang: čítačka prečíta „DE" po nemecky a vie, kam vedie.
+// ============================================================
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { locales } from "@/lib/i18n-config";
 
-const labels: Record<string, string> = { sk: "SK", en: "EN", de: "DE", pl: "PL" };
+export default function LanguageSwitcher({ currentLang, label }: { currentLang: string; label: string }) {
+  const pathname = usePathname() || `/${currentLang}`;
 
-export default function LanguageSwitcher({ currentLang }: { currentLang: string }) {
-  const router = useRouter();
-  const pathname = usePathname();
-
-  const switchLang = (lang: string) => {
-    const segments = pathname.split("/");
-    segments[1] = lang;
-    router.push(segments.join("/") || "/");
+  // /sk/portfolio → /en/portfolio (vymení sa len prvý segment)
+  const hrefFor = (lang: string) => {
+    const parts = pathname.split("/");
+    parts[1] = lang;
+    return parts.join("/") || `/${lang}`;
   };
 
   return (
-    <div className="flex items-center gap-0.5">
-      {locales.map((locale, i) => (
-        <span key={locale} className="flex items-center">
-          <button
-            onClick={() => switchLang(locale)}
-            className={`text-[10px] font-bold tracking-widest transition-colors px-1 py-0.5 ${
-              currentLang === locale
-                ? "text-accent-text"
-                : "text-muted hover:text-muted"
-            }`}
-          >
-            {labels[locale]}
-          </button>
-          {i < locales.length - 1 && (
-            <span className="text-fg/20 text-[10px]">·</span>
-          )}
-        </span>
-      ))}
-    </div>
+    <ul aria-label={label} className="flex items-center gap-2.5 text-label">
+      {locales.map((locale) => {
+        const current = locale === currentLang;
+        return (
+          <li key={locale}>
+            <Link
+              href={hrefFor(locale)}
+              hrefLang={locale}
+              lang={locale}
+              aria-current={current ? "true" : undefined}
+              className={current ? "text-fg" : "text-muted transition-colors hover:text-fg"}
+            >
+              {locale.toUpperCase()}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

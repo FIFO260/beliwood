@@ -31,6 +31,7 @@ import Footer from "@/components/Footer";
 import CartPanel from "@/components/Cart";
 import SmoothScroll from "@/components/fx/SmoothScroll";
 import MotionProvider from "@/components/fx/MotionProvider";
+import PaletteSwitch from "@/components/PaletteSwitch";
 import { HEAD_SCRIPT } from "@/lib/motion";
 
 export function generateStaticParams() {
@@ -94,7 +95,7 @@ export default async function LangLayout({
         {/* Preloader, vlastný kurzor a filmové zrno boli odstránené
             (DESIGN.md: zdržiavali obsah a „špinili" fotky). */}
         <MotionProvider>
-          <Navbar t={dict.nav} lang={lang} />
+          <Navbar t={dict.nav} ui={dict.ui} lang={lang} />
           {/* Košík sa vôbec nevykreslí, kým je predaj vypnutý (lib/features.ts).
               Nestačí ho skryť cez CSS — jeho texty by ostali v HTML a videli
               by ich vyhľadávače aj čítačky obrazovky. */}
@@ -103,6 +104,8 @@ export default async function LangLayout({
             <main className="flex-1">{children}</main>
             <Footer t={dict.footer} lang={lang} />
           </SmoothScroll>
+          {/* DOČASNÉ: porovnanie palety (zmazať po rozhodnutí Filipa) */}
+          <PaletteSwitch t={dict.ui} />
         </MotionProvider>
       </body>
     </html>

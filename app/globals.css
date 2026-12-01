@@ -45,6 +45,8 @@
   --nav-h: 4rem;
   --gutter: clamp(1rem, 2.5vw, 2rem);
   --section: clamp(6rem, 14vw, 14rem);
+  /* veľkosť obrieho písma BELI / WOOD — používa ju aj výpočet rámu fotky v hero */
+  --mega-size: clamp(4.5rem, 17vw, 16rem);
 
   /* pohyb — rovnaké krivky používa GSAP (components/fx/gsap.ts) */
   --curve-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -70,6 +72,36 @@
   color-scheme: light;
 }
 
+/* ── 1c. DOČASNÉ: pôvodná paleta na porovnanie naživo ─────────────
+   Filip vyberie paletu po porovnaní v prototype (docs/ref/
+   koncept-redizajn.md). Prepína ju malý panel (components/
+   PaletteSwitch.tsx) atribútom <html data-palette="original">.
+   Po rozhodnutí sa nevybraná paleta aj tento blok ZMAŽÚ.
+
+   Pôvodné farby: ink #0D1321, linen #FFEDDF, lime #C5D86D,
+   rose #86615C. Niektoré role sú upravené kvôli kontrastu (WCAG AA):
+   - rose na ink má len 3,4 : 1 → vedľajší text je zosvetlená rose,
+   - lime na linen má len 1,4 : 1 (neviditeľná) → v svetlej verzii
+     je grafický akcent rose a text-akcent stmavená olivová. */
+:root[data-palette="original"]:not([data-theme="light"]) {
+  --bg: #0D1321;          /* ink */
+  --surface: #161F33;     /* ink o stupeň svetlejšia */
+  --fg: #FFEDDF;          /* linen, 16,3 : 1 */
+  --muted: #C8A9A3;       /* zosvetlená rose, 8,5 : 1 */
+  --line: rgb(255 237 223 / 0.14);
+  --accent: #C5D86D;      /* lime — grafika */
+  --accent-text: #C5D86D; /* lime na ink 11,9 : 1 */
+}
+:root[data-palette="original"][data-theme="light"] {
+  --bg: #FFEDDF;          /* linen */
+  --surface: #F6DFCC;
+  --fg: #0D1321;          /* ink, 16,3 : 1 */
+  --muted: #86615C;       /* rose, 4,8 : 1 */
+  --line: rgb(13 19 33 / 0.2);
+  --accent: #86615C;      /* rose — lime by na linen nebolo vidieť */
+  --accent-text: #5E6B22; /* stmavená lime (olivová), 5,1 : 1 */
+}
+
 /* ── 2. Tailwind tokeny ────────────────────────────────────────── */
 @theme inline {
   /* Predvolenú paletu Tailwindu (red-600…) zatiaľ NEVYPÍNAME: admin a
@@ -93,7 +125,7 @@
   /* Typografická škála (DESIGN.md → Typography). Každá veľkosť má
      priradené riadkovanie a rozostup písmen, takže stačí jedna trieda,
      napr. text-display. clamp() = plynulá veľkosť podľa šírky okna. */
-  --text-mega: clamp(4.5rem, 17vw, 16rem);
+  --text-mega: var(--mega-size);
   --text-mega--line-height: 0.85;
   --text-mega--letter-spacing: -0.05em;
   /* display a headline: riadkovanie 1,15 — pri odhaľovaní po riadkoch
@@ -266,4 +298,103 @@ html[data-motion="reduced"] *::after {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Domovská stránka: hero „BELI / WOOD" ────────────────────────
+   Rám fotky je definovaný v CSS (nie v JS), aby statické rozloženie
+   sedelo aj bez JavaScriptu. Hodnoty = odsadenie rámu od okrajov
+   obrazovky. Fotka mierne zasahuje pod písmená (vrstvenie ako Dieste). */
+.hero-frame {
+  --ft: calc(var(--nav-h) + var(--mega-size) * 0.55);
+  --fb: calc(3.5rem + var(--mega-size) * 0.55);
+  --fl: 26vw;
+  --fr: 14vw;
+}
+@media (max-width: 767px) {
+  /* mobil: fotka pod BELI a nad WOOD, cez celú šírku (bez prekryvu) */
+  .hero-frame {
+    --ft: calc(var(--nav-h) + var(--mega-size) * 0.95);
+    --fb: calc(3.5rem + var(--mega-size) * 0.95);
+    --fl: var(--gutter);
+    --fr: var(--gutter);
+  }
+}
+.hero-photo {
+  clip-path: inset(var(--ft) var(--fr) var(--fb) var(--fl));
+}
+.hero-slot {
+  position: absolute;
+  inset: var(--ft) var(--fr) var(--fb) var(--fl);
+  pointer-events: none;
+}
+
+/* Skladanie písmen: počiatočný (skrytý) stav platí LEN keď hlavičkový
+   skript nastavil profil s pohybom. Bez JS / v reduced sú písmená
+   hneď na mieste. Poistka: keby JS zlyhal, CSS animácia ich po 2,5 s
+   vráti sama (animácia má prednosť pred inline štýlom, preto JS pred
+   štartom pridá .is-assembled, ktorá poistku vypne). */
+html[data-motion="full"] [data-assemble] .ch,
+html[data-motion="lite"] [data-assemble] .ch {
+  transform: translateY(105%);
+  animation: assemble-failsafe 0.01s linear 2.5s forwards;
+}
+html [data-assemble].is-assembled .ch {
+  animation: none;
+}
+@keyframes assemble-failsafe {
+  to {
+    transform: none;
+  }
+}
+
+
+/* ── Domovská stránka: „Vybrané práce" (components/home/SelectedWorks) ──
+   data-mode="stack" = diela pod sebou (mobil, lite, reduced, bez JS).
+   data-mode="pin"   = pripnutá scéna, diela sa prekrývajú a prepínajú. */
+.works[data-mode="stack"] .works-index,
+.works[data-mode="stack"] .works-counter {
+  display: none;
+}
+.works[data-mode="stack"] .works-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--section) * 0.6);
+  padding-bottom: var(--section);
+}
+
+.works[data-mode="pin"] .works-stage {
+  height: 100svh;
+}
+.works[data-mode="pin"] .work-number {
+  display: none;
+}
+.works[data-mode="pin"] .work {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 0.45s var(--curve-out-expo),
+    visibility 0.45s;
+}
+.works[data-mode="pin"] .work[data-active="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+/* fotka aktívneho diela sa odhalí zdola nahor (clip-path) */
+.works[data-mode="pin"] .work .work-photo {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.9s var(--curve-out-expo);
+}
+.works[data-mode="pin"] .work[data-active="true"] .work-photo {
+  clip-path: inset(0 0 0 0);
+}
+
+/* ── Domovská stránka: ukážka časovej osi (TimelineTeaser) ───────
+   Neaktuálne roky sa stlmia LEN pri pohybe (data-motion full/lite);
+   bez JS a v reduced sú všetky roky plne viditeľné. */
+html[data-motion="full"] .timeline [data-year-row]:not(.is-current) .tl-year,
+html[data-motion="lite"] .timeline [data-year-row]:not(.is-current) .tl-year {
+  color: var(--muted);
+}
+.timeline .tl-year {
+  transition: color 0.4s var(--curve-out-expo);
 }
