@@ -24,7 +24,9 @@ export default function LanguageSwitcher({ currentLang, label }: { currentLang: 
   };
 
   return (
-    <ul aria-label={label} className="flex items-center gap-2.5 text-label">
+    // jedna „pilulka" so štyrmi jazykmi; farby cez currentColor (nad
+    // fotkou svetlé, inde podľa témy) — aktuálny jazyk plný, ostatné stlmené
+    <ul aria-label={label} className="flex items-center gap-2.5 rounded-full border border-current/30 px-4 py-2 text-label">
       {locales.map((locale) => {
         const current = locale === currentLang;
         return (
@@ -34,7 +36,7 @@ export default function LanguageSwitcher({ currentLang, label }: { currentLang: 
               hrefLang={locale}
               lang={locale}
               aria-current={current ? "true" : undefined}
-              className={current ? "text-fg" : "text-muted transition-colors hover:text-fg"}
+              className={current ? "font-medium" : "opacity-55 transition-opacity hover:opacity-100"}
             >
               {locale.toUpperCase()}
             </Link>

@@ -51,7 +51,7 @@ export default function PaletteSwitch({ t }: { t: T }) {
       type="button"
       aria-pressed={palette === value}
       onClick={() => set(value)}
-      className={`px-2.5 py-1.5 transition-colors ${
+      className={`rounded-full px-3 py-1.5 transition-colors ${
         palette === value ? "bg-fg text-canvas" : "text-fg hover:bg-fg/10"
       }`}
     >
@@ -63,7 +63,7 @@ export default function PaletteSwitch({ t }: { t: T }) {
     <div
       role="group"
       aria-label={t.palette}
-      className="fixed top-[var(--nav-h)] right-gutter z-50 flex md:top-auto md:right-auto md:bottom-4 md:left-1/2 md:-translate-x-1/2 items-center gap-3 border border-line bg-canvas py-1 pr-1 pl-3 text-label"
+      className="fixed top-[var(--nav-h)] right-gutter z-50 flex md:top-auto md:right-auto md:bottom-4 md:left-1/2 md:-translate-x-1/2 items-center gap-3 rounded-full border border-line bg-canvas/85 py-1 pr-1 pl-1 backdrop-blur-md md:pl-4 text-label"
     >
       {/* na mobile len tlačidlá (popis je pre čítačku cez aria-label) */}
       <span className="hidden text-muted md:inline">{t.palette}</span>

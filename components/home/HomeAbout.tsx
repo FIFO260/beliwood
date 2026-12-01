@@ -78,7 +78,7 @@ export default function HomeAbout({
         <p className="max-w-[46ch] text-body md:col-span-5 md:col-start-6">{text}</p>
         <Link
           href={`/${lang}/o-mne`}
-          className="link-line inline-flex w-fit items-center gap-2 self-end text-label text-accent-text md:col-span-2 md:col-start-11"
+          className="inline-flex w-fit items-center gap-2 self-end rounded-full border border-line px-4 py-2 text-label transition-colors hover:border-fg md:col-span-2 md:col-start-11"
         >
           {t.aboutMore}
           <Arrow />

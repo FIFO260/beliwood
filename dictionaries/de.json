@@ -274,6 +274,23 @@
     "contactEmail": "E-Mail",
     "copy": "Kopieren",
     "copied": "Kopiert",
-    "copyFailed": "Bitte manuell kopieren"
+    "copyFailed": "Bitte manuell kopieren",
+    "heroScript": "Massivholz",
+    "heroSide1": "Massivholz",
+    "heroSide2": "Handarbeit",
+    "heroSide3": "Maserung",
+    "heroText1": "Möbel und Objekte aus Massivholz, von einem Menschen von Hand gefertigt.",
+    "heroText2": "Jedes Stück wird aus der Nähe gezeigt: Maserung, Verbindungen und Kanten.",
+    "cardTitle": "Zum Stück auf dem Foto",
+    "cardWood": "Holz",
+    "cardYear": "Jahr",
+    "cardSize": "Maße",
+    "cardCategory": "Kategorie",
+    "heroView": "Stück ansehen",
+    "hotspotsLabel": "Details auf dem Foto",
+    "hsGrain": "Maserung",
+    "hsJoint": "Verbindung",
+    "hsEdge": "Kante",
+    "sample": "Beispiel"
   }
 }

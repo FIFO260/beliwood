@@ -40,7 +40,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      <HomeHero t={s} work={works[0]} soonLabel={soon} nextId="uvod" />
+      <HomeHero t={s} work={works[0]} soonLabel={soon} nextId="uvod" lang={lang} />
       <HomeIntro id="uvod" text={s.intro} />
       <SpeciesMarquee species={species} href={`/${lang}/materialy`} label={s.speciesLabel} />
       <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />

@@ -138,7 +138,7 @@ export default function TimelineTeaser({
         <h2 id="timeline-title" className="text-headline font-medium">
           {t.timelineTitle}
         </h2>
-        <Link href={`/${lang}/portfolio`} className="link-line inline-flex items-center gap-2 text-label text-accent-text">
+        <Link href={`/${lang}/portfolio`} className="inline-flex w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label transition-colors hover:border-fg">
           {t.timelineAll}
           <Arrow />
         </Link>
@@ -151,7 +151,7 @@ export default function TimelineTeaser({
         <span
           ref={dotRef}
           aria-hidden
-          className="absolute top-0 left-[5px] z-10 h-2.5 w-2.5 -translate-x-1/2 bg-[var(--dot,var(--accent))] transition-[background-color] duration-500 md:left-1/2"
+          className="absolute top-0 left-[5px] z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-[var(--dot,var(--accent))] transition-[background-color] duration-500 md:left-1/2"
         />
 
         <ol className="relative flex flex-col gap-16 md:gap-28">

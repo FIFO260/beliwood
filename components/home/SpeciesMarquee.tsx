@@ -29,8 +29,8 @@ function Track({ species, hidden = false }: { species: string[]; hidden?: boolea
         // index v kľúči: krátky zoznam sa opakuje, názvy nie sú unikátne
         <span key={`${s}-${i}`} className="flex items-center">
           <span className="px-[0.35em]">{s}</span>
-          {/* oddeľovač: malý štvorec v akcente (nie znak „•" z písma) */}
-          <span aria-hidden className="mx-[0.2em] inline-block h-[0.12em] w-[0.12em] bg-accent" />
+          {/* oddeľovač: malá bodka v akcente (kreslená, nie znak „•" z písma) */}
+          <span aria-hidden className="mx-[0.2em] inline-block h-[0.14em] w-[0.14em] rounded-full bg-accent" />
         </span>
       ))}
     </span>

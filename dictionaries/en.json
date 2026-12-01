@@ -274,6 +274,23 @@
     "contactEmail": "E-mail",
     "copy": "Copy",
     "copied": "Copied",
-    "copyFailed": "Copy it manually"
+    "copyFailed": "Copy it manually",
+    "heroScript": "solid wood",
+    "heroSide1": "Solid wood",
+    "heroSide2": "Handmade",
+    "heroSide3": "Wood grain",
+    "heroText1": "Furniture and objects in solid wood, made by hand by one person.",
+    "heroText2": "Every piece is shown up close: grain, joints and edges.",
+    "cardTitle": "About the piece in the photo",
+    "cardWood": "Wood",
+    "cardYear": "Year",
+    "cardSize": "Dimensions",
+    "cardCategory": "Category",
+    "heroView": "View piece",
+    "hotspotsLabel": "Details in the photo",
+    "hsGrain": "Grain",
+    "hsJoint": "Joint",
+    "hsEdge": "Edge",
+    "sample": "sample"
   }
 }

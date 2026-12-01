@@ -1,17 +1,23 @@
 "use client";
 
 // ============================================================
-// components/Navbar.tsx — hlavná navigácia (minimálna lišta)
+// components/Navbar.tsx — hlavná navigácia (štýl TERRA)
 // ============================================================
-// DESIGN.md → Navigation:
-//  - Počítač: vľavo BELIWOOD, vpravo Portfólio · Materiály · O mne ·
-//    Kontakt, jazyky, Téma a Pohyb. Pri scrolle DOLE sa lišta schová
-//    (nezavadzia fotkám), pri scrolle HORE sa vráti.
-//  - Mobil: BELIWOOD + „Menu" → menu cez celú obrazovku.
+// Podľa Filipovej spätnej väzby (2026-12-01, Pinterest „TERRA"):
+//  - VĽAVO zaoblené „pilulky" s odkazmi (Portfólio, Materiály, O mne,
+//    Kontakt); aktuálna stránka je plná,
+//  - V STREDE logo BELIWOOD,
+//  - VPRAVO jazyk, téma a Pohyb (tiež pilulky).
 //
-// Mobilné menu je postavené na <details>/<summary>: prehliadač ho vie
-// otvoriť a zavrieť aj BEZ JavaScriptu (pravidlo: obsah bez JS).
-// JS len pridá zatvorenie klávesom Esc a po kliknutí na odkaz.
+// FARBA: na domovskej stránke leží navigácia priehľadne NAD fotkou
+// (hero) → svetlý text (--on-photo) v oboch témach. Keď fotka odíde
+// (alebo na iných stránkach), farby sa vrátia k téme a pilulky dostanú
+// matné sklenené pozadie, aby boli čitateľné nad čímkoľvek. Okraje
+// a ikonky idú cez currentColor → stačí zmeniť farbu textu hlavičky.
+//
+// Pri scrolle DOLE sa navigácia schová, pri scrolle HORE vráti.
+// Mobil/tablet: logo + pilulka „Menu" → menu cez celú obrazovku na
+// <details>/<summary> (funguje aj BEZ JavaScriptu).
 // ============================================================
 
 import { useEffect, useRef, useState } from "react";
@@ -47,7 +53,10 @@ interface UiT {
 
 export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string }) {
   const pathname = usePathname();
+  const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
   const [hidden, setHidden] = useState(false);
+  // je navigácia práve nad fotkou v hero? (len domovská stránka)
+  const [overPhoto, setOverPhoto] = useState(isHome);
   const detailsRef = useRef<HTMLDetailsElement>(null);
   // košík je vypnutý (lib/features.ts); hook voláme vždy kvôli pravidlám Reactu
   const { count, openCart } = useCartStore();
@@ -60,26 +69,30 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   ];
   const isActive = (href: string) => pathname.startsWith(href);
 
-  // ── schovanie pri scrolle dole ────────────────────────────────
+  // ── scroll: schovanie pri scrolle dole + „sme ešte nad fotkou?" ──
   // rAF: maximálne jedna kontrola na snímok (scroll event chodí častejšie)
   useEffect(() => {
     let lastY = window.scrollY;
     let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      if (y < 80) setHidden(false);
+      else if (Math.abs(y - lastY) > 6) setHidden(y > lastY);
+      // hero má výšku 100svh; navigácia je „nad fotkou", kým fotka
+      // ešte siaha pod jej spodný okraj
+      setOverPhoto(isHome && y < window.innerHeight - 90);
+      lastY = y;
+      ticking = false;
+    };
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY;
-        // pod 80 px vždy viditeľná; inak podľa smeru (s toleranciou 6 px)
-        if (y < 80) setHidden(false);
-        else if (Math.abs(y - lastY) > 6) setHidden(y > lastY);
-        lastY = y;
-        ticking = false;
-      });
+      requestAnimationFrame(update);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    requestAnimationFrame(update);
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isHome]);
 
   // ── mobilné menu: zavrieť pri navigácii a klávesom Esc ───────
   useEffect(() => {
@@ -96,60 +109,80 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Pilulka: nad fotkou priehľadná, inde matné sklo z farby pozadia
+  const glass = overPhoto ? "" : "bg-canvas/70 backdrop-blur-md";
+  const pill = `rounded-full border px-4 py-2 text-label transition-colors ${glass}`;
+  const pillIdle = "border-current/30 hover:border-current/70";
+  // aktuálna stránka = plná pilulka (nad fotkou svetlá s tmavým textom)
+  const pillActive = overPhoto ? "border-on-photo bg-on-photo text-black" : "border-fg bg-fg text-canvas";
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out-expo ${
+      className={`fixed inset-x-0 top-0 z-40 transition-[transform,color] duration-500 ease-out-expo ${
         hidden ? "-translate-y-full" : "translate-y-0"
-      }`}
+      } ${overPhoto ? "text-on-photo" : "text-fg"}`}
     >
       <nav
         aria-label={ui.mainNav}
-        className="flex h-[var(--nav-h)] items-center justify-between gap-6 px-gutter text-fg"
+        className="relative flex h-[var(--nav-h)] items-center justify-between gap-4 px-5 md:px-8"
       >
-        <Link href={`/${lang}`} aria-label={ui.home} className="text-label font-medium tracking-[0.02em]">
-          BELIWOOD
-        </Link>
-
-        {/* ── počítač ── */}
-        <div className="hidden items-center gap-8 md:flex">
-          <ul className="flex items-center gap-6 text-label">
-            {links.map((l) => (
+        {/* ── vľavo: pilulky s odkazmi (počítač) ── */}
+        <ul className="hidden items-center gap-2 lg:flex">
+          {links.map((l) => {
+            const active = isActive(l.href);
+            return (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  aria-current={isActive(l.href) ? "page" : undefined}
-                  className={`link-line ${isActive(l.href) ? "is-active" : "text-fg/75 hover:text-fg"} transition-colors`}
+                  aria-current={active ? "page" : undefined}
+                  className={`${pill} inline-block ${active ? pillActive : pillIdle}`}
                 >
                   {l.label}
                 </Link>
               </li>
-            ))}
-          </ul>
-          <span aria-hidden className="h-4 w-px bg-line" />
-          <LanguageSwitcher currentLang={lang} label={ui.language} />
-          <ThemeToggle t={ui} />
-          <MotionToggle t={ui} />
+            );
+          })}
+        </ul>
+
+        {/* ── stred: logo ── */}
+        <Link
+          href={`/${lang}`}
+          aria-label={ui.home}
+          className="text-label font-medium tracking-[0.08em] lg:absolute lg:left-1/2 lg:-translate-x-1/2"
+        >
+          BELIWOOD
+        </Link>
+
+        {/* ── vpravo: jazyk, téma, pohyb (počítač) ── */}
+        <div className="hidden items-center gap-2 lg:flex">
+          <div className={`rounded-full ${glass}`}>
+            <LanguageSwitcher currentLang={lang} label={ui.language} />
+          </div>
+          <ThemeToggle t={ui} className={glass} />
+          <MotionToggle t={ui} className={glass} />
           {SALES_ENABLED && (
-            <button type="button" onClick={openCart} className="text-label">
+            <button type="button" onClick={openCart} className={`${pill} ${pillIdle}`}>
               {t.cartLabel} ({count()})
             </button>
           )}
         </div>
 
-        {/* ── mobil: menu cez celú obrazovku ── */}
-        <details ref={detailsRef} className="group md:hidden">
-          <summary className="relative z-50 flex cursor-pointer list-none items-center gap-2 text-label [&::-webkit-details-marker]:hidden">
+        {/* ── mobil / tablet: pilulka „Menu" → menu cez celú obrazovku ── */}
+        <details ref={detailsRef} className="group lg:hidden">
+          <summary
+            className={`relative z-50 flex cursor-pointer list-none items-center gap-2 ${pill} ${pillIdle} group-open:text-fg [&::-webkit-details-marker]:hidden`}
+          >
             <span className="group-open:hidden">{ui.menu}</span>
             <span className="hidden group-open:inline">{ui.close}</span>
-            <span aria-hidden className="relative block h-2 w-5">
-              <span className="absolute inset-x-0 top-0 h-px bg-fg transition-transform duration-300 group-open:translate-y-1 group-open:rotate-45" />
-              <span className="absolute inset-x-0 bottom-0 h-px bg-fg transition-transform duration-300 group-open:-translate-y-[3px] group-open:-rotate-45" />
+            <span aria-hidden className="relative block h-2 w-4">
+              <span className="absolute inset-x-0 top-0 h-px bg-current transition-transform duration-300 group-open:translate-y-1 group-open:rotate-45" />
+              <span className="absolute inset-x-0 bottom-0 h-px bg-current transition-transform duration-300 group-open:-translate-y-[3px] group-open:-rotate-45" />
             </span>
           </summary>
-          <div className="fixed inset-0 z-40 flex flex-col justify-between bg-canvas px-gutter pt-[calc(var(--nav-h)+2rem)] pb-8">
-            <ul className="flex flex-col gap-1">
+          <div className="fixed inset-0 z-40 flex flex-col justify-between bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8">
+            <ul className="flex flex-col items-start gap-3">
               <li>
-                <Link href={`/${lang}`} className="text-headline">
+                <Link href={`/${lang}`} className="inline-block rounded-full border border-line px-6 py-3 text-headline">
                   {t.home}
                 </Link>
               </li>
@@ -158,14 +191,16 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
                   <Link
                     href={l.href}
                     aria-current={isActive(l.href) ? "page" : undefined}
-                    className={`text-headline ${isActive(l.href) ? "text-accent-text" : ""}`}
+                    className={`inline-block rounded-full border px-6 py-3 text-headline ${
+                      isActive(l.href) ? "border-fg bg-fg text-canvas" : "border-line"
+                    }`}
                   >
                     {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line pt-6">
+            <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
               <LanguageSwitcher currentLang={lang} label={ui.language} />
               <ThemeToggle t={ui} />
               <MotionToggle t={ui} />

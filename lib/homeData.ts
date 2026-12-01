@@ -30,6 +30,17 @@ export interface HomeWork {
   year: number | null;
   /** vlastná farba diela (fáza 4: vypočíta sa z fotky); zatiaľ null */
   tone: string | null;
+  category: string | null;
+  /** rozmery (napr. „120 × 60 cm") — DB ich zatiaľ nemá (fáza 4) */
+  dimensions: string | null;
+  /**
+   * Vyrezaný predmet z fotky (PNG s priehľadným pozadím) pre efekt
+   * hĺbky v hero: predmet prekryje obrie písmená. MUSÍ mať rovnaké
+   * rozmery ako fotka (inak nesedí). Pole v admine príde vo fáze 4.
+   */
+  cutout: string | null;
+  /** body na fotke (x, y v %, popis); z adminu vo fáze 4 */
+  hotspots: { x: number; y: number; label: string }[] | null;
 }
 
 export interface HomeData {
@@ -74,6 +85,10 @@ export async function getHomeData(placeholderName: string): Promise<HomeData> {
     wood: it.woodSpecies || null,
     year: it.year || null,
     tone: null,
+    category: it.category || null,
+    dimensions: null,
+    cutout: null,
+    hotspots: null,
   }));
 
   // Poradie: najprv „featured" (Filip ich označí v admine), potom
@@ -89,7 +104,18 @@ export async function getHomeData(placeholderName: string): Promise<HomeData> {
   // názov „Dielo 3", žiadne drevo, žiadny rok, fotka [čoskoro].
   const works = ordered.slice(0, WORKS_COUNT);
   for (let n = works.length + 1; works.length < WORKS_COUNT; n++) {
-    works.push({ id: null, name: `${placeholderName} ${n}`, img: null, wood: null, year: null, tone: null });
+    works.push({
+      id: null,
+      name: `${placeholderName} ${n}`,
+      img: null,
+      wood: null,
+      year: null,
+      tone: null,
+      category: null,
+      dimensions: null,
+      cutout: null,
+      hotspots: null,
+    });
   }
 
   // Časová os: skupiny podľa roku (najviac 5 rokov, 2 diela na rok).

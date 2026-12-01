@@ -21,7 +21,7 @@
 
 import type { Metadata } from "next";
 import "../globals.css";
-import { uncutSans } from "@/lib/fonts";
+import { uncutSans, ephesis } from "@/lib/fonts";
 import { getDictionary } from "@/lib/i18n";
 import { locales } from "@/lib/i18n-config";
 import { langOrNotFound } from "@/lib/lang";
@@ -82,7 +82,7 @@ export default async function LangLayout({
     // hlásil nezhodu medzi HTML zo servera a tým v prehliadači.
     <html
       lang={lang}
-      className={`h-full ${uncutSans.variable}`}
+      className={`h-full ${uncutSans.variable} ${ephesis.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

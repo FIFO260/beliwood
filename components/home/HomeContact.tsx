@@ -60,8 +60,8 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
       </h2>
 
       <div className="relative mt-16 ml-auto w-full max-w-xl">
-        <dl className="border-t border-line">
-          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-6 border-b border-line py-4">
+        <dl className="rounded-md border border-line px-5">
+          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-6 py-4">
             <dt className="text-label text-muted">{t.contactEmail}</dt>
             <dd className="min-w-0">
               <a href={`mailto:${EMAIL}`} className="link-line truncate text-body select-all">
@@ -72,7 +72,7 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
               <button
                 type="button"
                 onClick={copy}
-                className="border border-line px-3 py-1.5 text-label transition-colors hover:border-fg"
+                className="rounded-full border border-line px-4 py-2 text-label transition-colors hover:border-fg"
               >
                 {state === "copied" ? t.copied : state === "failed" ? t.copyFailed : t.copy}
               </button>

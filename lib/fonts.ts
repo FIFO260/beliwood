@@ -40,3 +40,21 @@ export const uncutSans = localFont({
   adjustFontFallback: "Arial",
   preload: true,
 });
+
+// ── Ozdobné písmo: Ephesis (len druhé slovo v hero, napr. „masív") ──
+// Filip si ho výslovne vybral (2026-12-01) ako zámernú výnimku z
+// pravidla jedného písma — ako „cotta" pri Pinterest ukážke TERRA.
+// Ručne písané, ľahké a rovnomerné. Licencia SIL OFL 1.1
+// (app/fonts/ephesis/OFL.txt). Overené: má všetky znaky SK, PL a DE.
+// PRAVIDLO: len na jedno krátke ozdobné slovo, nikdy na text na čítanie.
+export const ephesis = localFont({
+  src: "../app/fonts/ephesis/Ephesis-Regular.ttf",
+  weight: "400",
+  style: "normal",
+  variable: "--font-ephesis",
+  display: "swap",
+  // slovo je v prvej obrazovke (hero) → načítať hneď, inak by sa
+  // najprv ukázalo obyčajným písmom a potom „preskočilo" (FOUT)
+  preload: true,
+  adjustFontFallback: false,
+});

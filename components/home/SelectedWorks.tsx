@@ -178,7 +178,7 @@ export default function SelectedWorks({
                     <Link
                       href={`/${lang}/portfolio/${w.id}`}
                       tabIndex={isActive ? undefined : -1}
-                      className="link-line inline-flex w-fit items-center gap-2 text-label text-accent-text"
+                      className="inline-flex w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label transition-colors hover:border-fg"
                     >
                       {t.worksView}
                       <Arrow />

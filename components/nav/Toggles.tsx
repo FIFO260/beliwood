@@ -29,16 +29,16 @@ export function MotionToggle({ t, className = "" }: { t: MotionToggleT; classNam
       role="switch"
       aria-checked={enabled}
       onClick={() => setEnabled(!enabled)}
-      className={`group inline-flex items-center gap-2.5 text-label ${className}`}
+      className={`group inline-flex items-center gap-2.5 rounded-full border border-current/30 py-2 pr-2.5 pl-4 text-label transition-colors hover:border-current/70 ${className}`}
     >
       <span>{t.motion}</span>
       {/* kapsula 30×16 px; guľôčka sa posúva (len transform → plynulé) */}
       <span
         aria-hidden
-        className="relative inline-block h-4 w-[30px] rounded-full border border-fg/60 transition-colors group-hover:border-fg"
+        className="relative inline-block h-4 w-[30px] rounded-full border border-current/60"
       >
         <span
-          className={`absolute top-1/2 left-[2px] h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-fg transition-transform duration-300 ease-out-expo ${
+          className={`absolute top-1/2 left-[2px] h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-current transition-transform duration-300 ease-out-expo ${
             enabled ? "translate-x-[14px]" : "translate-x-0 opacity-50"
           }`}
         />
@@ -89,12 +89,13 @@ export function ThemeToggle({ t, className = "" }: { t: ThemeToggleT; className?
       role="switch"
       aria-checked={light}
       onClick={toggle}
-      className={`inline-flex items-center gap-2 text-label ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-current/30 px-4 py-2 text-label transition-colors hover:border-current/70 ${className}`}
     >
-      {/* štvorček = vzorka témy: plná (svetlá) / obrys (tmavá) */}
+      {/* krúžok = vzorka témy: plný (svetlá) / obrys (tmavá).
+          currentColor → sedí nad fotkou aj na pozadí stránky */}
       <span
         aria-hidden
-        className={`inline-block h-2.5 w-2.5 border border-fg transition-colors ${light ? "bg-fg" : "bg-transparent"}`}
+        className={`inline-block h-2.5 w-2.5 rounded-full border border-current transition-colors ${light ? "bg-current" : "bg-transparent"}`}
       />
       <span>
         <span className="sr-only">{t.theme}: </span>

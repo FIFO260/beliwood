@@ -5,7 +5,7 @@
 //  - pevný pomer strán (aspect) → pri načítaní sa nič neposúva (CLS),
 //  - pod fotkou je plocha vo farbe diela (--tone), takže počas načítania
 //    nie je biela diera, ale tón dreva,
-//  - ostré rohy, žiadny tieň (DESIGN.md → Shapes, No Shadow Rule).
+//  - jemne zaoblené rohy (Filip 2026-12-01), žiadny tieň.
 //
 // ZÁSTUPNÁ PLOCHA: keď fotka chýba (src = null), ukáže sa rovná plocha
 // v tmavom odtieni tónu s malým štítkom [čoskoro]. Zámerne bez textúry —
@@ -35,6 +35,9 @@ interface PhotoProps {
   /** štítok [čoskoro]: "bottom" (predvolene), "top" (keď spodok prekrýva
    *  nadpis) alebo "none" (rodič ho vykreslí sám, napr. hero s orezom) */
   labelPlacement?: "bottom" | "top" | "none";
+  /** zaoblenie rohov; predvolene jemné (rounded-lg). Hero dáva false —
+   *  jeho rám je zaoblený sám a fotka ho vypĺňa celý. */
+  rounded?: boolean;
   children?: React.ReactNode;
 }
 
@@ -49,6 +52,7 @@ export default function Photo({
   className = "",
   imgClassName = "",
   labelPlacement = "bottom",
+  rounded = true,
   children,
 }: PhotoProps) {
   const style: React.CSSProperties = {
@@ -59,7 +63,7 @@ export default function Photo({
 
   return (
     <figure
-      className={`relative overflow-hidden ${className}`}
+      className={`relative overflow-hidden ${rounded ? "rounded-lg" : ""} ${className}`}
       style={style}
       // plocha pod fotkou: tón diela stlmený do tmavého povrchu
       data-photo
