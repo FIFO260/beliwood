@@ -23,7 +23,27 @@
      nemá, je rovnaká ako --accent.
    ============================================================ */
 
-@import "tailwindcss";
+/* ── Import Tailwindu: utility triedy MIMO vrstiev (@layer) ─────────
+   PRÍČINA čiernych odkazov (Filip + Claude, overené v Chrome 2026-12-01):
+   rozšírenie prehliadača vkladá do stránky vlastný štýl (cez
+   chrome.scripting.insertCSS) s pravidlom pre <a> a čiernou farbou.
+   Taký štýl nie je v document.styleSheets a je „mimo vrstiev"
+   (unlayered) — v kaskáde CSS preto vyhrá nad VŠETKÝM, čo je v @layer,
+   bez ohľadu na špecificitu. Tailwind v4 dáva do vrstiev všetko:
+   reset „a { color: inherit }" aj triedy text-fg / text-muted → na
+   odkazoch neplatilo nič a ostali čierne.
+   Riešenie:
+   - téma a preflight ostávajú vo vrstvách (theme, base),
+   - UTILITY triedy (text-fg, bg-…, …) sa načítajú MIMO vrstiev → ako
+     triedy (špecificita 0,1,0) prebijú cudzie pravidlo pre „a" (0,0,1),
+   - vlastný reset odkazov nižšie (sekcia 3) je tiež mimo vrstiev.
+   Dôsledok: naše pravidlá v tomto súbore a utility triedy sa teraz
+   porovnávajú bežne (špecificita, poradie) — predtým naše pravidlá
+   vyhrávali vždy. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
 
 /* ── 1. Surové hodnoty: TMAVÁ téma (predvolená) ─────────────────── */
 :root {
@@ -183,6 +203,15 @@
 /* ── 3. Základ ─────────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
+}
+
+/* Odkazy dedia farbu z rodiča. MIMO vrstiev, aby ich nepreplo cudzie
+   pravidlo vložené rozšírením prehliadača (pozri import hore). Odkaz
+   s vlastnou triedou farby (text-fg, text-accent-text…) má vyššiu
+   špecificitu a vyhrá nad týmto resetom. */
+a {
+  color: inherit;
+  text-decoration: inherit;
 }
 
 html,
