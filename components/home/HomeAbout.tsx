@@ -57,11 +57,13 @@ export default function HomeAbout({
             soonLabel={soonLabel}
             aspect="4 / 5"
             sizes="(min-width: 768px) 34vw, 100vw"
+            // spodok portrétu prekrýva nadpis → štítok [čoskoro] hore
+            labelPlacement="top"
           />
         </div>
         <h2
           id="about-title"
-          className="pointer-events-none relative z-10 mt-6 text-display font-medium md:col-span-12 md:col-start-1 md:row-start-1 md:mt-0 md:flex md:flex-col md:justify-between md:py-[8%]"
+          className="pointer-events-none relative z-10 -mt-[0.75em] text-display font-medium md:col-span-12 md:col-start-1 md:row-start-1 md:mt-0 md:flex md:flex-col md:justify-between md:py-[8%]"
         >
           <span data-reveal="lines" className="block md:pl-[4%]">
             {t.aboutHello1}

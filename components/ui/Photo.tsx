@@ -32,6 +32,9 @@ interface PhotoProps {
   priority?: boolean;
   className?: string;
   imgClassName?: string;
+  /** štítok [čoskoro]: "bottom" (predvolene), "top" (keď spodok prekrýva
+   *  nadpis) alebo "none" (rodič ho vykreslí sám, napr. hero s orezom) */
+  labelPlacement?: "bottom" | "top" | "none";
   children?: React.ReactNode;
 }
 
@@ -45,6 +48,7 @@ export default function Photo({
   priority = false,
   className = "",
   imgClassName = "",
+  labelPlacement = "bottom",
   children,
 }: PhotoProps) {
   const style: React.CSSProperties = {
@@ -74,9 +78,15 @@ export default function Photo({
         // Zástupná plocha: rola img + popis, aby čítačka vedela, že tu
         // fotka bude (a nie že chýba omylom).
         <div role="img" aria-label={alt} className="absolute inset-0">
-          <span className="absolute bottom-3 left-3 text-label text-muted md:bottom-4 md:left-4">
-            [{soonLabel}]
-          </span>
+          {labelPlacement !== "none" && (
+            <span
+              className={`absolute left-3 text-label text-muted md:left-4 ${
+                labelPlacement === "top" ? "top-3 md:top-4" : "bottom-3 md:bottom-4"
+              }`}
+            >
+              [{soonLabel}]
+            </span>
+          )}
         </div>
       )}
       {children}

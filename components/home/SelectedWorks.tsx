@@ -55,7 +55,8 @@ function WorkPhoto({ work, stir, soonLabel, alt }: { work: HomeWork; stir: boole
         sizes="(min-width: 768px) 58vw, 100vw"
         className="w-full md:h-full md:[aspect-ratio:auto]"
       >
-        {stir && <StirCanvas mode={work.img ? "image" : "field"} getImage={getImage} toneVar="--tone" />}
+        {/* vírenie len nad skutočnou fotkou; zástupná plocha ostáva rovná */}
+        {stir && work.img && <StirCanvas mode="image" getImage={getImage} />}
       </Photo>
     </div>
   );
@@ -142,7 +143,6 @@ export default function SelectedWorks({
       <div ref={stageRef} className="works-stage flex flex-col px-gutter">
         {/* hlavička: nadpis sekcie + počítadlo aktuálneho diela */}
         <div className="flex items-center gap-4 pt-[calc(var(--nav-h)+1.5rem)] pb-8 text-label md:pb-6">
-          <span aria-hidden className="h-px w-10 bg-fg" />
           <h2 id="works-title" className="text-label font-medium">
             {t.worksTitle}
           </h2>
@@ -164,13 +164,14 @@ export default function SelectedWorks({
                 className="work grid gap-6 md:grid-cols-12 md:gap-gutter"
               >
                 <div className="flex flex-col justify-center gap-5 md:col-span-5 md:pr-6">
-                  <p className="work-number text-label text-muted tabular-nums" aria-hidden>
-                    {pad(i + 1)} / {pad(n)}
-                  </p>
                   <h3 className="text-headline font-medium text-balance hyphens-auto" lang={lang}>
                     <ScrambleText text={w.name} playKey={pinned && i === active ? active : undefined} />
                   </h3>
                   <p className="flex flex-wrap gap-x-4 gap-y-1 text-label text-muted">
+                    {/* poradie (v režime pin ho ukazuje počítadlo hore → skryté) */}
+                    <span className="work-number tabular-nums">
+                      [{pad(i + 1)} / {pad(n)}]
+                    </span>
                     {meta.length ? meta.map((m) => <span key={m}>[{m}]</span>) : <span>[{soonLabel}]</span>}
                   </p>
                   {w.id !== null && (

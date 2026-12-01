@@ -31,7 +31,7 @@ export default function HomeIntro({ id, text }: { id: string; text: string }) {
   return (
     <section ref={ref} id={id} className="px-gutter pt-[calc(var(--section)*0.6)] pb-section">
       <div className="relative mb-10 h-px bg-line md:mb-16" aria-hidden>
-        <span className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-accent" />
+        <span className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 bg-accent" />
       </div>
       <p data-reveal="lines" data-stagger="0.08" className="text-headline text-balance">
         {text}

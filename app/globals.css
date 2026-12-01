@@ -47,6 +47,9 @@
   --section: clamp(6rem, 14vw, 14rem);
   /* veľkosť obrieho písma BELI / WOOD — používa ju aj výpočet rámu fotky v hero */
   --mega-size: clamp(4.5rem, 17vw, 16rem);
+  /* „giant" — obrie písmo mimo hero (Napíš mi.); dlhšie slová v iných
+     jazykoch (Schreib, do mnie.) sa musia zmestiť aj na mobile */
+  --giant-size: clamp(4.5rem, 20vw, 16rem);
 
   /* pohyb — rovnaké krivky používa GSAP (components/fx/gsap.ts) */
   --curve-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -126,6 +129,9 @@
      priradené riadkovanie a rozostup písmen, takže stačí jedna trieda,
      napr. text-display. clamp() = plynulá veľkosť podľa šírky okna. */
   --text-mega: var(--mega-size);
+  --text-giant: var(--giant-size);
+  --text-giant--line-height: 0.85;
+  --text-giant--letter-spacing: -0.05em;
   --text-mega--line-height: 0.85;
   --text-mega--letter-spacing: -0.05em;
   /* display a headline: riadkovanie 1,15 — pri odhaľovaní po riadkoch
@@ -307,10 +313,15 @@ html[data-motion="reduced"] *::after {
 .hero-frame {
   --ft: calc(var(--nav-h) + var(--mega-size) * 0.55);
   --fb: calc(3.5rem + var(--mega-size) * 0.55);
-  --fl: 26vw;
-  --fr: 14vw;
+  /* rám ~45 % šírky, mierne vpravo od stredu (smerová zmluva) */
+  --fl: 38vw;
+  --fr: 17vw;
 }
 @media (max-width: 767px) {
+  /* mobil: BELI / WOOD naozaj obrie (WOOD ≈ celá šírka obsahu) */
+  :root {
+    --mega-size: 27vw;
+  }
   /* mobil: fotka pod BELI a nad WOOD, cez celú šírku (bez prekryvu) */
   .hero-frame {
     --ft: calc(var(--nav-h) + var(--mega-size) * 0.95);

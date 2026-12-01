@@ -54,7 +54,7 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
       {/* pozadie: abstraktné línie, rozvírené kurzorom (len full + myš) */}
       <StirCanvas mode="field" toneVar="--muted" alpha={0.14} />
 
-      <h2 id="contact-title" className="pointer-events-none relative text-mega font-medium">
+      <h2 id="contact-title" className="pointer-events-none relative text-giant font-medium">
         <span className="block">{t.contactLine1}</span>
         <span className="block text-right">{t.contactLine2}</span>
       </h2>

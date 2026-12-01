@@ -164,7 +164,7 @@ export default function TimelineTeaser({
             >
               {/* rok na linke (pozadie prekryje linku pod číslom) */}
               <p className="tl-year order-first text-headline font-medium tabular-nums md:order-none md:col-start-2 md:row-start-1 md:bg-canvas md:px-4 md:text-center">
-                {g.year ?? <span className="text-label">[{soonLabel}]</span>}
+                {g.year ?? <span className="text-label font-normal tracking-normal text-muted">[{soonLabel}]</span>}
               </p>
               {g.works.map((w, wi) => {
                 // striedanie strán: párne roky začínajú vľavo

@@ -136,11 +136,21 @@ export default function HomeHero({
           tone={work.tone}
           sizes="100vw"
           priority
+          labelPlacement="none"
           className="h-full w-full"
         >
-          <StirCanvas mode={work.img ? "image" : "field"} getImage={getImage} toneVar="--tone" alpha={0.18} />
+          {/* Vírenie len nad skutočnou fotkou. Zástupná plocha ostáva
+              rovná — žiadna falošná textúra dreva (DESIGN.md). */}
+          {work.img && <StirCanvas mode="image" getImage={getImage} />}
         </Photo>
       </div>
+      {/* Štítok [čoskoro] v rohu RÁMU (fotka je cez celú sekciu a orezaná,
+          štítok v jej rohu by orez skryl) */}
+      {!work.img && (
+        <div className="hero-slot z-[1]" aria-hidden>
+          <span className="absolute bottom-3 left-3 text-label text-muted md:bottom-4 md:left-4">[{soonLabel}]</span>
+        </div>
+      )}
 
       {/* Názov: čítačka prečíta „BELIWOOD", obrie písmená sú len vizuál */}
       <h1 className="pointer-events-none absolute inset-0 z-10 text-mega font-medium text-fg">
