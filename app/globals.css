@@ -246,8 +246,11 @@ body {
 /* viditeľné zameranie klávesnicou (WCAG 2.4.7) — len pri klávesnici,
    nie po kliknutí myšou (:focus-visible) */
 :focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 3px;
+  /* !important: utility triedy sú od 2026-12-01 mimo vrstiev (pozri import
+     hore), takže „focus:outline-none" na poliach formulárov by inak tento
+     krúžok prebil a používateľ klávesnice by nevidel, kde je (WCAG 2.4.7). */
+  outline: 2px solid var(--accent-text) !important;
+  outline-offset: 3px !important;
 }
 
 ::-webkit-scrollbar {
