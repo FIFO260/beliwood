@@ -18,7 +18,15 @@
 
 import { getPortfolioItems, getWoodProducts } from "./db";
 import { isPlaceholder } from "./placeholder";
-import { DEV_SAMPLES, SAMPLE_HERO, SAMPLE_TIMELINE, SAMPLE_WORKS } from "./devSamples";
+import {
+  DEV_SAMPLES,
+  SAMPLE_HERO,
+  SAMPLE_HERO_ALT,
+  SAMPLE_HERO_CUTOUT,
+  SAMPLE_PORTRAIT,
+  SAMPLE_TIMELINE,
+  SAMPLE_WORKS,
+} from "./devSamples";
 
 /** Dielo tak, ako ho potrebuje domovská stránka. */
 export interface HomeWork {
@@ -55,6 +63,8 @@ export interface HomeData {
   timeline: { year: number | null; works: HomeWork[] }[];
   /** druhy dreva pre pás (marquee) */
   species: string[];
+  /** portrét pre scénu „O mne" (zatiaľ len ukážka v dev, inak null) */
+  portrait: string | null;
 }
 
 const WORKS_COUNT = 5;
@@ -76,7 +86,11 @@ async function safe<T>(fn: () => Promise<T>, fallback: T, label: string): Promis
  * @param placeholderName  slovo „Dielo / Piece / Stück / Praca"
  *                         zo slovníka pre zástupné diela
  */
-export async function getHomeData(placeholderName: string): Promise<HomeData> {
+export async function getHomeData(
+  placeholderName: string,
+  /** len vývoj: "pen" = náhradná fotka pre hero (adresa ?hero=pen) */
+  heroVariant?: string,
+): Promise<HomeData> {
   const [items, woods] = await Promise.all([
     safe(getPortfolioItems, [], "getPortfolioItems"),
     safe(getWoodProducts, [], "getWoodProducts"),
@@ -147,7 +161,12 @@ export async function getHomeData(placeholderName: string): Promise<HomeData> {
   const withSample = (w: HomeWork, img: string): HomeWork =>
     !DEV_SAMPLES || w.img ? w : { ...w, img, sample: true };
 
-  const hero = withSample(works[0], SAMPLE_HERO);
+  // Hero: v dev kreslo s vyrezaným predmetom (efekt hĺbky); ?hero=pen
+  // ukáže náhradnú fotku peňa (bez výrezu).
+  const alt = heroVariant === "pen";
+  const heroBase = withSample(works[0], alt ? SAMPLE_HERO_ALT : SAMPLE_HERO);
+  const hero: HomeWork =
+    heroBase.sample && !alt ? { ...heroBase, cutout: SAMPLE_HERO_CUTOUT } : heroBase;
   const shownWorks = works.map((w, i) => withSample(w, SAMPLE_WORKS[i % SAMPLE_WORKS.length]));
 
   let shownTimeline = timeline;
@@ -176,5 +195,6 @@ export async function getHomeData(placeholderName: string): Promise<HomeData> {
     works: shownWorks,
     timeline: shownTimeline,
     species: species.length ? species : FALLBACK_SPECIES,
+    portrait: DEV_SAMPLES ? SAMPLE_PORTRAIT : null,
   };
 }

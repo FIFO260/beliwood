@@ -266,9 +266,9 @@
     "timelineTitle": "Časová os",
     "timelineAll": "Celé portfólio",
     "aboutHello1": "Ahoj,",
-    "aboutHello2": "som Filip.",
+    "aboutHello2": "som Matej.",
     "aboutMore": "Viac o mne",
-    "aboutPhotoAlt": "Filip Kočiš",
+    "aboutPhotoAlt": "Matej",
     "contactLine1": "Napíš",
     "contactLine2": "mi.",
     "contactNote": "Na otázky k tvorbe a materiálom.",
@@ -292,6 +292,7 @@
     "hsGrain": "Kresba",
     "hsJoint": "Spoj",
     "hsEdge": "Hrana",
-    "sample": "ukážka"
+    "sample": "ukážka",
+    "aboutPhotoSampleAlt": "Ukážkový portrét (nie je to Matej)"
   }
 }

@@ -266,9 +266,9 @@
     "timelineTitle": "Zeitleiste",
     "timelineAll": "Ganzes Portfolio",
     "aboutHello1": "Hallo,",
-    "aboutHello2": "ich bin Filip.",
+    "aboutHello2": "ich bin Matej.",
     "aboutMore": "Mehr über mich",
-    "aboutPhotoAlt": "Filip Kočiš",
+    "aboutPhotoAlt": "Matej",
     "contactLine1": "Schreib",
     "contactLine2": "mir.",
     "contactNote": "Für Fragen zu den Arbeiten und Materialien.",
@@ -292,6 +292,7 @@
     "hsGrain": "Maserung",
     "hsJoint": "Verbindung",
     "hsEdge": "Kante",
-    "sample": "Beispiel"
+    "sample": "Beispiel",
+    "aboutPhotoSampleAlt": "Beispielporträt (nicht Matej)"
   }
 }

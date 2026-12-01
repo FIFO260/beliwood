@@ -1,13 +1,17 @@
 "use client";
 
 // ============================================================
-// components/home/HomeAbout.tsx — scéna 6: „Ahoj, som Filip."
+// components/home/HomeAbout.tsx — scéna 6: „Ahoj, som Matej."
 // ============================================================
 // (koncept scéna 6 — Vandana) Obrie písmo cez portrét: prvý riadok
 // vľavo nad fotkou, druhý vpravo cez jej spodnú časť. Pod tým krátky
-// pravdivý text (zatiaľ zástupný od Filipa) a odkaz „Viac o mne".
+// pravdivý text a odkaz „Viac o mne".
+// AUTOROM DIEL JE MATEJ (Filip web len vyvíja a prevádzkuje). Meno,
+// fotka a text o Matejovi len s jeho súhlasom (SPEC §14); text zatiaľ
+// zástupný, kým ho Matej nedodá.
 // Nadpis sa odhalí po riadkoch (maska, riadkovanie 1,15).
-// Fotka je zatiaľ zástupná plocha [čoskoro] — Filip ju nahrá.
+// Fotka je zatiaľ zástupná plocha [čoskoro]; v `next dev` ukážkový
+// portrét cudzieho človeka ZOZADU so štítkom [ukážka] (nie je to Matej).
 // ============================================================
 
 import { useEffect, useRef } from "react";
@@ -19,10 +23,12 @@ import { wireReveals } from "@/components/fx/reveal";
 import { useMotion } from "@/components/fx/MotionProvider";
 
 interface AboutT {
+  sample: string;
   aboutHello1: string;
   aboutHello2: string;
   aboutMore: string;
   aboutPhotoAlt: string;
+  aboutPhotoSampleAlt: string;
 }
 
 export default function HomeAbout({
@@ -30,11 +36,14 @@ export default function HomeAbout({
   text,
   lang,
   soonLabel,
+  portrait,
 }: {
   t: AboutT;
   text: string;
   lang: string;
   soonLabel: string;
+  /** zatiaľ len ukážkový portrét v dev (lib/devSamples.ts); inak null */
+  portrait: string | null;
 }) {
   const ref = useRef<HTMLElement>(null);
   const { profile } = useMotion();
@@ -52,8 +61,11 @@ export default function HomeAbout({
         {/* portrét: na počítači v strede-vpravo, nadpis ho prekrýva */}
         <div className="md:col-span-4 md:col-start-6 md:row-start-1">
           <Photo
-            src={null}
-            alt={t.aboutPhotoAlt}
+            src={portrait}
+            // ukážková fotka nesmie mať alt „Matej" — nie je to on
+            alt={portrait ? t.aboutPhotoSampleAlt : t.aboutPhotoAlt}
+            // ukážkový portrét (len vývoj) — NIE je to Matej
+            sampleLabel={portrait ? t.sample : undefined}
             soonLabel={soonLabel}
             aspect="4 / 5"
             sizes="(min-width: 768px) 34vw, 100vw"

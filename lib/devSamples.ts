@@ -15,17 +15,33 @@
 //  3. Nahrádzajú sa LEN položky BEZ skutočnej fotky. Keď Filip nahrá
 //     vlastnú fotku, má prednosť vždy ona.
 // Na webe majú štítok [ukážka] (Photo / WoodCard), aby si ich nikto
-// nepomýlil s Filipovou prácou.
+// nepomýlil s prácou Mateja (autora diel).
 // ============================================================
 
 export const DEV_SAMPLES = process.env.NODE_ENV === "development";
 
 const DIR = "/dev-ukazky";
 
-/** fotka pre hero (tmavý peň s letokruhmi, na šírku, miesto na text) */
-export const SAMPLE_HERO = `${DIR}/hero-pen.jpg`;
+/**
+ * Fotka pre hero: hojdacie kreslo v tmavom podkroví (výrez 16:9 z
+ * pôvodnej fotky, aby bol predmet väčší) + VYREZANÝ PREDMET (PNG
+ * s priehľadným pozadím, ROVNAKÝ rozmer 2560×1440) pre efekt hĺbky —
+ * opierka kresla prekryje spodok obrieho BELIWOOD.
+ * Výrez vyrobený nástrojom Apple Vision (scratchpad/ukazky-tools/
+ * cutout.swift): predmet sa našiel na zosvetlenej kópii, maska sa
+ * použila na pôvodnú fotku.
+ */
+export const SAMPLE_HERO = `${DIR}/hero-stolicka.jpg`;
+export const SAMPLE_HERO_CUTOUT = `${DIR}/hero-stolicka-vyrez.png`;
+/** Náhradná fotka pre hero (tmavý peň s letokruhmi) — v adrese ?hero=pen */
+export const SAMPLE_HERO_ALT = `${DIR}/hero-pen.jpg`;
 
-/** 5 fotiek pre „Vybrané práce" — detaily a textúry, nie hotový nábytok */
+/** Portrét pre scénu „Ahoj, som Matej." — náhodný človek ZOZADU (nedá
+ *  sa identifikovať a nik ho nepovažuje za Mateja), štítok [ukážka]. */
+export const SAMPLE_PORTRAIT = `${DIR}/o-mne-portret.jpg`;
+
+/** 5 fotiek pre „Vybrané práce" — detaily a textúry, nie hotový nábytok
+ *  (aby si ich nikto nepomýlil s Matejovou prácou) */
 export const SAMPLE_WORKS = [
   `${DIR}/dielo-1-hoblik.jpg`,
   `${DIR}/dielo-2-dielna.jpg`,

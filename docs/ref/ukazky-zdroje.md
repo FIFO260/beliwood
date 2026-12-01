@@ -8,12 +8,17 @@ Výnimka z CLAUDE.md (Filip, 2026-12-01): kvalitné fotky s voľnou licenciou sm
 - Vybrané sú detaily a textúry dreva, nie hotový nábytok, aby si ich nikto nepomýlil s Filipovou tvorbou.
 - Zdroj: Wikimedia Commons (oficiálne API), **len licencie CC0 alebo Public domain**. Fotky so značkou „(Unsplash)“ sú zrkadlá z Unsplash z obdobia, keď Unsplash zverejňoval pod CC0.
 - Suar: voľne licencovaná fotka sa nenašla → ostáva `[čoskoro]`.
+- **Hero (od 2026-12-01):** hojdacie kreslo — výrez 16:9 z pôvodnej fotky a **vyrezaný predmet** (PNG, rovnaký rozmer) pre efekt hĺbky. Výrez urobený lokálne nástrojom Apple Vision (predmet nájdený na zosvetlenej kópii, maska použitá na originál). Pôvodný peň ostáva ako náhrada: na domovskej stránke v `next dev` pridaj do adresy `?hero=pen`.
+- **Portrét v scéne „Ahoj, som Matej."** je náhodný človek fotený zozadu (nedá sa identifikovať). **Nie je to Matej**; má štítok `[ukážka]` a alt „Ukážkový portrét (nie je to Matej)".
 
 Stiahnuté 2026-12-01 (náhľady Wikimedia v šírke 960–1920 px).
 
 | Súbor | Použitie | Názov na Commons | Autor | Licencia | Zdroj |
 |---|---|---|---|---|---|
-| `hero-pen.jpg` | Hero (domov) | Ancient stump (Unsplash).jpg | Gabriel Jimenez gabrielj_photography | CC0 ([text](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Ancient_stump_(Unsplash).jpg) |
+| `hero-stolicka.jpg` | Hero (domov) — výrez 16:9 (2560×1440) z originálu | Black Rocking Chair (Unsplash).jpg | Anthony DELANOIX anthonydelanoix | CC0 ([text](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Black_Rocking_Chair_(Unsplash).jpg) |
+| `hero-stolicka-vyrez.png` | Hero — vyrezaný predmet (odvodené z `hero-stolicka.jpg`, Apple Vision) | Black Rocking Chair (Unsplash).jpg | Anthony DELANOIX anthonydelanoix | CC0 (odvodené dielo, CC0 to povoľuje) | [Commons](https://commons.wikimedia.org/wiki/File:Black_Rocking_Chair_(Unsplash).jpg) |
+| `o-mne-portret.jpg` | O mne — ukážkový portrét (nie Matej) | Man in hat facing away (Unsplash).jpg | Craig Whitehead sixstreetunder | CC0 ([text](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Man_in_hat_facing_away_(Unsplash).jpg) |
+| `hero-pen.jpg` | Hero — náhrada (`?hero=pen`) | Ancient stump (Unsplash).jpg | Gabriel Jimenez gabrielj_photography | CC0 ([text](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Ancient_stump_(Unsplash).jpg) |
 | `dielo-1-hoblik.jpg` | Vybrané práce | Shaving wood (Unsplash).jpg | fireskystudios.com asthetik | CC0 ([text](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Shaving_wood_(Unsplash).jpg) |
 | `dielo-2-dielna.jpg` | Vybrané práce | Werkstatt eines Schiffszimmerers im Altonaer Museum IMG 5128 edit.jpg | Christoph Braun | CC0 ([text](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Werkstatt_eines_Schiffszimmerers_im_Altonaer_Museum_IMG_5128_edit.jpg) |
 | `dielo-3-celo.jpg` | Vybrané práce | Wood (Unsplash).jpg | kindfolk kindfolk | CC0 ([text](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Wood_(Unsplash).jpg) |

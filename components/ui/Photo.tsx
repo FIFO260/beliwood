@@ -96,7 +96,7 @@ export default function Photo({
           )}
         </div>
       )}
-      {/* [ukážka] — fotka je len dočasná ukážka na vývoj, nie Filipova práca */}
+      {/* [ukážka] — fotka je len dočasná ukážka na vývoj, nie Matejova práca */}
       {src && sampleLabel && (
         <span className="absolute top-3 left-3 z-[1] rounded-full bg-black/45 px-2.5 py-1 text-label text-on-photo backdrop-blur-md md:top-4 md:left-4">
           [{sampleLabel}]

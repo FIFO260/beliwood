@@ -28,13 +28,26 @@ import SelectedWorks from "@/components/home/SelectedWorks";
 import TimelineTeaser from "@/components/home/TimelineTeaser";
 import HomeAbout from "@/components/home/HomeAbout";
 import HomeContact from "@/components/home/HomeContact";
+import { DEV_SAMPLES } from "@/lib/devSamples";
 
-export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function HomePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { lang: rawLang } = await params;
   // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
   const lang = langOrNotFound(rawLang);
   const dict = await getDictionary(lang);
-  const { hero, works, timeline, species } = await getHomeData(dict.scenes.worksPiece);
+  // ?hero=pen (len vývoj) = náhradná ukážková fotka v hero. searchParams
+  // čítame LEN v dev: v produkcii by čítanie spravilo stránku dynamickou.
+  const heroVariant = DEV_SAMPLES ? (await searchParams).hero : undefined;
+  const { hero, works, timeline, species, portrait } = await getHomeData(
+    dict.scenes.worksPiece,
+    typeof heroVariant === "string" ? heroVariant : undefined,
+  );
   const s = dict.scenes;
   const soon = dict.ui.soon;
 
@@ -45,7 +58,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <SpeciesMarquee species={species} href={`/${lang}/materialy`} label={s.speciesLabel} />
       <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />
       <TimelineTeaser groups={timeline} lang={lang} t={s} soonLabel={soon} />
-      <HomeAbout t={s} text={dict.home.aboutP1} lang={lang} soonLabel={soon} />
+      <HomeAbout t={s} text={dict.home.aboutP1} lang={lang} soonLabel={soon} portrait={portrait} />
       <HomeContact t={s} id="kontakt" />
     </>
   );

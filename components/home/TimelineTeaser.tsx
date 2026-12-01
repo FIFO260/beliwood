@@ -161,7 +161,9 @@ export default function TimelineTeaser({
         <ol className="relative flex flex-col gap-16 md:gap-28">
           {groups.map((g, gi) => (
             <li
-              key={g.year ?? `soon-${gi}`}
+              // rok + poradie: skupín bez roku ([čoskoro]) môže byť viac,
+              // samotný rok alebo „soon" by nebol jedinečný kľúč
+              key={`${g.year ?? "soon"}-${gi}`}
               data-year-row
               data-tone={g.works[0]?.tone ?? undefined}
               className="grid gap-6 pl-8 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-10 md:pl-0"

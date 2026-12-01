@@ -266,9 +266,9 @@
     "timelineTitle": "Timeline",
     "timelineAll": "Full portfolio",
     "aboutHello1": "Hi,",
-    "aboutHello2": "I'm Filip.",
+    "aboutHello2": "I'm Matej.",
     "aboutMore": "More about me",
-    "aboutPhotoAlt": "Filip Kočiš",
+    "aboutPhotoAlt": "Matej",
     "contactLine1": "Write",
     "contactLine2": "to me.",
     "contactNote": "For questions about the work and materials.",
@@ -292,6 +292,7 @@
     "hsGrain": "Grain",
     "hsJoint": "Joint",
     "hsEdge": "Edge",
-    "sample": "sample"
+    "sample": "sample",
+    "aboutPhotoSampleAlt": "Sample portrait (not Matej)"
   }
 }

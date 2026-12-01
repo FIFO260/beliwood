@@ -45,20 +45,29 @@ void main() {
 }`;
 
 // Spoločná časť: posun súradnice podľa stopy kurzora.
+//   uP[i].xy  = poloha bodu stopy (0..1), uP[i].zw = jeho rýchlosť
+//   uAge[i]   = vek bodu v sekundách (starší bod pôsobí slabšie)
+//   uAspect   = šírka / výška plátna (aby bol dosah kruh, nie elipsa)
+//   fall      = exp(-vzdialenosť²) * exp(-vek) → blízko a čerstvo = silno
+//   prvý riadok „off +=" = ťah v smere pohybu, druhý = jemný vír
+//
+// POZOR: zdrojový kód shadera musí byť LEN v ASCII (aj komentáre!).
+// GLSL ES 1.0 iné znaky nepovoľuje a prehliadač (ANGLE) shader
+// odmietne skompilovať — presne to sa stalo s pôvodnými slovenskými
+// komentármi s mäkčeňmi. Preto sú komentáre vnútri shadera anglicky.
 const DISPLACE = `
-uniform vec4 uP[${TRAIL}];   // xy = poloha (0..1), zw = rýchlosť
-uniform float uAge[${TRAIL}]; // vek bodu v sekundách
-uniform float uAspect;        // šírka / výška plátna
+uniform vec4 uP[${TRAIL}];
+uniform float uAge[${TRAIL}];
+uniform float uAspect;
 vec2 stir(vec2 uv) {
   vec2 off = vec2(0.0);
   for (int i = 0; i < ${TRAIL}; i++) {
     vec2 d = uv - uP[i].xy;
-    d.x *= uAspect;                       // kruh, nie elipsa
-    float fall = exp(-dot(d, d) / 0.018)  // dosah okolo bodu
-               * exp(-uAge[i] * 3.2);     // vyprchanie v čase
+    d.x *= uAspect;
+    float fall = exp(-dot(d, d) / 0.018) * exp(-uAge[i] * 3.2);
     vec2 v = uP[i].zw;
-    off += v * fall * 0.9;                       // ťah v smere pohybu
-    off += vec2(-d.y, d.x) * fall * length(v) * 3.0; // jemný vír
+    off += v * fall * 0.9;
+    off += vec2(-d.y, d.x) * fall * length(v) * 3.0;
   }
   return uv - off;
 }`;
@@ -67,12 +76,12 @@ const FRAG_IMAGE = `
 precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uTex;
-uniform vec2 uCover; // mierka pre object-fit: cover
+uniform vec2 uCover; // object-fit: cover scale
 ${DISPLACE}
 void main() {
   vec2 uv = stir(vUv);
   vec2 c = (uv - 0.5) * uCover + 0.5;
-  // nepatrný farebný posun pri silnom pohybe = dojem tekutiny
+  // tiny red-channel offset on strong motion = liquid feel
   vec2 shift = (uv - vUv) * 0.25;
   float r = texture2D(uTex, c + shift).r;
   vec4 base = texture2D(uTex, c);
@@ -87,7 +96,7 @@ uniform float uAlpha;
 ${DISPLACE}
 void main() {
   vec2 uv = stir(vUv);
-  // pozdĺžne vlnité línie ako letokruhy na reze dosky
+  // long wavy lines like growth rings on a board
   float y = uv.y + 0.05 * sin(uv.x * 3.1 + uv.y * 1.7) + 0.025 * sin(uv.x * 9.3);
   float w = abs(fract(y * 26.0) - 0.5);
   float line = 1.0 - smoothstep(0.0, 0.06, w);
@@ -117,17 +126,27 @@ function cssColor(el: Element, varName: string): [number, number, number] {
 
 function compile(gl: WebGLRenderingContext, vs: string, fs: string) {
   const make = (type: number, src: string) => {
+    const kind = type === gl.VERTEX_SHADER ? "vertex" : "fragment";
+    // Poistka pri vývoji: znak mimo ASCII v shaderi = istá chyba kompilácie
+    if (process.env.NODE_ENV === "development" && /[^\x00-\x7F]/.test(src)) {
+      console.warn(`StirCanvas: ${kind} shader obsahuje znak mimo ASCII — GLSL ho odmietne.`);
+    }
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      // getShaderInfoLog = presná správa kompilátora (riadok a dôvod)
+      throw new Error(`${kind} shader: ${gl.getShaderInfoLog(s) || "neznáma chyba"}`);
+    }
     return s;
   };
   const p = gl.createProgram()!;
   gl.attachShader(p, make(gl.VERTEX_SHADER, vs));
   gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs));
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("link");
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    throw new Error(`link: ${gl.getProgramInfoLog(p) || "neznáma chyba"}`);
+  }
   return p;
 }
 
@@ -149,7 +168,8 @@ export default function StirCanvas({ mode, getImage, toneVar = "--accent", alpha
     try {
       program = compile(gl, VERT, mode === "image" ? FRAG_IMAGE : FRAG_FIELD);
     } catch (e) {
-      console.warn("StirCanvas: shader sa nepodaril, efekt vypnutý", e);
+      // celá správa kompilátora (getShaderInfoLog) → hneď vidieť, čo opraviť
+      console.warn("StirCanvas: shader sa nepodaril, efekt vypnutý —", e instanceof Error ? e.message : e);
       return;
     }
     gl.useProgram(program);

@@ -346,17 +346,17 @@ html[data-motion="reduced"] *::after {
 }
 
 /* Skladanie písmen: počiatočný (skrytý) stav platí LEN keď hlavičkový
-   skript nastavil profil s pohybom. Bez JS / v reduced sú písmená
-   hneď na mieste. Poistka: keby JS zlyhal, CSS animácia ich po 2,5 s
-   vráti sama (animácia má prednosť pred inline štýlom, preto JS pred
-   štartom pridá .is-assembled, ktorá poistku vypne). */
-html[data-motion="full"] [data-assemble] .ch,
-html[data-motion="lite"] [data-assemble] .ch {
+   skript nastavil profil s pohybom a LEN kým JS animáciu neprevezme
+   (:not(.is-assembled)). Bez JS / v reduced sú písmená hneď na mieste.
+   Poistka: keby JS vôbec nenabehol, CSS animácia ich po 2,5 s vráti.
+   OPRAVENÁ CHYBA (2026-12-01): skrytý stav predtým platil stále — keď
+   GSAP po dobehnutí zmazal svoje inline štýly (clearProps), CSS písmená
+   znova schovalo pod masku a BELIWOOD pri zapnutom Pohybe nikdy
+   neostal viditeľný. */
+html[data-motion="full"] [data-assemble]:not(.is-assembled) .ch,
+html[data-motion="lite"] [data-assemble]:not(.is-assembled) .ch {
   transform: translateY(105%);
   animation: assemble-failsafe 0.01s linear 2.5s forwards;
-}
-html [data-assemble].is-assembled .ch {
-  animation: none;
 }
 @keyframes assemble-failsafe {
   to {

@@ -113,6 +113,7 @@ export default function HomeHero({
 }) {
   const rootRef = useRef<HTMLElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
+  const cutoutRef = useRef<HTMLDivElement>(null);
   const { profile } = useMotion();
   const getImage = useCallback(() => photoRef.current?.querySelector("img") ?? null, []);
 
@@ -142,11 +143,17 @@ export default function HomeHero({
     setupGsap();
     const full = profile === "full";
 
+    const chars = root.querySelectorAll<HTMLElement>("[data-assemble] .ch");
+    const script = root.querySelector<HTMLElement>("[data-script]");
+    const enter = root.querySelectorAll<HTMLElement>("[data-enter]");
+
     const ctx = gsap.context(() => {
       // 1) skladanie písmen BELIWOOD
+      //    .is-assembled vypne CSS skrytie (globals.css) — odteraz drží
+      //    stav len GSAP; po dobehnutí zmaže inline štýly → písmená ostanú
       root.querySelectorAll("[data-assemble]").forEach((w) => w.classList.add("is-assembled"));
       gsap.fromTo(
-        root.querySelectorAll("[data-assemble] .ch"),
+        chars,
         { yPercent: 105 },
         {
           yPercent: 0,
@@ -158,7 +165,6 @@ export default function HomeHero({
         },
       );
       // 2) ozdobné slovo sa „napíše" zľava doprava (orez clip-path)
-      const script = root.querySelector<HTMLElement>("[data-script]");
       if (script) {
         script.classList.add("is-drawn");
         gsap.fromTo(
@@ -173,7 +179,6 @@ export default function HomeHero({
         );
       }
       // 3) karta, body a popisky prídu potichu po názve
-      const enter = root.querySelectorAll<HTMLElement>("[data-enter]");
       enter.forEach((el) => el.classList.add("is-entered"));
       gsap.fromTo(
         enter,
@@ -193,12 +198,26 @@ export default function HomeHero({
       //    priblíži, písmo odchádza rýchlejšie než fotka = hĺbka
       if (full) {
         const st = { trigger: root, start: "top top", end: "bottom top", scrub: 0.5 };
-        gsap.to(photoRef.current, { scale: 1.1, ease: "none", scrollTrigger: st });
+        // fotka a vyrezaný predmet sa priblížia SPOLU (inak by sa rozišli)
+        gsap.to([photoRef.current, cutoutRef.current], { scale: 1.1, ease: "none", scrollTrigger: st });
+        // názov aj „masív" odchádzajú rovnako → nikdy sa nezrazia
         gsap.to("[data-depth='text']", { yPercent: -35, ease: "none", scrollTrigger: st });
-        gsap.to("[data-depth='script']", { yPercent: -60, ease: "none", scrollTrigger: st });
       }
     }, root);
-    return () => ctx.revert();
+
+    // POISTKA: nech sa s animáciou stane čokoľvek (výnimka, prerušenie,
+    // zaseknutý časovač), po 4,5 s musí byť všetok text viditeľný.
+    // Všetky úvodné animácie dobehnú najneskôr za ~2,5 s.
+    const deadline = window.setTimeout(() => {
+      gsap.set(chars, { clearProps: "transform" });
+      gsap.set(enter, { clearProps: "opacity,transform" });
+      if (script) gsap.set(script, { clipPath: "inset(-20% 0% -20% 0%)" });
+    }, 4500);
+
+    return () => {
+      window.clearTimeout(deadline);
+      ctx.revert();
+    };
   }, [profile]);
 
   return (
@@ -239,22 +258,28 @@ export default function HomeHero({
           </span>
         </h1>
 
-        {/* 4) vyrezaný predmet nad písmenami (rovnaký rozmer ako fotka) */}
+        {/* 4) vyrezaný predmet NAD písmenami — rovnaký rozmer ako fotka
+               a rovnaký box (object-cover), takže presne sedí. Stmavený
+               ako fotka pod vrstvou bg-black/30 (brightness 0.7), inak by
+               mal svetlejší okraj ako jeho okolie. */}
         {work.cutout && (
-          // eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover)
-          <img
-            src={work.cutout}
-            alt=""
-            aria-hidden
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-          />
+          <div ref={cutoutRef} className="pointer-events-none absolute inset-0">
+            {/* eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover) */}
+            <img src={work.cutout} alt="" aria-hidden className="h-full w-full object-cover brightness-[0.7]" />
+          </div>
         )}
 
-        {/* 5) ozdobné slovo (Ephesis) — prekrýva pravý dolný roh názvu */}
+        {/* 5) ozdobné slovo (Ephesis) — ako „cotta" v TERRA: tesne POD
+               spodnou hranou názvu (nedotýka sa jej), zarovnané na koniec
+               slova a nad vyrezaným predmetom.
+               Výpočet v jednotkách veľkosti názvu (--hero-size = 1em názvu):
+                 vrch názvu = rovnaký „top" ako pri <h1>
+                 + 0,8 em  = spodok písmen (riadkovanie 0,8 + odsadenie)
+                 koniec slova ≈ stred + 2,3 em (BELIWOOD má šírku ~4,55 em) */}
         <p
-          data-depth="script"
+          data-depth="text"
           aria-hidden
-          className="pointer-events-none absolute top-[calc(var(--nav-h)+16vh+var(--hero-size)*0.6)] right-[6%] font-script text-[calc(var(--hero-size)*0.58)] leading-none text-on-photo md:top-[calc(14%+var(--hero-size)*0.55)]"
+          className="pointer-events-none absolute top-[calc(var(--nav-h)+16vh+var(--hero-size)*0.8)] left-[calc(50%+var(--hero-size)*2.32)] -translate-x-full font-script text-[calc(var(--hero-size)*0.58)] leading-none whitespace-nowrap text-on-photo md:top-[calc(14%+var(--hero-size)*0.8)]"
         >
           <span data-script className="inline-block px-[0.1em]">
             {t.heroScript}
