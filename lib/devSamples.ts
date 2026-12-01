@@ -34,7 +34,9 @@ const DIR = "/dev-ukazky";
  *  - "pen"   (?hero=pen): tmavý peň s letokruhmi, bez výrezu.
  */
 export const SAMPLE_HEROES: Record<string, { img: string; cutout: string | null }> = {
-  bowl: { img: `${DIR}/hero-misa.jpg`, cutout: `${DIR}/hero-misa-vyrez.png` },
+  // -v2: menšia a nižšie (len okraj prekrýva spodok písmen); nový názov
+  // súboru, aby optimalizátor obrázkov nepoužil starú verziu z cache
+  bowl: { img: `${DIR}/hero-misa-v2.jpg`, cutout: `${DIR}/hero-misa-v2-vyrez.png` },
   chair: { img: `${DIR}/hero-stolicka.jpg`, cutout: `${DIR}/hero-stolicka-vyrez.png` },
   pen: { img: `${DIR}/hero-pen.jpg`, cutout: null },
 };

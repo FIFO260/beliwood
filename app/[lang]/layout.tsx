@@ -32,6 +32,7 @@ import CartPanel from "@/components/Cart";
 import SmoothScroll from "@/components/fx/SmoothScroll";
 import MotionProvider from "@/components/fx/MotionProvider";
 import PaletteSwitch from "@/components/PaletteSwitch";
+import DevLinkCheck from "@/components/DevLinkCheck";
 import { HEAD_SCRIPT } from "@/lib/motion";
 
 export function generateStaticParams() {
@@ -106,6 +107,8 @@ export default async function LangLayout({
           </SmoothScroll>
           {/* DOČASNÉ: porovnanie palety (zmazať po rozhodnutí Filipa) */}
           <PaletteSwitch t={dict.ui} />
+          {/* LEN vývoj: varovanie v konzole, ak by boli odkazy v tmavej téme čierne */}
+          {process.env.NODE_ENV === "development" && <DevLinkCheck />}
         </MotionProvider>
       </body>
     </html>

@@ -124,6 +124,26 @@ function cssColor(el: Element, varName: string): [number, number, number] {
   return [Number(m[0]) / 255, Number(m[1]) / 255, Number(m[2]) / 255];
 }
 
+/**
+ * Má prehliadač WebGL? Zistí sa raz na stránku (dočasné plátno, potom
+ * sa kontext hneď uvoľní). try/catch: niektoré prehliadače pri
+ * vypnutom WebGL namiesto null hodia výnimku. Bez WebGL ostane tichá
+ * statická fotka — žiadna chyba v konzole (Filip 2026-12-01).
+ */
+let webglSupport: boolean | null = null;
+function hasWebGL(): boolean {
+  if (webglSupport !== null) return webglSupport;
+  try {
+    const probe = document.createElement("canvas");
+    const ctx = probe.getContext("webgl");
+    webglSupport = !!ctx;
+    ctx?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch {
+    webglSupport = false;
+  }
+  return webglSupport;
+}
+
 function compile(gl: WebGLRenderingContext, vs: string, fs: string) {
   const make = (type: number, src: string) => {
     const kind = type === gl.VERTEX_SHADER ? "vertex" : "fragment";
@@ -161,15 +181,24 @@ export default function StirCanvas({ mode, getImage, toneVar = "--accent", alpha
     // Podmienky z DESIGN.md: plný profil a myš. Inak nič (statická fotka).
     if (profile !== "full" || !window.matchMedia("(pointer: fine)").matches) return;
 
-    const gl = canvas.getContext("webgl", { premultipliedAlpha: false, antialias: false, alpha: true });
-    if (!gl) return; // bez WebGL ostane fotka — žiadna chyba pre návštevníka
+    if (!hasWebGL()) return; // bez WebGL ostane fotka — ticho, bez chyby
+    let gl: WebGLRenderingContext | null = null;
+    try {
+      gl = canvas.getContext("webgl", { premultipliedAlpha: false, antialias: false, alpha: true });
+    } catch {
+      gl = null;
+    }
+    if (!gl) return;
 
     let program: WebGLProgram;
     try {
       program = compile(gl, VERT, mode === "image" ? FRAG_IMAGE : FRAG_FIELD);
     } catch (e) {
-      // celá správa kompilátora (getShaderInfoLog) → hneď vidieť, čo opraviť
-      console.warn("StirCanvas: shader sa nepodaril, efekt vypnutý —", e instanceof Error ? e.message : e);
+      // celá správa kompilátora (getShaderInfoLog) — LEN pri vývoji;
+      // návštevník dostane ticho statickú fotku
+      if (process.env.NODE_ENV === "development") {
+        console.warn("StirCanvas: shader sa nepodaril, efekt vypnutý —", e instanceof Error ? e.message : e);
+      }
       return;
     }
     gl.useProgram(program);
