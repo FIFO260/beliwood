@@ -38,6 +38,10 @@ interface PhotoProps {
   /** zaoblenie rohov; predvolene jemné (rounded-lg). Hero dáva false —
    *  jeho rám je zaoblený sám a fotka ho vypĺňa celý. */
   rounded?: boolean;
+  /** plocha pod fotkou: "tone" (predvolene, tón dreva) alebo "plain"
+   *  (neutrálny povrch — napr. časová os, kde je fotka pred odhalením
+   *  „tmavosivý blok") */
+  surface?: "tone" | "plain";
   /** štítok ukážkovej fotky (len vývoj, lib/devSamples.ts), napr. „ukážka" */
   sampleLabel?: string;
   children?: React.ReactNode;
@@ -55,6 +59,7 @@ export default function Photo({
   imgClassName = "",
   labelPlacement = "bottom",
   rounded = true,
+  surface = "tone",
   sampleLabel,
   children,
 }: PhotoProps) {
@@ -71,7 +76,12 @@ export default function Photo({
       // plocha pod fotkou: tón diela stlmený do tmavého povrchu
       data-photo
     >
-      <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--tone)_22%,var(--surface))]" aria-hidden />
+      <div
+        className={`absolute inset-0 ${
+          surface === "plain" ? "bg-surface" : "bg-[color-mix(in_srgb,var(--tone)_22%,var(--surface))]"
+        }`}
+        aria-hidden
+      />
       {src ? (
         <Image
           src={src}

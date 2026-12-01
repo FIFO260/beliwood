@@ -73,6 +73,8 @@ function Item({
         soonLabel={soonLabel}
         sampleLabel={work.sample ? sampleLabel : undefined}
         tone={work.tone}
+        // plocha pred odhalením: neutrálna tmavosivá (DESIGN.md), nie tón
+        surface="plain"
         aspect={shape.aspect}
         sizes="(min-width: 768px) 40vw, 90vw"
         imgClassName="tl-img"
@@ -145,7 +147,11 @@ export default function TimelineTeaser({
         });
       });
 
-      // fotky: tmavosivá plocha → fotka sa odhalí zhora nadol
+      // fotky: tmavosivá plocha → fotka sa odhalí zhora nadol.
+      // OPRAVA 2026-12-01 (Filip): odhalenie predtým sledovalo scroll
+      // (scrub) a dokončilo sa až na 45 % výšky okna — fotka nižšie na
+      // obrazovke ostala orezaná a pod ňou svietil pruh plochy. Teraz sa
+      // odhalenie pri príchode fotky PREHRÁ RAZ CELÉ, nikdy neostane napoly.
       body.querySelectorAll<HTMLElement>(".tl-figure").forEach((fig) => {
         const img = fig.querySelector<HTMLElement>(".tl-img");
         if (!img) return; // zástupná plocha [čoskoro] ostáva plochou
@@ -154,8 +160,10 @@ export default function TimelineTeaser({
           { clipPath: "inset(0% 0% 100% 0%)" },
           {
             clipPath: "inset(0% 0% 0% 0%)",
-            ease: "none",
-            scrollTrigger: { trigger: fig, start: "top 92%", end: "top 45%", scrub: 0.6 },
+            duration: 1.1,
+            ease: "power3.inOut",
+            clearProps: "clipPath",
+            scrollTrigger: { trigger: fig, start: "top 88%", once: true },
           },
         );
       });
