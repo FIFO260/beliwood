@@ -35,7 +35,7 @@ import Photo from "@/components/ui/Photo";
 import Arrow from "@/components/ui/Arrow";
 import StirCanvas from "@/components/fx/StirCanvas";
 import { useMotion } from "@/components/fx/MotionProvider";
-import { gsap, setupGsap } from "@/components/fx/gsap";
+import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
 import { INTRO_KEY } from "@/lib/motion";
 import type { HomeWork } from "@/lib/homeData";
 
@@ -173,27 +173,34 @@ export default function HomeHero({
       );
 
       // ── Pri scrolle: text sa „schová do boku" (Dieste) ────────────
-      //    BELI hore a doľava, WOOD + „masív" doprava; fotka ostáva
-      //    (len sa jemne priblíži spolu s výrezom); karta a popisky zmiznú.
-      //    Len transform/opacity → plynulé, bez prepočtu rozloženia.
-      const st = { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 };
-      gsap.to("[data-half='beli']", {
-        x: () => -window.innerWidth * 0.55,
-        y: () => -window.innerHeight * 0.22,
-        ease: "power1.in",
-        scrollTrigger: { ...st, invalidateOnRefresh: true },
+      //    Hero sa PRIPNE na ~75 % výšky okna scrollu: fotka stojí,
+      //    BELI odíde hore doľava, WOOD + „masív" doprava (úplne mimo
+      //    obrazovku), karta a popisky zmiznú; potom stránka pokračuje.
+      //    Len na širokom okne (mobil je aj tak profil lite). Scrub =
+      //    pohyb presne sleduje scroll; len transform/opacity → plynulé.
+      if (!window.matchMedia("(min-width: 768px)").matches) return;
+      const exit = gsap.timeline({
+        defaults: { ease: "power2.in" },
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 0.75}`,
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+          // pin vyššie na stránke, ale vzniká až po pine „Vybraných prác"
+          // → musí sa prepočítať PRVÝ, inak by tie ďalej dole mali zlé pozície
+          refreshPriority: 1,
+        },
       });
-      gsap.to("[data-half='wood'], [data-exit='right']", {
-        x: () => window.innerWidth * 0.6,
-        ease: "power1.in",
-        scrollTrigger: { ...st, invalidateOnRefresh: true },
-      });
-      gsap.to([photoRef.current, cutoutRef.current], { scale: 1.08, ease: "none", scrollTrigger: st });
-      gsap.to("[data-fade-on-scroll]", {
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: root, start: "top top", end: "35% top", scrub: 0.4 },
-      });
+      exit
+        .to("[data-half='beli']", { x: () => -window.innerWidth * 0.75, y: () => -window.innerHeight * 0.28 }, 0)
+        .to("[data-half='wood'], [data-exit='right']", { x: () => window.innerWidth * 0.8 }, 0)
+        .to("[data-fade-on-scroll]", { opacity: 0, ease: "power1.out", duration: 0.45 }, 0)
+        // fotka aj výrez sa približujú SPOLU (inak by sa rozišli)
+        .to([photoRef.current, cutoutRef.current].filter(Boolean), { scale: 1.06, ease: "none" }, 0);
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
     }, root);
 
     // POISTKA: nech sa s animáciou stane čokoľvek, po 4,5 s musí byť
