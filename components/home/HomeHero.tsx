@@ -15,22 +15,21 @@
 //      je text len cez fotku.
 //   5. ozdobné slovo „masív" písmom Ephesis (ako „cotta" v TERRA),
 //      „napíše sa" zľava doprava
-//   6. body (hotspoty) na detailoch fotky — zatiaľ UKÁŽKA [ukážka],
-//      skutočné pozície nastaví Filip v admine (fáza 4)
-//   7. sklenená karta s údajmi o diele v zátvorkách
-// Okolo: popisky po stranách, krátky text v dvoch stĺpcoch, „Scroll".
+//   6. sklenená karta s údajmi o diele v zátvorkách
+// Okolo: [Slovensko], krátky text v dvoch stĺpcoch, „Scroll".
+// (Popisky „— Masív…" a body na fotke Filip 2026-12-01 zrušil.)
 //
 // Navigácia je priehľadná NAD touto fotkou (components/Navbar.tsx).
 //
 // Profil pohybu:
 //   full    — skladanie písmen, písanie slova, jemná paralaxa pri
-//             scrolle, vírenie fotky, pulzovanie bodov
+//             scrolle, vírenie fotky
 //   lite    — skladanie a písanie (kratšie), bez paralaxy a vírenia
 //   reduced — všetko hneď na mieste
 // Bez JS: statické rozloženie, všetko viditeľné (CSS poistky).
 // ============================================================
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import Photo from "@/components/ui/Photo";
 import Arrow from "@/components/ui/Arrow";
@@ -41,9 +40,6 @@ import type { HomeWork } from "@/lib/homeData";
 
 interface HeroT {
   heroScript: string;
-  heroSide1: string;
-  heroSide2: string;
-  heroSide3: string;
   heroText1: string;
   heroText2: string;
   heroScroll: string;
@@ -55,47 +51,7 @@ interface HeroT {
   cardSize: string;
   cardCategory: string;
   heroView: string;
-  hotspotsLabel: string;
-  hsGrain: string;
-  hsJoint: string;
-  hsEdge: string;
   sample: string;
-}
-
-/** Bod na fotke: krúžok s bodkou; popis sa ukáže pri hoveri / fokuse. */
-function Hotspot({ x, y, label, sample }: { x: number; y: number; label: string; sample?: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <li className="absolute" style={{ left: `${x}%`, top: `${y}%` }}>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        onPointerEnter={() => setOpen(true)}
-        onPointerLeave={() => setOpen(false)}
-        onBlur={() => setOpen(false)}
-        className="relative block -translate-x-1/2 -translate-y-1/2 p-2"
-      >
-        <span className="sr-only">
-          {label}
-          {sample ? ` (${sample})` : ""}
-        </span>
-        {/* pulzujúci krúžok (CSS animácia; v reduced ju vypne globals.css) */}
-        <span aria-hidden className="hotspot-ring absolute inset-0 m-auto h-7 w-7 rounded-full border border-on-photo/60" />
-        <span aria-hidden className="relative block h-2.5 w-2.5 rounded-full bg-on-photo" />
-      </button>
-      {/* popis vedľa bodu (sklo, pilulka) */}
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute top-0 left-4 -translate-y-1/2 rounded-full border border-on-photo/20 bg-black/35 px-3 py-1 text-label whitespace-nowrap text-on-photo backdrop-blur-md transition-opacity duration-200 ${
-          open ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        {label}
-        {sample && <span className="ml-2 text-on-photo/70">[{sample}]</span>}
-      </span>
-    </li>
-  );
 }
 
 export default function HomeHero({
@@ -116,16 +72,6 @@ export default function HomeHero({
   const cutoutRef = useRef<HTMLDivElement>(null);
   const { profile } = useMotion();
   const getImage = useCallback(() => photoRef.current?.querySelector("img") ?? null, []);
-
-  // Body na fotke: skutočné z adminu (fáza 4), inak ukážka [ukážka].
-  const sample = !work.hotspots?.length;
-  const hotspots = work.hotspots?.length
-    ? work.hotspots
-    : [
-        { x: 33, y: 60, label: t.hsGrain },
-        { x: 58, y: 48, label: t.hsJoint },
-        { x: 71, y: 69, label: t.hsEdge },
-      ];
 
   // Riadky karty. Pri zástupnom diele ukážeme všetky (aby bolo vidieť
   // vzhľad) s [čoskoro]; pri skutočnom len vyplnené údaje.
@@ -286,12 +232,6 @@ export default function HomeHero({
           </span>
         </p>
 
-        {/* 6) body na fotke (ukážka, kým nie sú z adminu) */}
-        <ul aria-label={t.hotspotsLabel} data-enter className="absolute inset-0 hidden sm:block">
-          {hotspots.slice(0, 3).map((h, i) => (
-            <Hotspot key={i} {...h} sample={sample ? t.sample : undefined} />
-          ))}
-        </ul>
 
         {/* popisky po stranách */}
         <p
@@ -300,19 +240,8 @@ export default function HomeHero({
         >
           [{t.heroPlace}]
         </p>
-        <ul
-          data-enter
-          className="absolute top-[calc(var(--nav-h)+1.25rem)] right-5 hidden flex-col items-end gap-1 text-label text-on-photo/85 md:right-8 md:flex"
-        >
-          {[t.heroSide1, t.heroSide2, t.heroSide3].map((s) => (
-            <li key={s} className="flex items-center gap-2">
-              <span aria-hidden className="h-px w-4 bg-on-photo/60" />
-              {s}
-            </li>
-          ))}
-        </ul>
 
-        {/* 7) sklenená karta s údajmi o diele */}
+        {/* 6) sklenená karta s údajmi o diele */}
         <aside
           data-enter
           aria-label={t.cardTitle}
@@ -334,7 +263,7 @@ export default function HomeHero({
           {work.id !== null && (
             <Link
               href={`/${lang}/portfolio/${work.id}`}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-on-photo/40 px-4 py-2 text-label transition-colors hover:bg-on-photo hover:text-black"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-on-photo/40 px-4 py-2 text-label transition-surface hover:bg-on-photo hover:text-black"
             >
               {t.heroView}
               <Arrow />

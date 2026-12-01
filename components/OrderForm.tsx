@@ -53,7 +53,7 @@ export default function OrderForm() {
   const orderTotal = total();
 
   const inputClass =
-    "w-full border border-line bg-surface px-4 py-3 text-fg text-sm placeholder:text-muted focus:outline-none focus:border-accent transition-colors";
+    "w-full border border-line bg-surface px-4 py-3 text-fg text-sm placeholder:text-muted focus:outline-none focus:border-accent transition-surface";
 
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -209,7 +209,7 @@ export default function OrderForm() {
           <button
             type="submit"
             disabled={loading || items.length === 0}
-            className="w-full bg-fg text-canvas py-4 font-semibold text-sm tracking-wide hover:bg-accent-text hover:text-canvas transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-fg text-canvas py-4 font-semibold text-sm tracking-wide hover:bg-accent-text hover:text-canvas transition-surface disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Odosielam…" : "Odoslať objednávku"}
           </button>

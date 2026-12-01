@@ -277,9 +277,6 @@
     "copied": "Skopiowano",
     "copyFailed": "Skopiuj ręcznie",
     "heroScript": "lite drewno",
-    "heroSide1": "Lite drewno",
-    "heroSide2": "Praca ręczna",
-    "heroSide3": "Rysunek drewna",
     "heroText1": "Meble i przedmioty z litego drewna, wykonane ręcznie przez jedną osobę.",
     "heroText2": "Każdy egzemplarz pokazany z bliska: rysunek, połączenia i krawędzie.",
     "cardTitle": "O pracy na zdjęciu",
@@ -288,10 +285,6 @@
     "cardSize": "Wymiary",
     "cardCategory": "Kategoria",
     "heroView": "Zobacz pracę",
-    "hotspotsLabel": "Szczegóły na zdjęciu",
-    "hsGrain": "Rysunek",
-    "hsJoint": "Połączenie",
-    "hsEdge": "Krawędź",
     "sample": "przykład",
     "aboutPhotoSampleAlt": "Przykładowy portret (to nie Matej)"
   }

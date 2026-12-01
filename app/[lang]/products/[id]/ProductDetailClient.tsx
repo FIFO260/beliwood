@@ -76,13 +76,13 @@ export default function ProductDetailClient({
     <div className="min-h-screen bg-canvas pt-24 pb-20 px-6">
       <div className="max-w-[96rem] mx-auto">
         <nav className="flex items-center gap-2 text-sm text-muted mb-10">
-          <Link href={`/${lang}/`} className="hover:text-canvas transition-colors">
+          <Link href={`/${lang}/`} className="hover:text-canvas transition-surface">
             {t.home}
           </Link>
           <span>/</span>
           <Link
             href={`/${lang}/portfolio`}
-            className="hover:text-canvas transition-colors"
+            className="hover:text-canvas transition-surface"
           >
             {t.products}
           </Link>
@@ -175,7 +175,7 @@ export default function ProductDetailClient({
               <Link
                 href={`/${lang}/checkout`}
                 onClick={handleAdd}
-                className="flex-1 border-2 border-fg text-fg py-4 font-semibold text-sm tracking-wide text-center hover:bg-canvas hover:text-fg transition-colors"
+                className="flex-1 border-2 border-fg text-fg py-4 font-semibold text-sm tracking-wide text-center hover:bg-canvas hover:text-fg transition-surface"
               >
                 {t.orderNow}
               </Link>
@@ -209,7 +209,7 @@ export default function ProductDetailClient({
                       sizes="(max-width: 1024px) 50vw, 33vw"
                     />
                   </div>
-                  <p className="font-semibold text-fg group-hover:text-muted transition-colors">
+                  <p className="font-semibold text-fg group-hover:text-muted transition-surface">
                     {p.name}
                   </p>
                   {SALES_ENABLED && (

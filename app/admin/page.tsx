@@ -368,7 +368,7 @@ export default function AdminPage() {
         </div>
         <button
           onClick={logout}
-          className="text-muted hover:text-fg text-sm transition-colors py-2"
+          className="text-muted hover:text-fg text-sm transition-surface py-2"
         >
           Odhlásiť sa
         </button>
@@ -401,7 +401,7 @@ export default function AdminPage() {
           {tab !== "homepage" && tab !== "orders" && (
             <button
               onClick={openAdd}
-              className="bg-fg text-canvas px-5 py-3 text-sm font-semibold hover:bg-accent-text active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              className="bg-fg text-canvas px-5 py-3 text-sm font-semibold hover:bg-accent-text active:scale-[0.98] transition-[transform,opacity,border-color,background-color] flex items-center justify-center gap-2"
             >
               <span className="text-lg leading-none">+</span>{" "}
               {tab === "portfolio" ? "Pridať projekt" : "Pridať produkt"}
@@ -510,14 +510,14 @@ export default function AdminPage() {
             <div className="flex gap-3">
               <button
                 onClick={() => setModal(null)}
-                className="flex-1 border border-line text-muted py-3.5 text-sm font-medium hover:border-fg hover:text-canvas transition-colors"
+                className="flex-1 border border-line text-muted py-3.5 text-sm font-medium hover:border-fg hover:text-canvas transition-surface"
               >
                 Zrušiť
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving || uploadingImg}
-                className="flex-1 bg-fg text-canvas py-3.5 text-sm font-semibold hover:bg-accent-text hover:text-canvas active:scale-[0.99] transition-all disabled:opacity-50"
+                className="flex-1 bg-fg text-canvas py-3.5 text-sm font-semibold hover:bg-accent-text hover:text-canvas active:scale-[0.99] transition-[transform,opacity,border-color,background-color] disabled:opacity-50"
               >
                 {saving ? "Ukladám…" : uploadingImg ? "Čakám na obrázok…" : modal === "add" ? "Pridať" : "Uložiť"}
               </button>
@@ -611,7 +611,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
               value={pw}
               onChange={(e) => setPw(e.target.value)}
               autoFocus
-              className="w-full bg-fg/10 border border-line text-fg px-4 py-3 text-base sm:text-sm focus:outline-none focus:border-accent transition-colors"
+              className="w-full bg-fg/10 border border-line text-fg px-4 py-3 text-base sm:text-sm focus:outline-none focus:border-accent transition-surface"
               placeholder="Zadajte heslo..."
             />
           </div>
@@ -625,7 +625,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
           <button
             type="submit"
             disabled={loading || !pw}
-            className="w-full bg-fg text-canvas py-3 font-semibold text-sm hover:bg-accent-text transition-colors disabled:opacity-40"
+            className="w-full bg-fg text-canvas py-3 font-semibold text-sm hover:bg-accent-text transition-surface disabled:opacity-40"
           >
             {loading ? "Prihlasujem..." : "Prihlásiť sa"}
           </button>
@@ -705,10 +705,10 @@ function MobileCard({
         </div>
       </div>
       <div className="flex gap-2 mt-3">
-        <button onClick={onEdit} className="flex-1 text-xs text-muted border border-line py-2.5 active:bg-surface transition-colors">
+        <button onClick={onEdit} className="flex-1 text-xs text-muted border border-line py-2.5 active:bg-surface transition-surface">
           Upraviť
         </button>
-        <button onClick={onDelete} className="flex-1 text-xs text-red-600 border border-red-200 py-2.5 active:bg-red-50 transition-colors">
+        <button onClick={onDelete} className="flex-1 text-xs text-red-600 border border-red-200 py-2.5 active:bg-red-50 transition-surface">
           Vymazať
         </button>
       </div>
@@ -763,7 +763,7 @@ function TableRow({
   const title = tab === "products" ? p.name : tab === "wood" ? w.label : pf.name;
 
   return (
-    <tr className="border-b border-line hover:bg-surface transition-colors">
+    <tr className="border-b border-line hover:bg-surface transition-surface">
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
           <Thumb img={item.img} />
@@ -805,13 +805,13 @@ function TableRow({
         <div className="flex items-center justify-end gap-2">
           <button
             onClick={onEdit}
-            className="text-xs text-muted border border-line px-3 py-1.5 hover:border-fg hover:text-canvas transition-colors"
+            className="text-xs text-muted border border-line px-3 py-1.5 hover:border-fg hover:text-canvas transition-surface"
           >
             Upraviť
           </button>
           <button
             onClick={onDelete}
-            className="text-xs text-red-600 border border-red-200 px-3 py-1.5 hover:bg-red-50 transition-colors"
+            className="text-xs text-red-600 border border-red-200 px-3 py-1.5 hover:bg-red-50 transition-surface"
           >
             Vymazať
           </button>
@@ -853,7 +853,7 @@ function Modal({
           <button
             onClick={onClose}
             aria-label="Zavrieť"
-            className="text-muted hover:text-fg text-2xl leading-none transition-colors -m-2 p-2"
+            className="text-muted hover:text-fg text-2xl leading-none transition-surface -m-2 p-2"
           >
             ×
           </button>
@@ -899,13 +899,13 @@ function ImageField({
           value={imgUrl}
           onChange={(e) => onChange(e.target.value)}
           placeholder="URL obrázka alebo nahrajte súbor..."
-          className="flex-1 border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-colors"
+          className="flex-1 border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-surface"
         />
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="bg-surface border border-line px-4 py-2.5 text-sm font-medium text-muted hover:border-fg hover:text-canvas transition-colors disabled:opacity-60 whitespace-nowrap"
+          className="bg-surface border border-line px-4 py-2.5 text-sm font-medium text-muted hover:border-fg hover:text-canvas transition-surface disabled:opacity-60 whitespace-nowrap"
         >
           {uploading ? `Nahrávam… ${uploadPct ?? 0} %` : "📷 Nahrať fotku"}
         </button>
@@ -945,7 +945,7 @@ function ImageField({
           <button
             type="button"
             onClick={() => onChange("")}
-            className="absolute top-2 right-2 bg-canvas/80 text-fg text-xs px-2.5 py-1.5 hover:bg-red-600 transition-colors"
+            className="absolute top-2 right-2 bg-canvas/80 text-fg text-xs px-2.5 py-1.5 hover:bg-red-600 transition-surface"
           >
             ✕ Odstrániť
           </button>
@@ -1249,7 +1249,7 @@ function WoodForm({
 // text-base na mobile — pri menšom písme iOS Safari automaticky zoomuje
 // do inputu a rozhádže celý viewport
 const inputCls =
-  "w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-colors bg-surface";
+  "w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-surface bg-surface";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -1429,7 +1429,7 @@ function HomepageSettingsPanel({
             return (
               <li
                 key={w.id}
-                className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${checked ? "bg-accent/10" : disabled ? "opacity-40" : "hover:bg-surface"}`}
+                className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-surface ${checked ? "bg-accent/10" : disabled ? "opacity-40" : "hover:bg-surface"}`}
                 onClick={() => !disabled && toggleFeatured(w.id)}
               >
                 <input
@@ -1452,7 +1452,7 @@ function HomepageSettingsPanel({
         {settings.featuredWoodIds.length > 0 && (
           <button
             onClick={() => onChange({ ...settings, featuredWoodIds: [] })}
-            className="mt-2 text-xs text-muted hover:text-red-600 transition-colors"
+            className="mt-2 text-xs text-muted hover:text-red-600 transition-surface"
           >
             Zrušiť výber (použiť automaticky)
           </button>
@@ -1475,7 +1475,7 @@ function HomepageSettingsPanel({
             return (
               <li
                 key={p.id}
-                className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${checked ? "bg-accent/10" : disabled ? "opacity-40" : "hover:bg-surface"}`}
+                className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-surface ${checked ? "bg-accent/10" : disabled ? "opacity-40" : "hover:bg-surface"}`}
                 onClick={() => !disabled && toggleShowcase(p.id)}
               >
                 <input
@@ -1503,7 +1503,7 @@ function HomepageSettingsPanel({
         {(settings.showcaseProductIds ?? []).length > 0 && (
           <button
             onClick={() => onChange({ ...settings, showcaseProductIds: [] })}
-            className="mt-2 text-xs text-muted hover:text-red-600 transition-colors"
+            className="mt-2 text-xs text-muted hover:text-red-600 transition-surface"
           >
             Zrušiť výber (zobraziť všetky)
           </button>
@@ -1526,7 +1526,7 @@ function HomepageSettingsPanel({
               value={settings.about?.badge ?? ""}
               onChange={(e) => onChange({ ...settings, about: { ...(settings.about ?? emptyAbout), badge: e.target.value } })}
               placeholder="O nás"
-              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-colors bg-surface"
+              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-surface bg-surface"
             />
           </div>
           <div>
@@ -1536,7 +1536,7 @@ function HomepageSettingsPanel({
               value={settings.about?.title ?? ""}
               onChange={(e) => onChange({ ...settings, about: { ...(settings.about ?? emptyAbout), title: e.target.value } })}
               placeholder="Remeslo odovzdávané\nz generácie na generáciu"
-              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-colors bg-surface"
+              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-surface bg-surface"
             />
           </div>
           <div>
@@ -1546,7 +1546,7 @@ function HomepageSettingsPanel({
               onChange={(e) => onChange({ ...settings, about: { ...(settings.about ?? emptyAbout), p1: e.target.value } })}
               rows={3}
               placeholder="BeliWood vznikol z lásky k drevu..."
-              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-colors bg-surface resize-none"
+              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-surface bg-surface resize-none"
             />
           </div>
           <div>
@@ -1556,7 +1556,7 @@ function HomepageSettingsPanel({
               onChange={(e) => onChange({ ...settings, about: { ...(settings.about ?? emptyAbout), p2: e.target.value } })}
               rows={3}
               placeholder="Nepoužívame lacné náhradky..."
-              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-colors bg-surface resize-none"
+              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-surface bg-surface resize-none"
             />
           </div>
           <div>
@@ -1566,7 +1566,7 @@ function HomepageSettingsPanel({
               value={settings.about?.link ?? ""}
               onChange={(e) => onChange({ ...settings, about: { ...(settings.about ?? emptyAbout), link: e.target.value } })}
               placeholder="Naša kolekcia →"
-              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-colors bg-surface"
+              className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-surface bg-surface"
             />
           </div>
           <ImageField
@@ -1602,7 +1602,7 @@ function HomepageSettingsPanel({
                   newStats[i] = parseInt(e.target.value) || 0;
                   onChange({ ...settings, stats: newStats });
                 }}
-                className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-colors bg-surface"
+                className="w-full border border-line px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-fg transition-surface bg-surface"
               />
             </div>
           ))}
@@ -1616,7 +1616,7 @@ function HomepageSettingsPanel({
       <button
         onClick={onSave}
         disabled={saving}
-        className="w-full sm:w-auto bg-fg text-canvas px-8 py-3.5 text-sm font-semibold hover:bg-accent-text hover:text-canvas active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full sm:w-auto bg-fg text-canvas px-8 py-3.5 text-sm font-semibold hover:bg-accent-text hover:text-canvas active:scale-[0.99] transition-[transform,opacity,border-color,background-color] disabled:opacity-50 flex items-center justify-center gap-2"
       >
         {saving ? "Ukladám…" : saved ? "✓ Uložené" : "Uložiť nastavenia"}
       </button>
@@ -1689,7 +1689,7 @@ function OrdersPanel({
           <div key={o.id}>
             {/* Hlavička riadku */}
             <div
-              className="flex items-center gap-3 px-4 py-4 cursor-pointer hover:bg-surface transition-colors"
+              className="flex items-center gap-3 px-4 py-4 cursor-pointer hover:bg-surface transition-surface"
               onClick={() => setExpanded(isOpen ? null : o.id)}
             >
               <div className="flex-1 min-w-0">
@@ -1753,20 +1753,20 @@ function OrdersPanel({
                   {next && (
                     <button
                       onClick={() => onStatusChange(o.id, next)}
-                      className="bg-fg text-canvas text-xs font-semibold px-4 py-2 hover:bg-accent-text hover:text-canvas transition-colors"
+                      className="bg-fg text-canvas text-xs font-semibold px-4 py-2 hover:bg-accent-text hover:text-canvas transition-surface"
                     >
                       {STATUS_NEXT_LABEL[o.status]}
                     </button>
                   )}
                   <a
                     href={`mailto:${o.email}`}
-                    className="border border-line text-muted text-xs font-medium px-4 py-2 hover:border-fg hover:text-canvas transition-colors"
+                    className="border border-line text-muted text-xs font-medium px-4 py-2 hover:border-fg hover:text-canvas transition-surface"
                   >
                     Napísať zákazníkovi
                   </a>
                   <button
                     onClick={() => onDelete(o.id)}
-                    className="text-xs text-red-600 border border-red-200 px-4 py-2 hover:bg-red-50 transition-colors ml-auto"
+                    className="text-xs text-red-600 border border-red-200 px-4 py-2 hover:bg-red-50 transition-surface ml-auto"
                   >
                     Vymazať
                   </button>
@@ -1794,7 +1794,7 @@ function TabBtn({
   return (
     <button
       onClick={onClick}
-      className={`px-4 sm:px-5 py-2.5 text-sm font-semibold transition-colors ${
+      className={`px-4 sm:px-5 py-2.5 text-sm font-semibold transition-surface ${
         active ? "bg-fg text-canvas" : "text-muted hover:text-canvas"
       }`}
     >

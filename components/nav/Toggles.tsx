@@ -29,7 +29,7 @@ export function MotionToggle({ t, className = "" }: { t: MotionToggleT; classNam
       role="switch"
       aria-checked={enabled}
       onClick={() => setEnabled(!enabled)}
-      className={`group inline-flex items-center gap-2.5 rounded-full border border-current/30 py-2 pr-2.5 pl-4 text-label transition-colors hover:border-current/70 ${className}`}
+      className={`group inline-flex items-center gap-2.5 rounded-full border border-current/30 py-2 pr-2.5 pl-4 text-label transition-surface hover:border-current/70 ${className}`}
     >
       <span>{t.motion}</span>
       {/* kapsula 30×16 px; guľôčka sa posúva (len transform → plynulé) */}
@@ -89,13 +89,13 @@ export function ThemeToggle({ t, className = "" }: { t: ThemeToggleT; className?
       role="switch"
       aria-checked={light}
       onClick={toggle}
-      className={`inline-flex items-center gap-2 rounded-full border border-current/30 px-4 py-2 text-label transition-colors hover:border-current/70 ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-current/30 px-4 py-2 text-label transition-surface hover:border-current/70 ${className}`}
     >
       {/* krúžok = vzorka témy: plný (svetlá) / obrys (tmavá).
           currentColor → sedí nad fotkou aj na pozadí stránky */}
       <span
         aria-hidden
-        className={`inline-block h-2.5 w-2.5 rounded-full border border-current transition-colors ${light ? "bg-current" : "bg-transparent"}`}
+        className={`inline-block h-2.5 w-2.5 rounded-full border border-current transition-surface ${light ? "bg-current" : "bg-transparent"}`}
       />
       <span>
         <span className="sr-only">{t.theme}: </span>

@@ -153,7 +153,7 @@ export default function HomeClient({
                   </div>
                 </div>
                 <div className="p-5">
-                  <h3 className="mb-2 text-lg font-semibold text-fg transition-colors group-hover:text-accent-text">
+                  <h3 className="mb-2 text-lg font-semibold text-fg transition-surface group-hover:text-accent-text">
                     {w.label}
                   </h3>
                   <p className="mb-4 text-xs text-muted">
@@ -167,7 +167,7 @@ export default function HomeClient({
                     <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted">
                       {dict.labels.states[w.state] ?? w.state}
                       <svg
-                        className="h-3.5 w-3.5 -translate-x-1 text-accent-text opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                        className="h-3.5 w-3.5 -translate-x-1 text-accent-text opacity-0 transition-[transform,opacity,border-color,background-color] duration-300 group-hover:translate-x-0 group-hover:opacity-100"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"

@@ -108,7 +108,7 @@ export default function KolekciaClient({
                 data-speed="auto"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-canvas/95 via-canvas/20 to-transparent" />
-              <div className="absolute inset-0 border border-accent/0 group-hover:border-accent/20 transition-all duration-500" />
+              <div className="absolute inset-0 border border-accent/0 group-hover:border-accent/20 transition-[transform,opacity,border-color,background-color] duration-500" />
 
               <div className="absolute bottom-0 left-0 right-0 p-6 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                 <div className="flex items-center gap-2 mb-2">

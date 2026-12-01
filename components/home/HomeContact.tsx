@@ -72,7 +72,7 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
               <button
                 type="button"
                 onClick={copy}
-                className="rounded-full border border-line px-4 py-2 text-label transition-colors hover:border-fg"
+                className="rounded-full border border-line px-4 py-2 text-label transition-surface hover:border-fg"
               >
                 {state === "copied" ? t.copied : state === "failed" ? t.copyFailed : t.copy}
               </button>

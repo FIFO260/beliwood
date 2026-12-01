@@ -297,15 +297,20 @@ body {
    Atribút <html data-motion> nastavuje hlavičkový skript. Profil
    "reduced" platí pri systémovom „obmedziť pohyb" AJ pri vypnutom
    prepínači Motion — preto pravidlá nestoja len na @media dotaze.
-   Prechody farieb a priehľadnosti ostávajú (nesú význam: hover, fokus),
-   len sa skrátia; pohyb (transform) sa neanimuje. */
+   Prechody plôch a priehľadnosti ostávajú (nesú význam: hover, fokus),
+   len sa skrátia; pohyb (transform) sa neanimuje.
+   OPRAVENÁ CHYBA (2026-12-01, Filip našiel v Chrome): pravidlo predtým
+   pridávalo „color" do prechodov VŠETKÝCH prvkov. Prechod farby textu na
+   odkazoch (<a>) sa v Chrome zasekol na čiernej → v tmavej téme boli
+   odkazy čierne na čiernom. Farba textu sa preto NIKDE neanimuje
+   (ani tu, ani v triede transition-surface nižšie). */
 html[data-motion="reduced"] *,
 html[data-motion="reduced"] *::before,
 html[data-motion="reduced"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.15s !important;
-  transition-property: color, background-color, border-color, opacity, outline-color !important;
+  transition-property: background-color, border-color, opacity, outline-color !important;
   scroll-behavior: auto !important;
 }
 
@@ -366,8 +371,11 @@ html[data-motion="lite"] [data-assemble]:not(.is-assembled) .ch {
 
 
 /* ── Domovská stránka: „Vybrané práce" (components/home/SelectedWorks) ──
-   data-mode="stack" = diela pod sebou (mobil, lite, reduced, bez JS).
-   data-mode="pin"   = pripnutá scéna, diela sa prekrývajú a prepínajú. */
+   data-mode="stack" = páry fotka + názov pod sebou (mobil, lite,
+   reduced, bez JS). data-mode="pin" = pripnutá scéna, jedno dielo na
+   obrazovku, diela sa prekrývajú a prepínajú scrollom. */
+
+/* STACK */
 .works[data-mode="stack"] .works-index,
 .works[data-mode="stack"] .works-counter {
   display: none;
@@ -375,12 +383,28 @@ html[data-motion="lite"] [data-assemble]:not(.is-assembled) .ch {
 .works[data-mode="stack"] .works-list {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--section) * 0.6);
+  gap: clamp(3.5rem, 8vw, 7rem);
   padding-bottom: var(--section);
 }
+/* fotka má pevný pomer strán → názov vedľa nej (počítač) / pod ňou
+   (mobil) je vždy pri SVOJEJ fotke, nič sa neposúva */
+.works[data-mode="stack"] .work-photo {
+  aspect-ratio: 3 / 2;
+}
+@media (min-width: 768px) {
+  /* počítač: názov zarovnaný so spodkom fotky */
+  .works[data-mode="stack"] .work {
+    align-items: end;
+  }
+}
 
+/* PIN */
 .works[data-mode="pin"] .works-stage {
   height: 100svh;
+}
+.works[data-mode="pin"] .works-list {
+  flex: 1 1 auto;
+  min-height: 0; /* flex potomok sa smie zmenšiť pod výšku obsahu */
 }
 .works[data-mode="pin"] .work-number {
   display: none;
@@ -388,6 +412,7 @@ html[data-motion="lite"] [data-assemble]:not(.is-assembled) .ch {
 .works[data-mode="pin"] .work {
   position: absolute;
   inset: 0;
+  align-items: center; /* názov a fotka zvisle vycentrované */
   transition:
     opacity 0.45s var(--curve-out-expo),
     visibility 0.45s;
@@ -395,6 +420,11 @@ html[data-motion="lite"] [data-assemble]:not(.is-assembled) .ch {
 .works[data-mode="pin"] .work[data-active="false"] {
   opacity: 0;
   visibility: hidden;
+}
+/* fotka vyplní výšku scény (bez pevného pomeru strán) */
+.works[data-mode="pin"] .work > div:last-child,
+.works[data-mode="pin"] .work-photo {
+  height: 100%;
 }
 /* fotka aktívneho diela sa odhalí zdola nahor (clip-path) */
 .works[data-mode="pin"] .work .work-photo {
@@ -410,10 +440,10 @@ html[data-motion="lite"] [data-assemble]:not(.is-assembled) .ch {
    bez JS a v reduced sú všetky roky plne viditeľné. */
 html[data-motion="full"] .timeline [data-year-row]:not(.is-current) .tl-year,
 html[data-motion="lite"] .timeline [data-year-row]:not(.is-current) .tl-year {
-  color: var(--muted);
+  opacity: 0.45; /* stlmenie cez priehľadnosť, nie farbu (pozri chybu vyššie) */
 }
 .timeline .tl-year {
-  transition: color 0.4s var(--curve-out-expo);
+  transition: opacity 0.4s var(--curve-out-expo);
 }
 
 /* Hero: ozdobné slovo a sklenená karta — počiatočný (skrytý) stav LEN
@@ -440,19 +470,14 @@ html[data-motion="lite"] [data-enter]:not(.is-entered) {
   }
 }
 
-/* Bod na fotke: krúžok pomaly „dýcha" (len pri pohybe; v reduced ho
-   globálne pravidlo zastaví). Mierka + priehľadnosť, nič iné. */
-html[data-motion="full"] .hotspot-ring {
-  animation: hotspot-breathe 2.4s var(--curve-in-out) infinite;
+/* ── Prechod plôch BEZ farby textu ─────────────────────────────────
+   Náhrada za Tailwind „transition-colors" (ten animuje aj color).
+   Animuje pozadie, okraje a priehľadnosť; farba textu sa pri hoveri
+   zmení okamžite. Dôvod: zaseknutý prechod farby na odkazoch v Chrome
+   (pozri „Profil pohybu" vyššie). */
+@utility transition-surface {
+  transition-property: background-color, border-color, outline-color, opacity, fill, stroke;
+  transition-duration: 200ms;
+  transition-timing-function: var(--curve-out-expo);
 }
-@keyframes hotspot-breathe {
-  0%,
-  100% {
-    transform: scale(0.85);
-    opacity: 0.9;
-  }
-  50% {
-    transform: scale(1.25);
-    opacity: 0.35;
-  }
-}
+

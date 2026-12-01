@@ -60,14 +60,14 @@ export default function ProductCard({
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           )}
-          <div className="absolute inset-0 bg-canvas/0 transition-colors duration-300 group-hover:bg-canvas/10" />
+          <div className="absolute inset-0 bg-canvas/0 transition-surface duration-300 group-hover:bg-canvas/10" />
           <span className="absolute left-3 top-3 bg-canvas/70 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-accent-text backdrop-blur-sm">
             {labels?.categories?.[product.category] ?? product.category}
           </span>
         </div>
 
         <div className="p-5">
-          <h3 className="mb-1 text-lg font-semibold text-fg transition-colors group-hover:text-muted">
+          <h3 className="mb-1 text-lg font-semibold text-fg transition-surface group-hover:text-muted">
             {product.name}
           </h3>
           <p className="mb-4 line-clamp-2 text-sm text-muted">

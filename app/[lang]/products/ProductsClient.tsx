@@ -56,7 +56,7 @@ export default function ProductsClient({
             <button
               key={cat.value}
               onClick={() => setActive(cat.value)}
-              className={`flex-shrink-0 px-5 py-2 text-sm font-medium transition-all duration-300 active:scale-95 ${
+              className={`flex-shrink-0 px-5 py-2 text-sm font-medium transition-[transform,opacity,border-color,background-color] duration-300 active:scale-95 ${
                 active === cat.value
                   ? "bg-fg text-canvas"
                   : "bg-surface border border-line text-muted hover:border-fg hover:text-canvas"

@@ -39,13 +39,13 @@ export default async function SuccessPage({ params }: { params: Promise<{ lang: 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href={`/${lang}/portfolio`}
-            className="inline-flex items-center justify-center gap-2 bg-fg text-canvas px-8 py-4 font-semibold text-sm tracking-wide hover:bg-accent-text transition-colors"
+            className="inline-flex items-center justify-center gap-2 bg-fg text-canvas px-8 py-4 font-semibold text-sm tracking-wide hover:bg-accent-text transition-surface"
           >
             {t.continue}
           </Link>
           <Link
             href={`/${lang}/`}
-            className="inline-flex items-center justify-center border border-line text-fg/70 px-8 py-4 font-medium text-sm hover:border-accent hover:text-accent-text transition-colors"
+            className="inline-flex items-center justify-center border border-line text-fg/70 px-8 py-4 font-medium text-sm hover:border-accent hover:text-accent-text transition-surface"
           >
             {t.home}
           </Link>

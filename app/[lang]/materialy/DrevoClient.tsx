@@ -236,7 +236,7 @@ export default function DrevoClient({
                 {activeCount > 0 && (
                   <button
                     onClick={() => setFilters(defaultFilters)}
-                    className="text-xs text-muted underline underline-offset-2 hover:text-canvas transition-colors"
+                    className="text-xs text-muted underline underline-offset-2 hover:text-canvas transition-surface"
                   >
                     {t.clearAll} ({activeCount})
                   </button>
@@ -253,7 +253,7 @@ export default function DrevoClient({
                         onChange={() => setFilters((f) => ({ ...f, state: value }))}
                         className="accent-accent w-4 h-4"
                       />
-                      <span className="text-sm text-fg group-hover:text-muted transition-colors">
+                      <span className="text-sm text-fg group-hover:text-muted transition-surface">
                         {label}
                       </span>
                     </label>
@@ -272,7 +272,7 @@ export default function DrevoClient({
                           onChange={() => setFilters((f) => ({ ...f, species: toggle(f.species, sp) }))}
                           className="accent-accent w-4 h-4 rounded-none"
                         />
-                        <span className="text-sm text-fg group-hover:text-muted transition-colors flex-1">{labels.species[sp] ?? sp}</span>
+                        <span className="text-sm text-fg group-hover:text-muted transition-surface flex-1">{labels.species[sp] ?? sp}</span>
                         <span className="text-xs text-muted">{count}</span>
                       </label>
                     );
@@ -288,7 +288,7 @@ export default function DrevoClient({
                         <button
                           key={range}
                           onClick={() => setFilters((f) => ({ ...f, thicknessRanges: toggle(f.thicknessRanges, range) }))}
-                          className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                          className={`px-3 py-1.5 text-xs font-semibold border transition-surface ${
                             active
                               ? "bg-fg text-canvas border-fg"
                               : "bg-surface text-muted border-line hover:border-fg hover:text-canvas"
@@ -311,7 +311,7 @@ export default function DrevoClient({
                         onChange={() => setFilters((f) => ({ ...f, surfaces: toggle(f.surfaces, s) }))}
                         className="accent-accent w-4 h-4"
                       />
-                      <span className="text-sm text-fg group-hover:text-muted transition-colors">{labels.surfaces[s] ?? s}</span>
+                      <span className="text-sm text-fg group-hover:text-muted transition-surface">{labels.surfaces[s] ?? s}</span>
                     </label>
                   ))}
                 </FilterBlock>
@@ -329,7 +329,7 @@ export default function DrevoClient({
                           onChange={() => setFilters((f) => ({ ...f, categories: toggle(f.categories, cat) }))}
                           className="accent-accent w-4 h-4 rounded-none"
                         />
-                        <span className="text-sm text-fg group-hover:text-muted transition-colors flex-1">
+                        <span className="text-sm text-fg group-hover:text-muted transition-surface flex-1">
                           {categoryLabels[cat]}
                         </span>
                         <span className="text-xs text-muted">{count}</span>
@@ -354,7 +354,7 @@ export default function DrevoClient({
                         onChange={() => setFilters((f) => ({ ...f, availability: value }))}
                         className="accent-accent w-4 h-4"
                       />
-                      <span className="text-sm text-fg group-hover:text-muted transition-colors">{label}</span>
+                      <span className="text-sm text-fg group-hover:text-muted transition-surface">{label}</span>
                     </label>
                   ))}
                 </FilterBlock>
@@ -398,7 +398,7 @@ export default function DrevoClient({
                 {activeCount > 0 && (
                   <button
                     onClick={() => setFilters(defaultFilters)}
-                    className="text-xs text-muted hover:text-canvas underline underline-offset-2 transition-colors"
+                    className="text-xs text-muted hover:text-canvas underline underline-offset-2 transition-surface"
                   >
                     {t.clearCount}
                   </button>
@@ -411,7 +411,7 @@ export default function DrevoClient({
                   <p className="text-muted text-sm mb-6">{t.noResultsSub}</p>
                   <button
                     onClick={() => setFilters(defaultFilters)}
-                    className="bg-fg text-canvas px-6 py-3 text-sm font-semibold hover:bg-accent-text hover:text-canvas transition-colors"
+                    className="bg-fg text-canvas px-6 py-3 text-sm font-semibold hover:bg-accent-text hover:text-canvas transition-surface"
                   >
                     {t.resetFilters}
                   </button>

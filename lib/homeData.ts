@@ -46,8 +46,6 @@ export interface HomeWork {
    * rozmery ako fotka (inak nesedí). Pole v admine príde vo fáze 4.
    */
   cutout: string | null;
-  /** body na fotke (x, y v %, popis); z adminu vo fáze 4 */
-  hotspots: { x: number; y: number; label: string }[] | null;
   /** true = ukážková fotka len na vývoj (lib/devSamples.ts) → štítok [ukážka] */
   sample: boolean;
 }
@@ -105,7 +103,6 @@ export async function getHomeData(
     category: it.category || null,
     dimensions: null,
     cutout: null,
-    hotspots: null,
     sample: false,
   }));
 
@@ -132,8 +129,7 @@ export async function getHomeData(
       category: null,
       dimensions: null,
       cutout: null,
-      hotspots: null,
-      sample: false,
+        sample: false,
     });
   }
 

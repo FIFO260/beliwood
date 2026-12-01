@@ -114,7 +114,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   //    svetlá fotka by inak „zjedla" svetlé písmo (Filip 2026-12-01)
   //  - inde: sklo z farby pozadia témy
   const glass = overPhoto ? "bg-black/35 backdrop-blur-md" : "bg-canvas/70 backdrop-blur-md";
-  const pill = `rounded-full border px-4 py-2 text-label transition-colors ${glass}`;
+  const pill = `rounded-full border px-4 py-2 text-label transition-surface ${glass}`;
   const pillIdle = overPhoto
     ? "border-on-photo/25 hover:border-on-photo/60"
     : "border-current/30 hover:border-current/70";
@@ -123,7 +123,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-[transform,color] duration-500 ease-out-expo ${
+      className={`fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out-expo ${
         hidden ? "-translate-y-full" : "translate-y-0"
       } ${overPhoto ? "text-on-photo" : "text-fg"}`}
     >

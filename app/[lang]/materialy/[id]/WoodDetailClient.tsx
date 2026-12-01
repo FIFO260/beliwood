@@ -96,9 +96,9 @@ export default function WoodDetailClient({
     <div className="min-h-screen bg-canvas px-6 pb-20 pt-24">
       <div className="mx-auto max-w-[96rem]">
         <nav className="mb-10 flex items-center gap-2 text-sm text-muted">
-          <Link href={`/${lang}/`} className="transition-colors hover:text-canvas">{detailT.home}</Link>
+          <Link href={`/${lang}/`} className="transition-surface hover:text-canvas">{detailT.home}</Link>
           <span>/</span>
-          <Link href={`/${lang}/materialy`} className="transition-colors hover:text-canvas">{navWood}</Link>
+          <Link href={`/${lang}/materialy`} className="transition-surface hover:text-canvas">{navWood}</Link>
           <span>/</span>
           <span className="font-medium text-fg">{wood.label}</span>
         </nav>
@@ -172,7 +172,7 @@ export default function WoodDetailClient({
               <Link
                 href={`/${lang}/checkout`}
                 onClick={handleAdd}
-                className={`flex-1 border-2 border-fg py-4 text-center text-sm font-semibold tracking-wide text-fg transition-colors hover:bg-canvas hover:text-fg ${
+                className={`flex-1 border-2 border-fg py-4 text-center text-sm font-semibold tracking-wide text-fg transition-surface hover:bg-canvas hover:text-fg ${
                   !wood.inStock ? "pointer-events-none opacity-40" : ""
                 }`}
               >
@@ -200,7 +200,7 @@ export default function WoodDetailClient({
                       sizes="(max-width: 1024px) 50vw, 33vw"
                     />
                   </div>
-                  <p className="font-semibold text-fg transition-colors group-hover:text-muted">
+                  <p className="font-semibold text-fg transition-surface group-hover:text-muted">
                     {w.label}
                   </p>
                   {SALES_ENABLED && <p className="mt-1 text-sm text-muted">{w.price} €</p>}

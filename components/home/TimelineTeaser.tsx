@@ -142,7 +142,7 @@ export default function TimelineTeaser({
         <h2 id="timeline-title" className="text-headline font-medium">
           {t.timelineTitle}
         </h2>
-        <Link href={`/${lang}/portfolio`} className="inline-flex w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label transition-colors hover:border-fg">
+        <Link href={`/${lang}/portfolio`} className="inline-flex w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label transition-surface hover:border-fg">
           {t.timelineAll}
           <Arrow />
         </Link>

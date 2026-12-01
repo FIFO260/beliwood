@@ -50,7 +50,7 @@ export default function WoodCard({ wood, t, lang }: Props) {
 
   return (
     <div
-      className={`group flex flex-col border border-line bg-surface transition-all duration-500 hover:-translate-y-1 hover:border-line ${SALES_ENABLED && !wood.inStock ? "opacity-70" : ""}`}
+      className={`group flex flex-col border border-line bg-surface transition-[transform,opacity,border-color,background-color] duration-500 hover:-translate-y-1 hover:border-line ${SALES_ENABLED && !wood.inStock ? "opacity-70" : ""}`}
     >
       {/* Image — klik na detail */}
       <Link
@@ -97,7 +97,7 @@ export default function WoodCard({ wood, t, lang }: Props) {
       {/* Content */}
       <div className="p-5 flex flex-col flex-1">
         <h3 className="font-semibold text-fg text-base mb-3 leading-snug">
-          <Link href={href} className="transition-colors hover:text-muted">
+          <Link href={href} className="transition-surface hover:text-muted">
             {wood.label}
           </Link>
         </h3>
@@ -111,7 +111,7 @@ export default function WoodCard({ wood, t, lang }: Props) {
           <Spec label={t.specSurface} value={t.surfaceLabels[wood.surface] ?? wood.surface} className="col-span-2" />
         </div>
 
-        <Link href={href} className="text-muted text-xs leading-relaxed mb-3 line-clamp-2 block hover:text-canvas transition-colors">
+        <Link href={href} className="text-muted text-xs leading-relaxed mb-3 line-clamp-2 block hover:text-canvas transition-surface">
           {wood.description}
         </Link>
 
@@ -132,7 +132,7 @@ export default function WoodCard({ wood, t, lang }: Props) {
           <button
             onClick={handleAdd}
             disabled={!wood.inStock}
-            className="bg-fg text-canvas text-xs font-semibold px-4 py-2.5 hover:bg-accent-text hover:text-canvas transition-colors disabled:opacity-40 disabled:cursor-not-allowed tracking-wide uppercase"
+            className="bg-fg text-canvas text-xs font-semibold px-4 py-2.5 hover:bg-accent-text hover:text-canvas transition-surface disabled:opacity-40 disabled:cursor-not-allowed tracking-wide uppercase"
           >
             {wood.inStock ? t.addToCart : t.inquire}
           </button>

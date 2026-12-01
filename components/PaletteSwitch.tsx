@@ -51,7 +51,7 @@ export default function PaletteSwitch({ t }: { t: T }) {
       type="button"
       aria-pressed={palette === value}
       onClick={() => set(value)}
-      className={`rounded-full px-3 py-1.5 transition-colors ${
+      className={`rounded-full px-3 py-1.5 transition-surface ${
         palette === value ? "bg-fg text-canvas" : "text-fg hover:bg-fg/10"
       }`}
     >

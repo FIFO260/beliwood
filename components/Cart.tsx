@@ -67,7 +67,7 @@ export default function CartPanel({ t, lang }: { t: CartT; lang: string }) {
           <h2 className="text-xl font-bold text-fg">{t.title}</h2>
           <button
             onClick={closeCart}
-            className="p-2 text-muted hover:text-canvas transition-colors"
+            className="p-2 text-muted hover:text-canvas transition-surface"
             aria-label={t.close}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -116,19 +116,19 @@ export default function CartPanel({ t, lang }: { t: CartT; lang: string }) {
                       <div className="flex items-center border border-line">
                         <button
                           onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                          className="w-8 h-8 flex items-center justify-center text-muted hover:text-canvas transition-colors"
+                          className="w-8 h-8 flex items-center justify-center text-muted hover:text-canvas transition-surface"
                         >−</button>
                         <span className="w-8 h-8 flex items-center justify-center text-sm font-medium text-fg">
                           {item.quantity}
                         </span>
                         <button
                           onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                          className="w-8 h-8 flex items-center justify-center text-muted hover:text-canvas transition-colors"
+                          className="w-8 h-8 flex items-center justify-center text-muted hover:text-canvas transition-surface"
                         >+</button>
                       </div>
                       <button
                         onClick={() => removeItem(item.product.id)}
-                        className="text-xs text-muted hover:text-red-600 transition-colors underline underline-offset-2"
+                        className="text-xs text-muted hover:text-red-600 transition-surface underline underline-offset-2"
                       >
                         {t.remove}
                       </button>
@@ -153,7 +153,7 @@ export default function CartPanel({ t, lang }: { t: CartT; lang: string }) {
             <Link
               href={`/${lang}/checkout`}
               onClick={closeCart}
-              className="block w-full bg-fg text-canvas text-center py-4 font-semibold text-sm tracking-wide hover:bg-accent-text hover:text-canvas transition-colors"
+              className="block w-full bg-fg text-canvas text-center py-4 font-semibold text-sm tracking-wide hover:bg-accent-text hover:text-canvas transition-surface"
             >
               {t.toCheckout}
             </Link>

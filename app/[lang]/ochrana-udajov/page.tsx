@@ -29,7 +29,7 @@ export default async function GdprPage({ params }: { params: Promise<{ lang: str
       <div className="mx-auto max-w-3xl">
         <Link
           href={`/${lang}/`}
-          className="mb-10 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent-text"
+          className="mb-10 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-muted transition-surface hover:text-accent-text"
         >
           ← BeliWood
         </Link>

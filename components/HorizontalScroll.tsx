@@ -76,7 +76,7 @@ function CardContent({
           </span>
         </div>
       </div>
-      <div className="absolute inset-0 border border-accent/0 transition-all duration-500 group-hover:border-accent/30" />
+      <div className="absolute inset-0 border border-accent/0 transition-[transform,opacity,border-color,background-color] duration-500 group-hover:border-accent/30" />
     </Link>
   );
 }

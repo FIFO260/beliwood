@@ -277,9 +277,6 @@
     "copied": "Skopírované",
     "copyFailed": "Skopíruj ručne",
     "heroScript": "masív",
-    "heroSide1": "Masív",
-    "heroSide2": "Ručná práca",
-    "heroSide3": "Kresba dreva",
     "heroText1": "Nábytok a predmety z masívneho dreva, vyrobené ručne jedným človekom.",
     "heroText2": "Každý kus je ukázaný zblízka: kresba, spoje a hrany.",
     "cardTitle": "O diele na fotke",
@@ -288,10 +285,6 @@
     "cardSize": "Rozmery",
     "cardCategory": "Kategória",
     "heroView": "Zobraziť prácu",
-    "hotspotsLabel": "Detaily na fotke",
-    "hsGrain": "Kresba",
-    "hsJoint": "Spoj",
-    "hsEdge": "Hrana",
     "sample": "ukážka",
     "aboutPhotoSampleAlt": "Ukážkový portrét (nie je to Matej)"
   }

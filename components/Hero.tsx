@@ -151,7 +151,7 @@ export default function Hero({ t, lang }: { t: HeroT; lang: string }) {
               </Link>
               <Link
                 href={`/${lang}/portfolio`}
-                className="link-line inline-flex items-center gap-2 py-2 text-sm font-medium tracking-wide text-fg/80 transition-colors hover:text-accent-text"
+                className="link-line inline-flex items-center gap-2 py-2 text-sm font-medium tracking-wide text-fg/80 transition-surface hover:text-accent-text"
               >
                 {t.ctaFurniture}
               </Link>
