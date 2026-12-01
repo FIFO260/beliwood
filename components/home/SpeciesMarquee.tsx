@@ -105,7 +105,7 @@ export default function SpeciesMarquee({
       <Link
         href={href}
         aria-label={`${label}: ${species.join(", ")}`}
-        className="group block py-6 text-display font-medium whitespace-nowrap transition-colors hover:text-accent-text md:py-10"
+        className="group block py-6 text-display font-medium whitespace-nowrap text-fg transition-colors hover:text-accent-text md:py-10"
       >
         <span ref={rowRef} className="flex w-max will-change-transform">
           <Track species={list} hidden />

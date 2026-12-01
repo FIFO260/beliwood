@@ -20,8 +20,26 @@ import {
   currentProfile,
   detectProfile,
   probeLowFps,
+  readPref,
+  weakReasons,
   writePref,
 } from "@/lib/motion";
+
+/** Len pri vývoji: vypíše do konzoly, prečo vyšiel daný profil. */
+function logProfile(where: string, extra?: string) {
+  if (process.env.NODE_ENV !== "development") return;
+  const reasons = weakReasons();
+  const osReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  console.info(
+    `[pohyb] ${where}: profil "${currentProfile()}"`,
+    {
+      volbaMotion: readPref() ?? "auto",
+      systemObmedzitPohyb: osReduce,
+      slabeZariadenie: reasons.length ? reasons : "nie",
+      ...(extra ? { meranie: extra } : {}),
+    },
+  );
+}
 import { gsap, ScrollTrigger, setupGsap } from "./gsap";
 
 interface MotionContextValue {
@@ -85,21 +103,36 @@ export default function MotionProvider({ children }: { children: React.ReactNode
   useEffect(() => {
     setupGsap();
 
-    // 1) jednorazové meranie FPS (len ak by sme bežali naplno)
+    logProfile("štart");
+
+    // 1) jednorazové meranie FPS (len ak by sme bežali naplno a len
+    //    vo viditeľnej karte — inak počká, kým sa karta ukáže)
     let cancelled = false;
     let measured = false;
     try {
-      measured = window.sessionStorage.getItem(FPS_KEY) !== null;
+      // staré hodnoty "1"/"0" (pred opravou merania) sa neberú do úvahy
+      const v = window.sessionStorage.getItem(FPS_KEY);
+      measured = v === "low" || v === "ok";
     } catch {}
-    if (!measured && currentProfile() === "full") {
-      probeLowFps().then((low) => {
-        if (cancelled) return;
+    const measure = () => {
+      if (cancelled || measured || currentProfile() !== "full") return;
+      probeLowFps().then((res) => {
+        if (cancelled || !res) return; // neférové meranie → skúsi sa neskôr
+        measured = true;
+        // zapamätá sa len výsledok z férového merania
         try {
-          window.sessionStorage.setItem(FPS_KEY, low ? "1" : "0");
+          window.sessionStorage.setItem(FPS_KEY, res.low ? "low" : "ok");
         } catch {}
-        if (low) apply(detectProfile());
+        if (res.low) apply(detectProfile());
+        logProfile("po meraní FPS", `${res.fps} snímok/s${res.low ? " → lite" : ""}`);
       });
-    }
+    };
+    measure();
+    const onVisible = () => {
+      if (!document.hidden) measure();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
 
     // 2) sleduj zmeny prostredia: systémové „obmedziť pohyb",
     //    typ ukazovateľa (pripojená myš / tablet), šírka okna
@@ -110,18 +143,24 @@ export default function MotionProvider({ children }: { children: React.ReactNode
     ];
     const onChange = () => {
       const next = detectProfile();
-      if (next !== currentProfile()) apply(next);
+      if (next !== currentProfile()) {
+        apply(next);
+        logProfile("zmena prostredia");
+      }
     };
     queries.forEach((q) => q.addEventListener("change", onChange));
     return () => {
       cancelled = true;
       queries.forEach((q) => q.removeEventListener("change", onChange));
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
     };
   }, []);
 
   const setEnabled = useCallback((on: boolean) => {
     writePref(on ? "on" : "off");
     apply(detectProfile());
+    logProfile("prepínač Pohyb");
   }, []);
 
   const value = useMemo(

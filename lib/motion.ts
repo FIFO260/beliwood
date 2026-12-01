@@ -20,8 +20,13 @@
 //      len "lite" (zapnutie nikdy nevynúti ťažké efekty na slabom HW).
 //   3. Bez voľby: systém „prefers-reduced-motion" → reduced.
 //   4. Inak: slabé zariadenie → lite, ostatné → full.
-//   5. Po načítaní ešte krátke meranie FPS (~0,5 s): ak prehliadač
-//      nestíha (< 45 snímok/s), full sa zníži na lite.
+//   5. Po načítaní ešte krátke meranie FPS (~0,8 s, LEN vo viditeľnej
+//      karte): ak prehliadač naozaj nestíha (< 30 snímok/s), full sa
+//      zníži na lite.
+//      OPRAVA 2026-12-01: pôvodne sa meralo aj v karte na pozadí
+//      (prehliadač tam rAF brzdí na ~1 snímku/s) s prísnym prahom 45 a
+//      výsledok „slabé" sa zapamätal na celú návštevu → na rýchlom Macu
+//      vyšiel profil lite a pripnuté „Vybrané práce" sa nespustili.
 //
 // Profil sa zapisuje na <html data-motion="…">. CSS aj JS ho čítajú
 // odtiaľ. Bez JavaScriptu atribút chýba → žiadne skryté počiatočné
@@ -86,6 +91,27 @@ export function writePref(pref: Exclude<MotionPref, null>) {
   }
 }
 
+/** Prečo je zariadenie „slabé" — zoznam dôvodov (prázdny = nie je). */
+export function weakReasons(): string[] {
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  let lowFps = false;
+  try {
+    // "low" (od 2026-12-01; staré "1" z prísneho merania sa ignoruje)
+    lowFps = window.sessionStorage.getItem(FPS_KEY) === "low";
+  } catch {}
+  const r: string[] = [];
+  if (window.matchMedia("(pointer: coarse)").matches) r.push("dotyk (pointer: coarse)");
+  if (window.innerWidth < 768) r.push(`úzke okno (${window.innerWidth} px < 768)`);
+  if ((nav.hardwareConcurrency ?? 8) <= 4) r.push(`málo jadier (${nav.hardwareConcurrency})`);
+  if ((nav.deviceMemory ?? 8) <= 4) r.push(`málo pamäte (${nav.deviceMemory} GB)`);
+  if (nav.connection?.saveData === true) r.push("šetrenie dát");
+  if (lowFps) r.push("nízke FPS pri meraní");
+  return r;
+}
+
 /**
  * Je zariadenie „slabé"? Každý signál osobitne:
  *  - (pointer: coarse)     dotyk — bez myši nemá zmysel víriaca fotka,
@@ -97,22 +123,7 @@ export function writePref(pref: Exclude<MotionPref, null>) {
  *  - sessionStorage FPS    predchádzajúce meranie vyšlo nízke
  */
 export function detectWeak(): boolean {
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    connection?: { saveData?: boolean };
-  };
-  let lowFps = false;
-  try {
-    lowFps = window.sessionStorage.getItem(FPS_KEY) === "1";
-  } catch {}
-  return (
-    window.matchMedia("(pointer: coarse)").matches ||
-    window.innerWidth < 768 ||
-    (nav.hardwareConcurrency ?? 8) <= 4 ||
-    (nav.deviceMemory ?? 8) <= 4 ||
-    nav.connection?.saveData === true ||
-    lowFps
-  );
+  return weakReasons().length > 0;
 }
 
 /** Profil z aktuálneho stavu prehliadača. */
@@ -132,18 +143,30 @@ export function currentProfile(): MotionProfile {
 }
 
 /**
- * Krátke meranie FPS: počíta snímky ~500 ms cez requestAnimationFrame.
- * Volá sa raz za návštevu (výsledok v sessionStorage). Vráti true, ak
- * prehliadač nestíha — vtedy sa full zníži na lite.
+ * Meranie FPS: počíta snímky cez requestAnimationFrame.
+ *  - LEN keď je karta viditeľná a okno má fokus — na pozadí prehliadač
+ *    rAF zámerne brzdí a meranie by klamalo,
+ *  - prvých ~150 ms vynechá (štart stránky, načítanie písma),
+ *  - prah 30 snímok/s (pod tým naozaj seká; 45 bolo príliš prísne).
+ * Vráti { low, fps } alebo null, ak sa meranie nedalo spraviť férovo
+ * (karta skrytá / stratila fokus) — vtedy sa nič nezapamätá.
  */
-export function probeLowFps(durationMs = 500): Promise<boolean> {
+export function probeLowFps(durationMs = 800): Promise<{ low: boolean; fps: number } | null> {
   return new Promise((resolve) => {
+    if (document.hidden || !document.hasFocus()) return resolve(null);
     let frames = 0;
-    const t0 = performance.now();
+    let t0 = 0;
+    const warmup = performance.now() + 150;
     const tick = (t: number) => {
+      if (document.hidden) return resolve(null); // karta medzitým skrytá
+      if (t < warmup) return void requestAnimationFrame(tick);
+      if (!t0) t0 = t;
       frames++;
       if (t - t0 < durationMs) requestAnimationFrame(tick);
-      else resolve((frames * 1000) / (t - t0) < 45);
+      else {
+        const fps = (frames * 1000) / (t - t0);
+        resolve({ low: fps < 30, fps: Math.round(fps) });
+      }
     };
     requestAnimationFrame(tick);
   });
@@ -162,4 +185,4 @@ export function probeLowFps(durationMs = 500): Promise<boolean> {
  * CSP: inline skript dnes povoľuje 'unsafe-inline'. Vo fáze 6 ho
  * nahradíme nonce alebo SHA-256 hashom (docs/plans/faza-2.md §10).
  */
-export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(localStorage.getItem("${PALETTE_KEY}")==="original")d.setAttribute("data-palette","original")}catch(e){}var p=null;try{p=localStorage.getItem("${MOTION_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("motion");if(q==="on"||q==="off")p=q;var m=window.matchMedia,n=navigator,f=false;try{f=sessionStorage.getItem("${FPS_KEY}")==="1"}catch(e){}var w=m("(pointer: coarse)").matches||innerWidth<768||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||(n.connection&&n.connection.saveData===true)||f;var r=m("(prefers-reduced-motion: reduce)").matches;d.setAttribute("data-motion",p==="off"||(p!=="on"&&r)?"reduced":w?"lite":"full")})()`;
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(localStorage.getItem("${PALETTE_KEY}")==="original")d.setAttribute("data-palette","original")}catch(e){}var p=null;try{p=localStorage.getItem("${MOTION_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("motion");if(q==="on"||q==="off")p=q;var m=window.matchMedia,n=navigator,f=false;try{f=sessionStorage.getItem("${FPS_KEY}")==="low"}catch(e){}var w=m("(pointer: coarse)").matches||innerWidth<768||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||(n.connection&&n.connection.saveData===true)||f;var r=m("(prefers-reduced-motion: reduce)").matches;d.setAttribute("data-motion",p==="off"||(p!=="on"&&r)?"reduced":w?"lite":"full")})()`;

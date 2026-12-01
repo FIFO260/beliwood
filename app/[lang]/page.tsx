@@ -49,13 +49,20 @@ export default async function HomePage({
     typeof heroVariant === "string" ? heroVariant : undefined,
   );
   const s = dict.scenes;
+  // Druhy dreva v pási: preložené (labels.species: Dub → Oak …).
+  // V `next dev` pri malej DB (napr. len „Dub bahenný") celý zoznam zo
+  // slovníka, aby bolo vidieť, ako pás pôsobí.
+  const speciesLabels: Record<string, string> = dict.labels.species;
+  const speciesKeys =
+    DEV_SAMPLES && species.length < 4 ? Object.keys(speciesLabels) : species;
+  const speciesNames = speciesKeys.map((k) => speciesLabels[k] ?? k);
   const soon = dict.ui.soon;
 
   return (
     <>
       <HomeHero t={s} work={hero} soonLabel={soon} nextId="uvod" lang={lang} />
       <HomeIntro id="uvod" text={s.intro} />
-      <SpeciesMarquee species={species} href={`/${lang}/materialy`} label={s.speciesLabel} />
+      <SpeciesMarquee species={speciesNames} href={`/${lang}/materialy`} label={s.speciesLabel} />
       <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />
       <TimelineTeaser groups={timeline} lang={lang} t={s} soonLabel={soon} />
       <HomeAbout t={s} text={dict.home.aboutP1} lang={lang} soonLabel={soon} portrait={portrait} />

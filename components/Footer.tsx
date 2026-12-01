@@ -21,10 +21,10 @@ export default function Footer({ t, lang }: { t: FooterT; lang: string }) {
     <footer className="border-t border-line px-gutter py-6 text-label text-muted">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <span>© {new Date().getFullYear()} BELIWOOD</span>
-        <Link href={`/${lang}/ochrana-udajov`} className="transition-colors hover:text-fg">
+        <Link href={`/${lang}/ochrana-udajov`} className="text-muted transition-colors hover:text-fg">
           {t.privacy}
         </Link>
-        <a href="mailto:info@beliwood.sk" className="transition-colors hover:text-fg">
+        <a href="mailto:info@beliwood.sk" className="text-muted transition-colors hover:text-fg">
           info@beliwood.sk
         </a>
       </div>

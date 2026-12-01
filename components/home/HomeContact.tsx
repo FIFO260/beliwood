@@ -64,7 +64,7 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
           <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-6 py-4">
             <dt className="text-label text-muted">{t.contactEmail}</dt>
             <dd className="min-w-0">
-              <a href={`mailto:${EMAIL}`} className="link-line truncate text-body select-all">
+              <a href={`mailto:${EMAIL}`} className="link-line truncate text-body text-fg select-all">
                 {EMAIL}
               </a>
             </dd>

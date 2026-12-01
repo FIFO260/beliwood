@@ -8,7 +8,7 @@ Výnimka z CLAUDE.md (Filip, 2026-12-01): kvalitné fotky s voľnou licenciou sm
 - Vybrané sú detaily a textúry dreva, nie hotový nábytok, aby si ich nikto nepomýlil s Filipovou tvorbou.
 - Zdroj: Wikimedia Commons (oficiálne API), **len licencie CC0 alebo Public domain**. Fotky so značkou „(Unsplash)“ sú zrkadlá z Unsplash z obdobia, keď Unsplash zverejňoval pod CC0.
 - Suar: voľne licencovaná fotka sa nenašla → ostáva `[čoskoro]`.
-- **Hero (od 2026-12-01):** hojdacie kreslo — výrez 16:9 z pôvodnej fotky a **vyrezaný predmet** (PNG, rovnaký rozmer) pre efekt hĺbky. Výrez urobený lokálne nástrojom Apple Vision (predmet nájdený na zosvetlenej kópii, maska použitá na originál). Pôvodný peň ostáva ako náhrada: na domovskej stránke v `next dev` pridaj do adresy `?hero=pen`.
+- **Hero (od 2026-12-01):** hojdacie kreslo — výrez 16:9 z pôvodnej fotky a **vyrezaný predmet** (PNG, rovnaký rozmer) pre efekt hĺbky. Výrez urobený lokálne nástrojom Apple Vision (predmet nájdený na zosvetlenej kópii, maska použitá na originál; 2026-12-01 okraj masky zmrštený o 3 px a zmäkčený o 1,2 px kvôli tmavému „halo“). Porovnanie: `?hero=chair` (kreslo), `?hero=pen` (peň). Pôvodný peň ostáva ako náhrada: na domovskej stránke v `next dev` pridaj do adresy `?hero=pen`.
 - **Portrét v scéne „Ahoj, som Matej."** je náhodný človek fotený zozadu (nedá sa identifikovať). **Nie je to Matej**; má štítok `[ukážka]` a alt „Ukážkový portrét (nie je to Matej)".
 
 Stiahnuté 2026-12-01 (náhľady Wikimedia v šírke 960–1920 px).

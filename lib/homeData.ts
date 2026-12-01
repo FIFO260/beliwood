@@ -88,7 +88,7 @@ async function safe<T>(fn: () => Promise<T>, fallback: T, label: string): Promis
  */
 export async function getHomeData(
   placeholderName: string,
-  /** len vývoj: "pen" = náhradná fotka pre hero (adresa ?hero=pen) */
+  /** len vývoj: ?hero=pen = peň, ?hero=chair = kreslo (porovnanie) */
   heroVariant?: string,
 ): Promise<HomeData> {
   const [items, woods] = await Promise.all([

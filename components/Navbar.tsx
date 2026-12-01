@@ -109,10 +109,15 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Pilulka: nad fotkou priehľadná, inde matné sklo z farby pozadia
-  const glass = overPhoto ? "" : "bg-canvas/70 backdrop-blur-md";
+  // Pilulka = matné sklo, aby bola čitateľná nad AKOUKOĽVEK fotkou:
+  //  - nad fotkou: tmavé priesvitné sklo + svetlý text (--on-photo);
+  //    svetlá fotka by inak „zjedla" svetlé písmo (Filip 2026-12-01)
+  //  - inde: sklo z farby pozadia témy
+  const glass = overPhoto ? "bg-black/35 backdrop-blur-md" : "bg-canvas/70 backdrop-blur-md";
   const pill = `rounded-full border px-4 py-2 text-label transition-colors ${glass}`;
-  const pillIdle = "border-current/30 hover:border-current/70";
+  const pillIdle = overPhoto
+    ? "border-on-photo/25 hover:border-on-photo/60"
+    : "border-current/30 hover:border-current/70";
   // aktuálna stránka = plná pilulka (nad fotkou svetlá s tmavým textom)
   const pillActive = overPhoto ? "border-on-photo bg-on-photo text-black" : "border-fg bg-fg text-canvas";
 
@@ -145,10 +150,11 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
         </ul>
 
         {/* ── stred: logo ── */}
+        {/* logo tiež ako sklenená pilulka (aj na mobile) — čitateľné nad fotkou */}
         <Link
           href={`/${lang}`}
           aria-label={ui.home}
-          className="text-label font-medium tracking-[0.08em] lg:absolute lg:left-1/2 lg:-translate-x-1/2"
+          className={`rounded-full px-4 py-2 text-label font-medium tracking-[0.08em] lg:absolute lg:left-1/2 lg:-translate-x-1/2 ${glass}`}
         >
           BELIWOOD
         </Link>
