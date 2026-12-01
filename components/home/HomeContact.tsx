@@ -16,8 +16,10 @@
 // Výsledok oznámi aj čítačke (aria-live).
 // ============================================================
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import StirCanvas from "@/components/fx/StirCanvas";
+import { useMotion } from "@/components/fx/MotionProvider";
+import { gsap, setupGsap } from "@/components/fx/gsap";
 
 const EMAIL = "info@beliwood.sk";
 
@@ -34,6 +36,46 @@ interface ContactT {
 
 export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const ref = useRef<HTMLElement>(null);
+  const { profile } = useMotion();
+
+  // Pohyb (len full): „Napíš" prichádza zľava, „mi." sprava — presne
+  // podľa scrollu (scrub); potom sa zdola vynorí riadok s e-mailom.
+  // lite: jednoduché prelínanie. reduced / bez JS: všetko hneď viditeľné.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || profile === "reduced") return;
+    setupGsap();
+    const ctx = gsap.context(() => {
+      const box = root.querySelector("[data-contact-box]");
+      if (profile === "lite") {
+        gsap.from(["[data-contact-line]", box], {
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          clearProps: "opacity",
+          scrollTrigger: { trigger: root, start: "top 75%", once: true },
+        });
+        return;
+      }
+      const slide = { trigger: root, start: "top bottom", end: "top 20%", scrub: 0.7, invalidateOnRefresh: true };
+      gsap.fromTo("[data-contact-line='1']", { x: () => -window.innerWidth * 0.45 }, { x: 0, ease: "power2.out", scrollTrigger: slide });
+      gsap.fromTo("[data-contact-line='2']", { x: () => window.innerWidth * 0.45 }, { x: 0, ease: "power2.out", scrollTrigger: slide });
+      gsap.fromTo(
+        box,
+        { opacity: 0, y: 36 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          ease: "beli-out",
+          clearProps: "opacity,transform",
+          scrollTrigger: { trigger: box, start: "top 88%", once: true },
+        },
+      );
+    }, root);
+    return () => ctx.revert();
+  }, [profile]);
 
   const copy = async () => {
     try {
@@ -47,6 +89,7 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
 
   return (
     <section
+      ref={ref}
       id={id}
       aria-labelledby="contact-title"
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-gutter pt-[calc(var(--nav-h)+3rem)] pb-10"
@@ -55,11 +98,15 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
       <StirCanvas mode="field" toneVar="--muted" alpha={0.14} />
 
       <h2 id="contact-title" className="pointer-events-none relative text-giant font-medium">
-        <span className="block">{t.contactLine1}</span>
-        <span className="block text-right">{t.contactLine2}</span>
+        <span data-contact-line="1" className="block">
+          {t.contactLine1}
+        </span>
+        <span data-contact-line="2" className="block text-right">
+          {t.contactLine2}
+        </span>
       </h2>
 
-      <div className="relative mt-16 ml-auto w-full max-w-xl">
+      <div data-contact-box className="relative mt-16 ml-auto w-full max-w-xl">
         <dl className="rounded-md border border-line px-5">
           <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-6 py-4">
             <dt className="text-label text-muted">{t.contactEmail}</dt>
@@ -72,7 +119,7 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
               <button
                 type="button"
                 onClick={copy}
-                className="rounded-full border border-line px-4 py-2 text-label transition-surface hover:border-fg"
+                className="copy-btn rounded-full border border-line px-4 py-2 text-label transition-surface hover:border-fg"
               >
                 {state === "copied" ? t.copied : state === "failed" ? t.copyFailed : t.copy}
               </button>

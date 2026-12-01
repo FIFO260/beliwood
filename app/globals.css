@@ -182,9 +182,14 @@ a {
   text-decoration: inherit;
 }
 
+/* Vodorovné pretečenie (Filip 2026-12-01: stránka sa posúvala do boku,
+   keď BELI / WOOD odchádzali za okraj). „clip" — na rozdiel od „hidden"
+   — z prvku nerobí posuvný kontajner, takže sa nedá posunúť ani
+   programovo (fokus, scrollIntoView), ani touchpadom. */
 html,
-body {
-  overflow-x: hidden;
+body,
+#smooth-content {
+  overflow-x: clip;
 }
 
 body {
@@ -460,6 +465,10 @@ html[data-motion="lite"] .timeline [data-year-row]:not(.is-current) .tl-year {
 .timeline .tl-year {
   transition: opacity 0.4s var(--curve-out-expo);
 }
+/* aktuálny rok ukazuje štítok pri štvorčeku → rok v riadku sa skryje */
+html[data-motion="full"] .timeline [data-year-row].is-current .tl-year {
+  opacity: 0;
+}
 
 /* Hero: ozdobné slovo a sklenená karta — počiatočný (skrytý) stav LEN
    pri pohybe, s poistkou ako pri skladaní písmen (keby JS zlyhal,
@@ -545,5 +554,22 @@ html[data-motion="lite"] [data-enter]:not(.is-entered) {
   }
   html[data-motion="full"] .timeline .tl-item:hover .tl-caption {
     opacity: 1;
+  }
+}
+
+/* Kontakt: tlačidlo Kopírovať pri hoveri jemne „pulzuje" (len full +
+   myš). Len transform a okraj; v reduced ho vypne globálne pravidlo. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="full"] .copy-btn:hover {
+    animation: copy-pulse 1.6s var(--curve-in-out) infinite;
+  }
+}
+@keyframes copy-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
   }
 }

@@ -8,8 +8,10 @@
 //  - tenká zvislá LINKA v strede; malý ŠTVOREC putuje po nej podľa
 //    scrollu a časť linky NAD ním je jasnejšia (progres),
 //  - aktuálny ROK je jasný, ostatné tlmené (plynulé prepínanie),
-//  - fotky v „schodíkovej" MOZAIKE: dotýkajú sa linky (a tým aj seba)
-//    rohmi, rôzne veľkosti, striedavo vľavo / vpravo,
+//  - fotky striedavo vľavo / vpravo v rôznych veľkostiach, „schodíky";
+//    od linky aj od seba majú voľný priestor (Filip 2026-12-01: tesné
+//    lepenie na linku pôsobilo preplnene),
+//  - aktuálny rok putuje vedľa štvorčeka (nikdy pod navigáciou),
 //  - ešte nedosiahnutá fotka je TMAVOSIVÁ PLOCHA a pri scrolle sa do nej
 //    fotka ODHALÍ ZHORA NADOL,
 //  - HOVER: ostatné fotky stmavnú, hovernutá sa jemne zmenší a VEDĽA
@@ -108,6 +110,7 @@ export default function TimelineTeaser({
   const bodyRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
+  const yearRef = useRef<HTMLSpanElement>(null);
   const { profile } = useMotion();
 
   useEffect(() => {
@@ -132,7 +135,11 @@ export default function TimelineTeaser({
             end: "bottom 60%",
             toggleClass: { targets: row, className: "is-current" },
             onToggle: (self) => {
-              if (self.isActive) dot.style.setProperty("--dot", row.dataset.tone || "var(--fg)");
+              if (!self.isActive) return;
+              dot.style.setProperty("--dot", row.dataset.tone || "var(--fg)");
+              // aktuálny rok cestuje VEDĽA štvorčeka (ten je vždy na 60 %
+              // výšky okna → nikdy pod navigáciou)
+              if (yearRef.current) yearRef.current.textContent = row.dataset.year ?? "";
             },
           },
         });
@@ -185,15 +192,22 @@ export default function TimelineTeaser({
           ref={dotRef}
           aria-hidden
           className="absolute top-0 left-[5px] z-10 h-2 w-2 -translate-x-1/2 rounded-[2px] bg-[var(--dot,var(--fg))] md:left-1/2"
-        />
+        >
+          {/* aktuálny rok vedľa štvorčeka (vypĺňa ho JS len vo full) */}
+          <span
+            ref={yearRef}
+            className="tl-dot-year absolute top-1/2 left-4 -translate-y-1/2 rounded-full bg-canvas/80 px-2.5 py-0.5 text-label whitespace-nowrap text-fg tabular-nums backdrop-blur-md empty:hidden"
+          />
+        </span>
 
-        <ol className="relative flex flex-col gap-12 md:gap-0">
+        <ol className="relative flex flex-col gap-14 md:gap-28">
           {groups.map((g, gi) => (
             <li
               // rok + poradie: skupín bez roku ([čoskoro]) môže byť viac,
               // samotný rok alebo „soon" by nebol jedinečný kľúč
               key={`${g.year ?? "soon"}-${gi}`}
               data-year-row
+              data-year={g.year ?? `[${soonLabel}]`}
               data-tone={g.works[0]?.tone ?? undefined}
               className="relative grid gap-6 pl-8 md:grid-cols-2 md:gap-0 md:pt-16 md:pl-0"
             >
@@ -207,9 +221,12 @@ export default function TimelineTeaser({
                 return (
                   <div
                     key={w.id ?? `${gi}-${wi}`}
-                    className={`md:row-start-1 ${left ? "md:col-start-1" : "md:col-start-2"} ${
+                    className={`md:row-start-1 ${
+                      // 5 rem od stredovej linky → fotky sa linky ani seba nedotýkajú
+                      left ? "md:col-start-1 md:pr-20" : "md:col-start-2 md:pl-20"
+                    } ${
                       // druhá fotka v skupine je posunutá nižšie → „schodík"
-                      wi === 1 ? "md:mt-[18%]" : ""
+                      wi === 1 ? "md:mt-[30%]" : ""
                     }`}
                   >
                     <Item
