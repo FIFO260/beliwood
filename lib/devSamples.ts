@@ -23,18 +23,21 @@ export const DEV_SAMPLES = process.env.NODE_ENV === "development";
 const DIR = "/dev-ukazky";
 
 /**
- * Fotka pre hero: hojdacie kreslo v tmavom podkroví (výrez 16:9 z
- * pôvodnej fotky, aby bol predmet väčší) + VYREZANÝ PREDMET (PNG
- * s priehľadným pozadím, ROVNAKÝ rozmer 2560×1440) pre efekt hĺbky —
- * opierka kresla prekryje spodok obrieho BELIWOOD.
- * Výrez vyrobený nástrojom Apple Vision (scratchpad/ukazky-tools/
- * cutout.swift): predmet sa našiel na zosvetlenej kópii, maska sa
- * použila na pôvodnú fotku.
+ * Ukážky pre hero. Každá má fotku a voliteľne VYREZANÝ PREDMET (PNG
+ * s priehľadným pozadím v ROVNAKOM rozmere 2560×1440 a na rovnakom
+ * mieste) — vrstva nad obrím BELIWOOD = efekt hĺbky (JAPAN/TERRA).
+ *  - "bowl"  (predvolená): orechová misa na tmavom pozadí. Predmet
+ *            vyrezaný (Apple Vision), položený na takmer čierne pozadie
+ *            s mäkkým teplým svetlom a tieňom (ukazky-tools/compose.swift).
+ *            Horný okraj misy prekryje spodok písmen.
+ *  - "chair" (?hero=chair): hojdacie kreslo v tmavom podkroví + výrez.
+ *  - "pen"   (?hero=pen): tmavý peň s letokruhmi, bez výrezu.
  */
-export const SAMPLE_HERO = `${DIR}/hero-stolicka.jpg`;
-export const SAMPLE_HERO_CUTOUT = `${DIR}/hero-stolicka-vyrez.png`;
-/** Náhradná fotka pre hero (tmavý peň s letokruhmi) — v adrese ?hero=pen */
-export const SAMPLE_HERO_ALT = `${DIR}/hero-pen.jpg`;
+export const SAMPLE_HEROES: Record<string, { img: string; cutout: string | null }> = {
+  bowl: { img: `${DIR}/hero-misa.jpg`, cutout: `${DIR}/hero-misa-vyrez.png` },
+  chair: { img: `${DIR}/hero-stolicka.jpg`, cutout: `${DIR}/hero-stolicka-vyrez.png` },
+  pen: { img: `${DIR}/hero-pen.jpg`, cutout: null },
+};
 
 /** Portrét pre scénu „Ahoj, som Matej." — náhodný človek ZOZADU (nedá
  *  sa identifikovať a nik ho nepovažuje za Mateja), štítok [ukážka]. */

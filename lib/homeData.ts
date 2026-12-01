@@ -20,9 +20,7 @@ import { getPortfolioItems, getWoodProducts } from "./db";
 import { isPlaceholder } from "./placeholder";
 import {
   DEV_SAMPLES,
-  SAMPLE_HERO,
-  SAMPLE_HERO_ALT,
-  SAMPLE_HERO_CUTOUT,
+  SAMPLE_HEROES,
   SAMPLE_PORTRAIT,
   SAMPLE_TIMELINE,
   SAMPLE_WORKS,
@@ -161,12 +159,11 @@ export async function getHomeData(
   const withSample = (w: HomeWork, img: string): HomeWork =>
     !DEV_SAMPLES || w.img ? w : { ...w, img, sample: true };
 
-  // Hero: v dev kreslo s vyrezaným predmetom (efekt hĺbky); ?hero=pen
-  // ukáže náhradnú fotku peňa (bez výrezu).
-  const alt = heroVariant === "pen";
-  const heroBase = withSample(works[0], alt ? SAMPLE_HERO_ALT : SAMPLE_HERO);
-  const hero: HomeWork =
-    heroBase.sample && !alt ? { ...heroBase, cutout: SAMPLE_HERO_CUTOUT } : heroBase;
+  // Hero: v dev ukážka s vyrezaným predmetom (efekt hĺbky); variant
+  // podľa adresy ?hero=bowl|chair|pen (predvolená misa).
+  const variant = SAMPLE_HEROES[heroVariant ?? ""] ?? SAMPLE_HEROES.bowl;
+  const heroBase = withSample(works[0], variant.img);
+  const hero: HomeWork = heroBase.sample ? { ...heroBase, cutout: variant.cutout } : heroBase;
   const shownWorks = works.map((w, i) => withSample(w, SAMPLE_WORKS[i % SAMPLE_WORKS.length]));
 
   let shownTimeline = timeline;
