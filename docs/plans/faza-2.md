@@ -107,6 +107,13 @@ New keys: `common.soon` ([čoskoro]/[soon]/[demnächst]/[wkrótce]), `nav.menu`,
 ## 10. Note for phase 6 (CSP) — Filip, 2026-12-01
 The no-flash head script (§3) relies on the current CSP `script-src 'unsafe-inline'`. Phase 6 (CSP tuning) must replace it with a **nonce** (set in `proxy.ts`, read in the root layout) or a **SHA-256 hash** of the fixed script, then drop `'unsafe-inline'` from `script-src`. Also recorded in `docs/plans/2026-11-29-rekonstrukcia.md` phase 6.
 
+## 11. Phase 3 task: hero "stir" (Filip, 2026-12-01)
+Built in phase 3 together with the home hero (recorded in `DESIGN.md` → Layout / Motion). Moving the cursor over the hero photo gently distorts / "stirs" it (Vandana-like). Implementation choice in phase 3: an SVG `feTurbulence` + `feDisplacementMap` filter driven by pointer velocity (cheap, no new library) or a small WebGL shader on a canvas over the photo (smoother; `three` is removed in phase 2, so raw WebGL). Rules:
+- Enabled only when `useMotionProfile() === "full"` **and** `(pointer: fine)`; off on touch, `lite`, `reduced` and when the Motion toggle is off → plain static photo (`next/image`, the LCP element stays a real `<img>`).
+- Never delays LCP: the effect attaches after the image loads, in `requestIdleCallback`; pauses when the hero is off-screen (IntersectionObserver) and on `visibilitychange`.
+- Subtle: the piece must stay recognisable; the distortion decays to zero within ~1 s after the cursor stops.
+- Acceptance: no effect in touch/reduced/Motion-off emulation; ≥ 55 fps on a mid laptop; CLS unchanged.
+
 ## Files touched (representative)
 `app/globals.css`, `app/[lang]/layout.tsx`, `app/[lang]/template.tsx`, `app/admin/layout.tsx`, `app/[lang]/ukazka/page.tsx` (new), `lib/motion.ts` (new), `lib/photoColor.ts` (new), `components/fx/*` (refactor/delete), `components/ui/*` (new), `components/Navbar.tsx`, `Footer.tsx`, `LanguageSwitcher.tsx`, palette sweep across `components/*.tsx` and `app/[lang]/**`, `dictionaries/*.json`, `public/fonts/uncut-sans/*`, `scripts/photo-tone.ts`, `scripts/check-dict.ts`, `docs/foto-navod.md`, `docs/licencie.md`, `DESIGN.md` (new), `package.json` (+sharp, −three).
 
