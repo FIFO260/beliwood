@@ -61,3 +61,7 @@ docs/ref/screenshots/
 .impeccable/review/
 .impeccable/mocks/
 .impeccable/build/
+
+# Lokálne nahrané fotky z adminu (vývoj) — nikdy nie do verejného repozitára.
+# V produkcii sú fotky vo Vercel Blob.
+public/uploads/
