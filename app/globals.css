@@ -96,38 +96,6 @@
   color-scheme: light;
 }
 
-/* ── 1c. DOČASNÉ: pôvodná paleta na porovnanie naživo ─────────────
-   Filip vyberie paletu po porovnaní v prototype (docs/ref/
-   koncept-redizajn.md). Prepína ju malý panel (components/
-   PaletteSwitch.tsx) atribútom <html data-palette="original">.
-   Po rozhodnutí sa nevybraná paleta aj tento blok ZMAŽÚ.
-
-   Pôvodné farby: ink #0D1321, linen #FFEDDF, lime #C5D86D,
-   rose #86615C. Niektoré role sú upravené kvôli kontrastu (WCAG AA):
-   - rose na ink má len 3,4 : 1 → vedľajší text je zosvetlená rose,
-   - lime na linen má len 1,4 : 1 (neviditeľná) → v svetlej verzii
-     je grafický akcent rose a text-akcent stmavená olivová. */
-:root[data-palette="original"]:not([data-theme="light"]) {
-  --bg: #0D1321;          /* ink */
-  --surface: #161F33;     /* ink o stupeň svetlejšia */
-  --fg: #FFEDDF;          /* linen, 16,3 : 1 */
-  --muted: #C8A9A3;       /* zosvetlená rose, 8,5 : 1 */
-  --line: rgb(255 237 223 / 0.14);
-  --accent: #C5D86D;      /* lime — grafika */
-  --accent-text: #C5D86D; /* lime na ink 11,9 : 1 */
-  --on-photo: #FFEDDF;    /* linen */
-}
-:root[data-palette="original"][data-theme="light"] {
-  --bg: #FFEDDF;          /* linen */
-  --surface: #F6DFCC;
-  --fg: #0D1321;          /* ink, 16,3 : 1 */
-  --muted: #86615C;       /* rose, 4,8 : 1 */
-  --line: rgb(13 19 33 / 0.2);
-  --accent: #86615C;      /* rose — lime by na linen nebolo vidieť */
-  --accent-text: #5E6B22; /* stmavená lime (olivová), 5,1 : 1 */
-  --on-photo: #FFEDDF;    /* linen — nad tmavou fotkou aj vo svetlej verzii */
-}
-
 /* ── 2. Tailwind tokeny ────────────────────────────────────────── */
 @theme inline {
   /* Predvolenú paletu Tailwindu (red-600…) zatiaľ NEVYPÍNAME: admin a

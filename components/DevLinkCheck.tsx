@@ -9,7 +9,7 @@
 // (utility mimo @layer + reset „a { color: inherit }").
 //
 // Tento komponent pri vývoji stráži, aby sa to nevrátilo: po načítaní
-// a po každom prepnutí témy / palety skontroluje VIDITEĽNÉ odkazy a ak
+// a po každom prepnutí témy skontroluje VIDITEĽNÉ odkazy a ak
 // v tmavej téme niektorý vyjde čierny rgb(0, 0, 0), vypíše varovanie.
 // V produkcii sa vôbec nevykreslí (podmienka v app/[lang]/layout.tsx).
 // ============================================================
@@ -34,10 +34,10 @@ function check(reason: string) {
 
 export default function DevLinkCheck() {
   useEffect(() => {
-    // po načítaní (písmo, hydratácia) a po prepnutí témy / palety
+    // po načítaní (písmo, hydratácia) a po prepnutí témy
     const t = window.setTimeout(() => check("po načítaní"), 1500);
-    const mo = new MutationObserver(() => window.setTimeout(() => check("po prepnutí témy/palety"), 300));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
+    const mo = new MutationObserver(() => window.setTimeout(() => check("po prepnutí témy"), 300));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
       window.clearTimeout(t);
       mo.disconnect();

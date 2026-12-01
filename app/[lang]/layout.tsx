@@ -31,7 +31,6 @@ import Footer from "@/components/Footer";
 import CartPanel from "@/components/Cart";
 import SmoothScroll from "@/components/fx/SmoothScroll";
 import MotionProvider from "@/components/fx/MotionProvider";
-import PaletteSwitch from "@/components/PaletteSwitch";
 import DevLinkCheck from "@/components/DevLinkCheck";
 import { HEAD_SCRIPT } from "@/lib/motion";
 
@@ -105,8 +104,6 @@ export default async function LangLayout({
             <main className="flex-1">{children}</main>
             <Footer t={dict.footer} lang={lang} />
           </SmoothScroll>
-          {/* DOČASNÉ: porovnanie palety (zmazať po rozhodnutí Filipa) */}
-          <PaletteSwitch t={dict.ui} />
           {/* LEN vývoj: varovanie v konzole, ak by boli odkazy v tmavej téme čierne */}
           {process.env.NODE_ENV === "development" && <DevLinkCheck />}
         </MotionProvider>
