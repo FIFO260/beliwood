@@ -33,7 +33,6 @@ import ScrambleText from "@/components/fx/ScrambleText";
 import { getSmoother } from "@/components/fx/SmoothScroll";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { ScrollTrigger, setupGsap } from "@/components/fx/gsap";
-import { detailIsPortrait, frameRatios } from "@/lib/photoFrame";
 import type { HomeWork } from "@/lib/homeData";
 
 interface WorksT {
@@ -68,17 +67,10 @@ function WorkPhoto({
   alt: string;
   sampleLabel: string;
 }) {
-  // Fotka na výšku (pero) nedostane široký rám s bočnými pásmi, ale rám
-  // na výšku podľa seba (lib/photoFrame.ts); CSS ho zúži podľa --wp-r.
-  const f = work.frames[0] ?? null;
-  const portrait = !!f && detailIsPortrait(f);
   return (
-    // .work-photo: výšku a pomer strán určuje CSS podľa režimu (globals.css)
-    <div
-      className="work-photo"
-      data-portrait={portrait || undefined}
-      style={portrait && f ? ({ "--wp-r": frameRatios(f, "selected").desktop } as React.CSSProperties) : undefined}
-    >
+    // .work-photo: výšku a pomer strán určuje CSS podľa režimu (globals.css);
+    // rám je vždy veľký a pevný, fotka ho vyplní (výrez + ohnisko)
+    <div className="work-photo">
       <Photo
         src={work.img}
         alt={work.img ? work.name : alt}

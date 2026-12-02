@@ -50,7 +50,11 @@ export const PLACES: Record<PlaceId, PlaceSpec> = {
   // HomeHero: celá obrazovka — telefón ~9:19, počítač ~16:10
   hero: { label: "Hero", ratio: { phone: 390 / 800, desktop: 1440 / 900 } },
   // SelectedWorks stack: 3/2 (pin režim je na desktope podobne široký)
-  selected: { label: "Vybrané práce", ratio: { phone: 3 / 2, desktop: 3 / 2 } },
+  // Vybrané práce: VEĽKÝ PEVNÝ rám (Filip 2026-12-02 — tvar sa tu
+  // neprispôsobuje fotke). Výrez + ohnisko; „celá fotka" len pri naozaj
+  // extrémnom pomere (pero 1:2 → faktor 3), preto vyšší prah 2,5
+  // (fotka 3:4 → 2,0 = ešte výrez, 1:1 → 1,5 = výrez).
+  selected: { label: "Vybrané práce", ratio: { phone: 3 / 2, desktop: 3 / 2 }, threshold: 2.5 },
   // Timeline: tvary 4/3, 3/4, 3/2, 1/1 — typický stred
   timeline: { label: "Časová os", ratio: { phone: 4 / 3, desktop: 4 / 3 } },
   // CursorPreview (náhľad ďalšieho diela): 4/5
@@ -94,9 +98,9 @@ export function adaptiveRatio(width: number, height: number): number {
 export const detailIsPortrait = (photo: Pick<FrameInput, "width" | "height">) =>
   adaptiveRatio(photo.width, photo.height) <= 1;
 
-/** Tvar rámu určuje fotka (adaptívne miesta + detail a Vybrané práce na výšku). */
+/** Tvar rámu určuje fotka (adaptívne miesta + detail na výšku). */
 export const usesPhotoShape = (photo: Pick<FrameInput, "width" | "height">, place: PlaceId) =>
-  isAdaptive(place) || ((place === "detail" || place === "selected") && detailIsPortrait(photo));
+  isAdaptive(place) || (place === "detail" && detailIsPortrait(photo));
 
 export function frameRatios(
   photo: Pick<FrameInput, "width" | "height">,

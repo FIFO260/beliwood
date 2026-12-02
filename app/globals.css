@@ -421,17 +421,6 @@ html[data-intro] [data-intro-clip]:not(.is-intro) {
 .works[data-mode="stack"] .work-photo {
   aspect-ratio: 3 / 2;
 }
-/* fotka na výšku: rám na výšku podľa fotky (najviac 80svh vysoký), vpravo
-   (Filip 2026-12-02: žiadne široké bočné pásy) */
-.works[data-mode="stack"] .work-photo[data-portrait] {
-  aspect-ratio: var(--wp-r);
-  width: min(100%, calc(80svh * var(--wp-r)));
-}
-@media (min-width: 768px) {
-  .works[data-mode="stack"] .work-photo[data-portrait] {
-    margin-left: auto;
-  }
-}
 @media (min-width: 768px) {
   /* počítač: názov zarovnaný so spodkom fotky */
   .works[data-mode="stack"] .work {
@@ -486,26 +475,11 @@ html[data-intro] [data-intro-clip]:not(.is-intro) {
   height: 100%;
 }
 /* Riadok mriežky diela = PRESNE výška zoznamu (medzi hlavičkou a lištou).
-   Bez toho by bol riadok „auto" → percentuálne výšky by sa nerozlíšili,
-   fotka na výšku by si výšku odvodila zo šírky stĺpca (1223 px pri
-   1920 px okne) a pretiekla pod lištu; text by sa vycentroval mimo
-   obrazovku (Filip 2026-12-02, zmerané v Chrome). */
+   Bez toho by bol riadok „auto" → percentuálne výšky by sa nerozlíšili
+   a fotka/text by mohli pretiecť pod lištu (Filip 2026-12-02, zmerané
+   v Chrome). Rám ostáva celá šírka stĺpca, výška = táto výška. */
 .works[data-mode="pin"] .work {
   grid-template-rows: minmax(0, 1fr);
-}
-/* fotka na výšku: výška = výška scény, šírka z pomeru fotky, vpravo.
-   Obal je flex → šírka sa naozaj odvodí z výšky (nie roztiahne). */
-.works[data-mode="pin"] .work > div:last-child:has(> .work-photo[data-portrait]) {
-  display: flex;
-  justify-content: flex-end;
-  min-height: 0;
-}
-.works[data-mode="pin"] .work-photo[data-portrait] {
-  flex: none;
-  aspect-ratio: var(--wp-r);
-  height: 100%;
-  width: auto;
-  max-width: 100%;
 }
 /* fotka aktívneho diela sa odhalí zdola nahor (clip-path) */
 .works[data-mode="pin"] .work .work-photo {
