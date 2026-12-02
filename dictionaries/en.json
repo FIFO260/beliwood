@@ -10,7 +10,8 @@
     "about.how1Text",
     "about.how2Text",
     "about.how3Text",
-    "about.helloNeutral"
+    "about.helloNeutral",
+    "materials.textPlaceholder"
   ],
   "nav": {
     "home": "Home",
@@ -381,7 +382,8 @@
         "character": "",
         "text": "A description of this wood will be added."
       }
-    }
+    },
+    "textPlaceholder": "A description of this wood will be added."
   },
   "about": {
     "pageText1": "A longer text about BeliWood and the author of the pieces will be here. It is being prepared.",

@@ -1,7 +1,8 @@
 import { getDictionary } from "@/lib/i18n";
 import { getProducts } from "@/lib/db";
 import ProductDetailClient from "./ProductDetailClient";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { SALES_ENABLED } from "@/lib/features";
 
 // Prepisuje `dynamicParams = false` z app/[lang]/layout.tsx: ID produktov nie sú
 // vopred známe (generateStaticParams tu nie je), takže ich musíme povoliť
@@ -18,6 +19,14 @@ export default async function ProductDetailPage({
   const { lang: rawLang, id } = await params;
   // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
   const lang = langOrNotFound(rawLang);
+  // Fáza 3: výrobky sú súčasťou portfólia (/portfolio/v10, lib/works.ts).
+  // Kým je predaj vypnutý, stará adresa trvalo presmeruje na detail
+  // v portfóliu (308 — vyhľadávače si adresu prepíšu). Pôvodný detail
+  // so košíkom ostáva v kóde za príznakom predaja (CLAUDE.md: nemazať).
+  if (!SALES_ENABLED) {
+    if (!/^[1-9]\d{0,8}$/.test(id)) notFound();
+    permanentRedirect(`/${lang}/portfolio/v${id}`);
+  }
   const [allProducts, dict] = await Promise.all([getProducts(), getDictionary(lang)]);
   // Bez ceny/SKU/skladu: props klientskeho komponentu sa zapisujú do HTML,
   // takže by tam ceny ostali, aj keď sa nevykreslia (pozri lib/publicData.ts).

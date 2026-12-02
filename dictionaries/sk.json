@@ -10,7 +10,8 @@
     "about.how1Text",
     "about.how2Text",
     "about.how3Text",
-    "about.helloNeutral"
+    "about.helloNeutral",
+    "materials.textPlaceholder"
   ],
   "nav": {
     "home": "Domov",
@@ -381,7 +382,8 @@
         "character": "",
         "text": "Popis tohto dreva doplníme."
       }
-    }
+    },
+    "textPlaceholder": "Popis tohto dreva doplníme."
   },
   "about": {
     "pageText1": "Tu bude dlhší text o BeliWood a o autorovi diel. Pripravujeme ho.",

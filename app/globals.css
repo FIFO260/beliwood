@@ -573,3 +573,14 @@ html[data-motion="lite"] [data-enter]:not(.is-entered) {
     transform: scale(1.05);
   }
 }
+
+/* Materiály: pri hoveri sa kresba dreva jemne priblíži (len full + myš).
+   Len transform obrázka vnútri rámu (rám má overflow: hidden). */
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="full"] .swatch [data-photo] img {
+    transition: transform 0.8s var(--curve-out-expo);
+  }
+  html[data-motion="full"] .swatch:hover [data-photo] img {
+    transform: scale(1.06);
+  }
+}

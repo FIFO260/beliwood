@@ -10,7 +10,8 @@
     "about.how1Text",
     "about.how2Text",
     "about.how3Text",
-    "about.helloNeutral"
+    "about.helloNeutral",
+    "materials.textPlaceholder"
   ],
   "nav": {
     "home": "Strona główna",
@@ -381,7 +382,8 @@
         "character": "",
         "text": "Opis tego drewna wkrótce uzupełnimy."
       }
-    }
+    },
+    "textPlaceholder": "Opis tego drewna wkrótce uzupełnimy."
   },
   "about": {
     "pageText1": "Tutaj pojawi się dłuższy tekst o BeliWood i autorze prac. Jest w przygotowaniu.",

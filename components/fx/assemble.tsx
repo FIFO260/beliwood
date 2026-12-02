@@ -27,10 +27,20 @@ export function Letters({ text }: { text: string }) {
     <>
       <span className="sr-only">{text}</span>
       <span aria-hidden>
-        {/* Array.from: rozdelí správne aj znaky mimo základnej roviny */}
-        {Array.from(text).map((ch, i) => (
-          <span key={i} className="ch inline-block whitespace-pre">
-            {ch}
+        {/* Písmená sú zoskupené po SLOVÁCH (inline-block, nowrap): bez toho
+            by prehliadač mohol zalomiť riadok medzi ľubovoľnými dvoma
+            písmenami („bahenn / ý"). Zalamuje sa len na medzerách. */}
+        {text.split(" ").map((word, w) => (
+          <span key={w}>
+            {w > 0 && " "}
+            <span className="inline-block whitespace-nowrap">
+              {/* Array.from: rozdelí správne aj znaky mimo základnej roviny */}
+              {Array.from(word).map((ch, i) => (
+                <span key={i} className="ch inline-block">
+                  {ch}
+                </span>
+              ))}
+            </span>
           </span>
         ))}
       </span>
