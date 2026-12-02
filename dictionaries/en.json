@@ -395,7 +395,9 @@
     "how1Text": "Text in preparation.",
     "how2Text": "Text in preparation.",
     "how3Text": "Text in preparation.",
-    "helloNeutral": "welcome."
+    "helloNeutral": "welcome.",
+    "photoAltNeutral": "Portrait of the author of the pieces",
+    "photoSampleAltNeutral": "Sample portrait (development only)"
   },
   "meta": {
     "siteName": "BeliWood",

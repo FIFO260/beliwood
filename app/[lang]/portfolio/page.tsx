@@ -64,7 +64,8 @@ export default async function PortfolioPage({
           <Timeline
             groups={groupByYear(shown)}
             lang={lang}
-            t={dict.scenes}
+            // len 2 texty (nie celý dict.scenes — props idú do HTML)
+            t={{ sample: dict.scenes.sample, heroPhotoAlt: dict.scenes.heroPhotoAlt }}
             soonLabel={dict.ui.soon}
             noYearLabel={t.noYear}
             rail={t.rail}
