@@ -52,9 +52,11 @@ export default async function HomePage({
   // ?hero=pen (len vývoj) = náhradná ukážková fotka v hero. searchParams
   // čítame LEN v dev: v produkcii by čítanie spravilo stránku dynamickou.
   const heroVariant = DEV_SAMPLES ? (await searchParams).hero : undefined;
-  const { hero, works, timeline, species, portrait } = await getHomeData(
+  const { hero, works, timeline, species, portrait, intro, aboutText } = await getHomeData(
+    lang,
     dict.scenes.worksPiece,
     typeof heroVariant === "string" ? heroVariant : undefined,
+    dict.labels.species,
   );
   // SÚHLAS S MENOM (lib/author.ts, Filip 2026-12-02): kým Matej
   // nepotvrdí súhlas, domov pozdraví neutrálne („Ahoj, vitaj.") a meno
@@ -70,14 +72,12 @@ export default async function HomePage({
         aboutPhotoAlt: dict.about.photoAltNeutral,
         aboutPhotoSampleAlt: dict.about.photoSampleAltNeutral,
       };
-  // Druhy dreva v pási: preložené (labels.species: Dub → Oak …).
-  // V `next dev` pri malej DB (napr. len „Dub bahenný") celý zoznam zo
-  // slovníka, aby bolo vidieť, ako pás pôsobí.
-  const speciesLabels: Record<string, string> = dict.labels.species;
-  const speciesKeys =
-    DEV_SAMPLES && species.length < 4 ? Object.keys(speciesLabels) : species;
-  const speciesNames = speciesKeys.map((k) => speciesLabels[k] ?? k);
+  // Druhy dreva v pási: názvy už v jazyku stránky (lib/species.ts; v dev
+  // pri malej DB doplnené zo slovníka, aby bolo vidieť, ako pás pôsobí).
+  const speciesNames = species;
   const soon = dict.ui.soon;
+  // Kategória v karte hero: preložená skupina diela ([Doplnky]), nie surová hodnota
+  const heroWork = hero.id !== null ? { ...hero, category: dict.portfolio[hero.group] } : hero;
 
   // Štruktúrované dáta: len WebSite. ŽIADNE „Person" ani meno autora,
   // kým nie je potvrdený súhlas (lib/author.ts, Filip 2026-12-01).
@@ -86,12 +86,12 @@ export default async function HomePage({
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <HomeHero t={s} work={hero} soonLabel={soon} nextId="uvod" lang={lang} />
-      <HomeIntro id="uvod" text={s.intro} />
+      <HomeHero t={s} work={heroWork} soonLabel={soon} nextId="uvod" lang={lang} />
+      <HomeIntro id="uvod" text={intro ?? s.intro} />
       <SpeciesMarquee species={speciesNames} href={`/${lang}/materialy`} label={s.speciesLabel} />
       <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />
       <TimelineTeaser groups={timeline} lang={lang} t={s} soonLabel={soon} />
-      <HomeAbout t={s} text={dict.home.aboutP1} lang={lang} soonLabel={soon} portrait={portrait} />
+      <HomeAbout t={s} text={aboutText ?? dict.home.aboutP1} lang={lang} soonLabel={soon} portrait={portrait} />
       <HomeContact t={s} id="kontakt" />
     </>
   );

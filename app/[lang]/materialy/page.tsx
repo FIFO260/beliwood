@@ -40,7 +40,7 @@ export default async function MaterialsPage({ params }: { params: Promise<{ lang
   const names: Record<string, string> = dict.labels.species;
   const texts = t.species as Record<string, SpeciesText>;
 
-  const { list, failed } = await getSpecies(Object.keys(names));
+  const { list, failed } = await getSpecies(lang, names);
 
   return (
     <>
@@ -54,8 +54,9 @@ export default async function MaterialsPage({ params }: { params: Promise<{ lang
           // RevealGroup: vzorky sa pri príchode jemne zjavia (full/lite)
           <RevealGroup className="grid gap-x-gutter gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((s) => {
-              const name = names[s.name] ?? s.name;
-              const character = texts[s.key]?.character;
+              const name = s.name;
+              // [charakter]: najprv z admina, inak zástupný text zo slovníka
+              const character = s.character || texts[s.key]?.character;
               return (
                 <Link key={s.key} href={`/${lang}/materialy/${s.key}`} data-reveal-item className="swatch group block">
                   <Photo

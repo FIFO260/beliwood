@@ -91,7 +91,7 @@ function Item({
       {/* názov: bez JS / lite / dotyk pod fotkou; vo full s myšou sa
           ukáže VEDĽA fotky pri hoveri (globals.css → .tl-caption) */}
       <span className="tl-caption mt-3 flex flex-wrap items-baseline justify-between gap-x-4 text-label" data-side={side}>
-        <span>{work.name}</span>
+        <span lang={work.nameLang !== lang ? work.nameLang : undefined}>{work.name}</span>
         <span className="text-muted">[{work.wood ?? soonLabel}]</span>
       </span>
     </>

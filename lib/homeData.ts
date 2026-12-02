@@ -16,9 +16,13 @@
 // bezpečný tvar je spoločný pre všetky stránky (lib/works.ts).
 // ============================================================
 
-import { getPortfolioItems, getWoodProducts } from "./db";
-import { safe } from "./safe";
-import { toWork, placeholderWork, type Work } from "./works";
+import { eq } from "drizzle-orm";
+import { db } from "./db/index";
+import { homepageSettingsTable, type HomeContent } from "./db/schema";
+import { getSpecies } from "./species";
+import { getWorks, pickI18n, placeholderWork, type Work } from "./works";
+import { authorName } from "./author";
+import type { Locale } from "./i18n-config";
 import {
   DEV_SAMPLES,
   SAMPLE_HEROES,
@@ -39,8 +43,13 @@ export interface HomeData {
   timeline: { year: number | null; works: HomeWork[] }[];
   /** druhy dreva pre pás (marquee) */
   species: string[];
-  /** portrét pre scénu „O mne" (zatiaľ len ukážka v dev, inak null) */
+  /** portrét pre scénu „O mne": z admina LEN po potvrdení súhlasu
+   *  (lib/author.ts); v dev ukážka; inak null */
   portrait: string | null;
+  /** úvodný odsek z admina (null → text zo slovníka) */
+  intro: string | null;
+  /** 1. odsek „O mne" z admina (null → text zo slovníka) */
+  aboutText: string | null;
 }
 
 const WORKS_COUNT = 5;
@@ -53,50 +62,58 @@ const FALLBACK_SPECIES = ["Dub", "Orech", "Buk", "Čerešňa"];
  * @param placeholderName  slovo „Dielo / Piece / Stück / Praca"
  *                         zo slovníka pre zástupné diela
  */
+/** Obsah domova z adminu; pri chybe (tabuľka / stĺpec ešte nie je) null. */
+export async function readHomeContent(): Promise<HomeContent | null> {
+  try {
+    const [row] = await db.select({ c: homepageSettingsTable.content }).from(homepageSettingsTable).where(eq(homepageSettingsTable.id, 1));
+    return row?.c ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getHomeData(
+  lang: Locale,
   placeholderName: string,
   /** len vývoj: ?hero=pen = peň, ?hero=chair = kreslo (porovnanie) */
   heroVariant?: string,
+  /** názvy druhov zo slovníka { slovenský: preložený } (záloha + dev) */
+  knownSpecies: Record<string, string> = {},
 ): Promise<HomeData> {
-  const [items, woods] = await Promise.all([
-    safe(getPortfolioItems, [], "getPortfolioItems"),
-    safe(getWoodProducts, [], "getWoodProducts"),
+  const [{ works: all, samples }, content, sp] = await Promise.all([
+    getWorks(placeholderName, lang),
+    readHomeContent(),
+    getSpecies(lang, knownSpecies),
   ]);
+  // ukážkové diela (dev, prázdna DB) berieme ako „žiadne skutočné diela"
+  const real: HomeWork[] = samples ? [] : all;
 
-  // Prevod na bezpečný tvar + odfiltrovanie zástupného SVG zo starých dát
-  const real: HomeWork[] = items.map(toWork);
-
-  // Poradie: najprv „featured" (Filip ich označí v admine), potom
-  // najnovšie podľa roku. Stabilné triedenie zachová poradie z DB.
-  const featuredIds = new Set(items.filter((it) => it.featured).map((it) => String(it.id)));
-  const ordered = [...real].sort(
-    (a, b) =>
-      Number(featuredIds.has(b.id!)) - Number(featuredIds.has(a.id!)) ||
-      (b.year ?? 0) - (a.year ?? 0),
-  );
-
-  // Doplnenie do 5 zástupnými dielami — bez vymyslených údajov:
-  // názov „Dielo 3", žiadne drevo, žiadny rok, fotka [čoskoro].
-  const works = ordered.slice(0, WORKS_COUNT);
+  // „Vybrané práce" a hero podľa nastavení z adminu (Filip 2026-12-02):
+  //  - vybrané diela v zvolenom poradí (zverejnené a existujúce),
+  //  - zvyšok do 5 doplnia najnovšie diela, potom zástupné „Dielo N",
+  //  - hero = zvolené dielo, inak prvé vybrané, inak najnovšie.
+  const byId = new Map(real.map((w) => [w.id, w]));
+  const chosen = (content?.selectedWorkIds ?? []).map((id) => byId.get(String(id))).filter((w): w is Work => !!w);
+  const rest = real.filter((w) => !chosen.includes(w));
+  const works = [...chosen, ...rest].slice(0, WORKS_COUNT);
   for (let n = works.length + 1; works.length < WORKS_COUNT; n++) {
     works.push(placeholderWork(`${placeholderName} ${n}`));
   }
+  const heroPick = content?.heroWorkId ? byId.get(String(content.heroWorkId)) : undefined;
+  const heroWork = heroPick ?? works[0];
 
   // Časová os: skupiny podľa roku (najviac 5 rokov, 2 diela na rok).
-  // Diela bez roku (zástupné) idú do jednej skupiny „[čoskoro]".
+  // Diela bez roku idú do jednej skupiny „[bez roku]" / [čoskoro].
   const byYear = new Map<number | null, HomeWork[]>();
-  for (const w of real.length ? [...real].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)) : works) {
-    const key = w.year;
-    const list = byYear.get(key) ?? [];
+  for (const w of real.length ? real : works) {
+    const list = byYear.get(w.year) ?? [];
     if (list.length < 2) list.push(w);
-    byYear.set(key, list);
+    byYear.set(w.year, list);
   }
-  const timeline = [...byYear.entries()]
-    .slice(0, 5)
-    .map(([year, list]) => ({ year, works: list }));
+  const timeline = [...byYear.entries()].slice(0, 5).map(([year, list]) => ({ year, works: list }));
 
-  // Druhy dreva: unikátne, v poradí z DB
-  const species = [...new Set(woods.map((w) => String(w.species).trim()).filter(Boolean))];
+  // Druhy dreva pre pás: názvy v jazyku stránky; záloha zo slovníka
+  const species = sp.list.map((s) => s.name);
 
   // ── Ukážkové fotky LEN v `next dev` (lib/devSamples.ts) ─────────
   // Dostanú ich len položky BEZ skutočnej fotky. V builde (preview aj
@@ -107,7 +124,7 @@ export async function getHomeData(
   // Hero: v dev ukážka s vyrezaným predmetom (efekt hĺbky); variant
   // podľa adresy ?hero=bowl|chair|pen (predvolená misa).
   const variant = SAMPLE_HEROES[heroVariant ?? ""] ?? SAMPLE_HEROES.bowl;
-  const heroBase = withSample(works[0], variant.img);
+  const heroBase = withSample(heroWork, variant.img);
   const hero: HomeWork = heroBase.sample ? { ...heroBase, cutout: variant.cutout } : heroBase;
   const shownWorks = works.map((w, i) => withSample(w, SAMPLE_WORKS[i % SAMPLE_WORKS.length]));
 
@@ -137,6 +154,9 @@ export async function getHomeData(
     works: shownWorks,
     timeline: shownTimeline,
     species: species.length ? species : FALLBACK_SPECIES,
-    portrait: DEV_SAMPLES ? SAMPLE_PORTRAIT : null,
+    // portrét z admina len po súhlase s menom; v dev ukážka (nie je to Matej)
+    portrait: (authorName() ? content?.portraitUrl : null) ?? (DEV_SAMPLES ? SAMPLE_PORTRAIT : null),
+    intro: pickI18n(content?.intro, lang),
+    aboutText: pickI18n(content?.about.p1, lang),
   };
 }

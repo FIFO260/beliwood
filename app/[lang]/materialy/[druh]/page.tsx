@@ -39,11 +39,11 @@ export async function generateMetadata({
   const lang = langOrNotFound(rawLang);
   const dict = await getDictionary(lang);
   const names: Record<string, string> = dict.labels.species;
-  const { list } = await getSpecies(Object.keys(names));
+  const { list } = await getSpecies(lang, names);
   const s = list.find((x) => x.key === druh);
   const m = dict.meta.materials;
   if (!s) return pageMetadata({ lang, path: "/materialy", title: m.title, description: m.description });
-  const name = names[s.name] ?? s.name;
+  const name = s.name;
   return pageMetadata({
     lang,
     path: `/materialy/${s.key}`,
@@ -80,8 +80,8 @@ export default async function SpeciesPage({ params }: { params: Promise<{ lang: 
   );
 
   const [{ list, failed }, { works }] = await Promise.all([
-    getSpecies(Object.keys(names)),
-    getWorks(dict.scenes.worksPiece),
+    getSpecies(lang, names),
+    getWorks(dict.scenes.worksPiece, lang),
   ]);
   if (failed) {
     return (
@@ -94,13 +94,18 @@ export default async function SpeciesPage({ params }: { params: Promise<{ lang: 
   const species = list.find((s) => s.key === druh);
   if (!species) notFound();
 
-  const name = names[species.name] ?? species.name;
-  const text = (t.species as Record<string, SpeciesText>)[species.key];
+  const name = species.name;
+  // [charakter] a popis: najprv z admina, inak zástupný text zo slovníka
+  const dictText = (t.species as Record<string, SpeciesText>)[species.key];
+  const character = species.character || dictText?.character || null;
+  const body = species.text || dictText?.text || t.textPlaceholder;
+  // text z admina bez prekladu je slovenský → lang="sk" (čítačka, spellcheck)
+  const bodyLang = species.text && species.textLang !== lang ? species.textLang : undefined;
   const fromWood = works.filter((w) => w.speciesKey === species.key && w.id !== null).slice(0, 4);
 
   return (
     <>
-      <PageTitle text={name} label={text?.character || dict.ui.soon} />
+      <PageTitle text={name} label={character || dict.ui.soon} />
       <section className="px-gutter pt-12 md:pt-16">
         <Photo
           src={species.img}
@@ -113,7 +118,9 @@ export default async function SpeciesPage({ params }: { params: Promise<{ lang: 
         />
         <div className="mt-12 grid gap-8 md:mt-16 md:grid-cols-12">
           <div className="md:col-span-3">{back}</div>
-          <p className="max-w-[60ch] text-lead md:col-span-7 md:col-start-5">{text?.text || t.textPlaceholder}</p>
+          <p lang={bodyLang} className="max-w-[60ch] text-lead md:col-span-7 md:col-start-5">
+            {body}
+          </p>
         </div>
       </section>
 

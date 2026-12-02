@@ -20,7 +20,7 @@ export const revalidate = 3600;
 const STATIC = ["", "/portfolio", "/materialy", "/o-mne", "/kontakt", "/ochrana-udajov"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ works, samples }, { list }] = await Promise.all([getWorks("Dielo"), getSpecies([])]);
+  const [{ works, samples }, { list }] = await Promise.all([getWorks("Dielo", "sk"), getSpecies("sk")]);
   const paths = [
     ...STATIC,
     ...(samples ? [] : works.filter((w) => w.id !== null).map((w) => `/portfolio/${w.id}`)),

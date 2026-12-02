@@ -46,7 +46,7 @@ export default async function PortfolioPage({
   // ?kategoria= z URL overíme — neznáma hodnota = bez filtra
   const filter = parseFilter(sp.kategoria);
 
-  const { works, failed } = await getWorks(dict.scenes.worksPiece);
+  const { works, failed } = await getWorks(dict.scenes.worksPiece, lang);
   const shown = filter ? works.filter((w) => w.group === filter) : works;
 
   const base = `/${lang}/portfolio`;

@@ -18,12 +18,12 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { pageMetadata, clip, jsonLd, SITE_URL } from "@/lib/seo";
 import { authorName } from "@/lib/author";
 import { getDictionary } from "@/lib/i18n";
 import { langOrNotFound } from "@/lib/lang";
-import { getWorkDetail, parseId, type Work } from "@/lib/works";
+import { getWorkDetail, newIdForLegacy, parseId, type Work } from "@/lib/works";
 import Photo from "@/components/ui/Photo";
 import GlassCard from "@/components/ui/GlassCard";
 import Arrow from "@/components/ui/Arrow";
@@ -45,7 +45,7 @@ export async function generateMetadata({
   const lang = langOrNotFound(rawLang);
   const dict = await getDictionary(lang);
   const id = parseId(rawId);
-  const { detail } = id ? await getWorkDetail(id, dict.scenes.worksPiece) : { detail: null };
+  const { detail } = id ? await getWorkDetail(id, dict.scenes.worksPiece, lang) : { detail: null };
   // neexistujúce dielo: stránka aj tak vráti 404 — tu len všeobecný titulok
   if (!detail) return pageMetadata({ lang, path: "/portfolio", title: dict.meta.portfolio.title, description: dict.meta.portfolio.description });
   const w = detail.work;
@@ -68,7 +68,7 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
   const dict = await getDictionary(lang);
   const t = dict.work;
 
-  const { failed, detail } = await getWorkDetail(id, dict.scenes.worksPiece);
+  const { failed, detail } = await getWorkDetail(id, dict.scenes.worksPiece, lang);
   if (failed) {
     return (
       <section className="px-gutter pt-[calc(var(--nav-h)+4rem)] pb-section">
@@ -77,7 +77,13 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
       </section>
     );
   }
-  if (!detail) notFound();
+  if (!detail) {
+    // stará adresa /portfolio/v10 (výrobok z čias dvoch tabuliek) → trvalé
+    // presmerovanie (308) na nové ID diela
+    const nid = id.startsWith("v") ? await newIdForLegacy(id) : null;
+    if (nid) permanentRedirect(`/${lang}/portfolio/${nid}`);
+    notFound();
+  }
   const { work, prev, next } = detail;
 
   // Riadky karty: len vyplnené údaje (nič si nevymýšľame)
@@ -137,6 +143,7 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
               titleAs="h1"
               label={t.cardLabel}
               title={work.name}
+              titleLang={work.nameLang !== lang ? work.nameLang : undefined}
               sampleLabel={work.sample ? dict.scenes.sample : undefined}
               rows={rows}
               soonLabel={dict.ui.soon}
@@ -150,7 +157,11 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
           <div className="grid gap-8 md:grid-cols-12">
             <BackLink href={`/${lang}/portfolio`} label={t.back} className="md:col-span-3" />
             {work.description && (
-              <p data-work-enter className="max-w-[60ch] text-lead md:col-span-7 md:col-start-5">
+              <p
+                data-work-enter
+                lang={work.descriptionLang !== lang ? work.descriptionLang : undefined}
+                className="max-w-[60ch] text-lead md:col-span-7 md:col-start-5"
+              >
                 {work.description}
               </p>
             )}
@@ -224,7 +235,11 @@ function NextWork({
           </span>
           <span className="mt-4 flex items-end justify-between gap-6">
             {/* veľkosť podľa najdlhšieho slova — bez delenia slov spojovníkom */}
-            <span className="text-giant font-medium" style={{ fontSize: fitGiant(next.name) }}>
+            <span
+              lang={next.nameLang !== lang ? next.nameLang : undefined}
+              className="text-giant font-medium"
+              style={{ fontSize: fitGiant(next.name) }}
+            >
               {next.name}
             </span>
             {/* šípka v obale: posun pri hoveri (Arrow má vlastný inline transform) */}

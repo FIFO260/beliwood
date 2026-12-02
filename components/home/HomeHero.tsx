@@ -222,7 +222,7 @@ export default function HomeHero({
     // overflow-x-clip: odchádzajúce BELI / WOOD nesmú rozšíriť stránku
     <section ref={rootRef} className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3">
       {/* data-hero-photo: navigácia nad ňou prepne na svetlý text (Navbar) */}
-      <div data-hero-photo className="relative h-full overflow-hidden rounded-xl">
+      <div data-hero-photo className="relative h-full overflow-hidden rounded-xl [container-type:size]">
         {/* 1) fotka cez celý rám */}
         {/* data-intro-clip: orez pre úvod (malá fotka → celý rám) */}
         <div ref={photoRef} data-intro-clip className="absolute inset-0">
@@ -272,8 +272,36 @@ export default function HomeHero({
                mal svetlejší okraj ako jeho okolie. */}
         {work.cutout && (
           <div ref={cutoutRef} data-intro-clip className="pointer-events-none absolute inset-0">
-            {/* eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover) */}
-            <img src={work.cutout} alt="" aria-hidden className="h-full w-full object-cover brightness-[0.7]" />
+            {work.cutoutPos && work.photoSize ? (
+              // VÝREZ Z ADMINA (Matej ho v admine potiahne na miesto): poloha a
+              // veľkosť sú v % FOTKY, nie rámu. Rám fotku orezáva (object-cover),
+              // preto polohu prepočítame rovnako ako prehliadač: zobrazená fotka
+              // má šírku Dw = max(šírka rámu, výška rámu × pomer strán), je vo
+              // vnútri rámu vycentrovaná a výrez sa meria od jej okrajov.
+              // cqw / cqh = 1 % šírky / výšky rámu (rám je „container", pozri vyššie).
+              // eslint-disable-next-line @next/next/no-img-element -- presná poloha s priehľadnosťou
+              <img
+                src={work.cutout}
+                alt=""
+                aria-hidden
+                className="absolute max-w-none brightness-[0.7]"
+                style={(() => {
+                  const ar = work.photoSize.width / work.photoSize.height;
+                  const dw = `max(100cqw, calc(100cqh * ${ar}))`;
+                  const dh = `calc(${dw} / ${ar})`;
+                  return {
+                    left: `calc((100cqw - ${dw}) / 2 + ${dw} * ${work.cutoutPos.x / 100})`,
+                    top: `calc((100cqh - ${dh}) / 2 + ${dh} * ${work.cutoutPos.y / 100})`,
+                    width: `calc(${dw} * ${work.cutoutPos.scale / 100})`,
+                    transform: "translate(-50%, -50%)",
+                  };
+                })()}
+              />
+            ) : (
+              // ukážka na vývoj: výrez má rovnaké rozmery ako fotka → presne sedí
+              // eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover)
+              <img src={work.cutout} alt="" aria-hidden className="h-full w-full object-cover brightness-[0.7]" />
+            )}
           </div>
         )}
 

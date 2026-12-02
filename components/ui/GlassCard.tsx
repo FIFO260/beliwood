@@ -19,6 +19,7 @@ type Value = string | number | null;
 export default function GlassCard({
   title,
   titleAs: TitleTag = "p",
+  titleLang,
   rows,
   soonLabel,
   sampleLabel,
@@ -30,6 +31,8 @@ export default function GlassCard({
   title: string;
   /** na detaile diela je názov hlavným nadpisom stránky (h1) */
   titleAs?: "p" | "h1";
+  /** jazyk názvu, keď sa líši od jazyka stránky (preklad chýba → sk) */
+  titleLang?: string;
   /** [popisok, hodnota]; hodnota null → [čoskoro] */
   rows: [string, Value][];
   soonLabel: string;
@@ -46,7 +49,7 @@ export default function GlassCard({
       className={`rounded-md border border-on-photo/15 bg-black/30 p-4 text-on-photo backdrop-blur-md md:p-5 ${className}`}
       {...rest}
     >
-      <TitleTag className="flex items-baseline justify-between gap-3 text-body font-medium">
+      <TitleTag lang={titleLang} className="flex items-baseline justify-between gap-3 text-body font-medium">
         {title}
         {/* ukážková fotka (len vývoj) — nikto si ju nesmie pomýliť s prácou */}
         {sampleLabel && <span className="text-label font-normal text-on-photo/70">[{sampleLabel}]</span>}

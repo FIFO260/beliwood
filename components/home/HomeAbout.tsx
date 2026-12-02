@@ -20,6 +20,7 @@ import Photo from "@/components/ui/Photo";
 import Arrow from "@/components/ui/Arrow";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 import { useMotion } from "@/components/fx/MotionProvider";
+import { isSample } from "@/lib/devSamples";
 import { Letters, assembleChars } from "@/components/fx/assemble";
 
 interface AboutT {
@@ -134,9 +135,9 @@ export default function HomeAbout({
           <Photo
             src={portrait}
             // ukážková fotka nesmie mať alt „Matej" — nie je to on
-            alt={portrait ? t.aboutPhotoSampleAlt : t.aboutPhotoAlt}
+            alt={portrait && isSample(portrait) ? t.aboutPhotoSampleAlt : t.aboutPhotoAlt}
             // ukážkový portrét (len vývoj) — NIE je to Matej
-            sampleLabel={portrait ? t.sample : undefined}
+            sampleLabel={portrait && isSample(portrait) ? t.sample : undefined}
             soonLabel={soonLabel}
             aspect="4 / 5"
             sizes="(min-width: 768px) 34vw, 100vw"

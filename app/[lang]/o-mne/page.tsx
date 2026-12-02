@@ -18,7 +18,8 @@ import { getDictionary } from "@/lib/i18n";
 import type { Metadata } from "next";
 import { langOrNotFound } from "@/lib/lang";
 import { pageMetadata } from "@/lib/seo";
-import { getHomepageSettings } from "@/lib/db";
+import { readHomeContent } from "@/lib/homeData";
+import { pickI18n } from "@/lib/works";
 import { authorName } from "@/lib/author";
 import { DEV_SAMPLES, SAMPLE_PORTRAIT } from "@/lib/devSamples";
 import HomeAbout from "@/components/home/HomeAbout";
@@ -35,13 +36,14 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   const { lang: rawLang } = await params;
   // neznámy jazyk → 404 (pozri lib/lang.ts)
   const lang = langOrNotFound(rawLang);
-  // getHomepageSettings má vlastnú zálohu (pri výpadku DB prázdne texty)
-  const [dict, settings] = await Promise.all([getDictionary(lang), getHomepageSettings()]);
+  // readHomeContent má vlastnú zálohu (pri výpadku DB / chýbajúcej tabuľke null)
+  const [dict, content] = await Promise.all([getDictionary(lang), readHomeContent()]);
   const t = dict.about;
   const named = authorName() !== null;
 
-  const text1 = settings.about?.p1 || t.pageText1;
-  const text2 = settings.about?.p2 || t.pageText2;
+  // texty z admina (SK + voliteľné jazyky), inak zástupné zo slovníka
+  const text1 = pickI18n(content?.about.p1, lang) || t.pageText1;
+  const text2 = pickI18n(content?.about.p2, lang) || t.pageText2;
   const how = [
     [t.how1Title, t.how1Text],
     [t.how2Title, t.how2Text],
@@ -67,7 +69,8 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       text={text1}
       lang={lang}
       soonLabel={dict.ui.soon}
-      portrait={DEV_SAMPLES ? SAMPLE_PORTRAIT : null}
+      // portrét z admina len po súhlase s menom (lib/author.ts); v dev ukážka
+      portrait={(named ? content?.portraitUrl : null) ?? (DEV_SAMPLES ? SAMPLE_PORTRAIT : null)}
     >
       <div className="mt-8 grid md:grid-cols-12">
         <p className="max-w-[46ch] text-body md:col-span-5 md:col-start-6">{text2}</p>
