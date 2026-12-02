@@ -26,6 +26,7 @@ export default function GlassCard({
   link,
   label,
   className = "",
+  beside = false,
   ...rest
 }: {
   title: string;
@@ -42,11 +43,16 @@ export default function GlassCard({
   /** aria-label karty (napr. „O diele") */
   label: string;
   className?: string;
+  /** na počítači stojí VEDĽA fotky (na plochu stránky), nie na nej:
+   *  bez skla, text v bežných farbách; na telefóne ostáva sklo na fotke */
+  beside?: boolean;
 } & Omit<React.HTMLAttributes<HTMLElement>, "title">) {
   return (
     <aside
       aria-label={label}
-      className={`rounded-md border border-on-photo/15 bg-black/30 p-4 text-on-photo backdrop-blur-md md:p-5 ${className}`}
+      className={`rounded-md border border-on-photo/15 bg-black/30 p-4 text-on-photo backdrop-blur-md md:p-5 ${
+        beside ? "md:border-line md:bg-transparent md:text-fg md:backdrop-blur-none" : ""
+      } ${className}`}
       {...rest}
     >
       <TitleTag lang={titleLang} className="flex items-baseline justify-between gap-3 text-body font-medium">
@@ -58,7 +64,7 @@ export default function GlassCard({
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-label">
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
-              <dt className="text-on-photo/70">[{k}]</dt>
+              <dt className={beside ? "text-on-photo/70 md:text-muted" : "text-on-photo/70"}>[{k}]</dt>
               <dd>{v ?? `[${soonLabel}]`}</dd>
             </div>
           ))}

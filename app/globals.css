@@ -421,6 +421,17 @@ html[data-intro] [data-intro-clip]:not(.is-intro) {
 .works[data-mode="stack"] .work-photo {
   aspect-ratio: 3 / 2;
 }
+/* fotka na výšku: rám na výšku podľa fotky (najviac 80svh vysoký), vpravo
+   (Filip 2026-12-02: žiadne široké bočné pásy) */
+.works[data-mode="stack"] .work-photo[data-portrait] {
+  aspect-ratio: var(--wp-r);
+  width: min(100%, calc(80svh * var(--wp-r)));
+}
+@media (min-width: 768px) {
+  .works[data-mode="stack"] .work-photo[data-portrait] {
+    margin-left: auto;
+  }
+}
 @media (min-width: 768px) {
   /* počítač: názov zarovnaný so spodkom fotky */
   .works[data-mode="stack"] .work {
@@ -455,6 +466,13 @@ html[data-intro] [data-intro-clip]:not(.is-intro) {
 .works[data-mode="pin"] .work > div:last-child,
 .works[data-mode="pin"] .work-photo {
   height: 100%;
+}
+/* fotka na výšku: šírka vyplýva z výšky scény a pomeru fotky, zarovnaná vpravo */
+.works[data-mode="pin"] .work-photo[data-portrait] {
+  aspect-ratio: var(--wp-r);
+  width: auto;
+  max-width: 100%;
+  margin-left: auto;
 }
 /* fotka aktívneho diela sa odhalí zdola nahor (clip-path) */
 .works[data-mode="pin"] .work .work-photo {
@@ -592,17 +610,5 @@ html[data-motion="lite"] [data-enter]:not(.is-entered) {
   }
   html[data-motion="full"] .swatch:hover [data-photo] img {
     transform: scale(1.06);
-  }
-}
-
-/* Fáza 4b: rozmazaná kópia fotky pod „celou fotkou" (components/ui/Photo.tsx).
-   Pri znížených animáciách / lite profile ju skryjeme → zostane tón diela. */
-html[data-motion="reduced"] [data-blur],
-html[data-motion="lite"] [data-blur] {
-  display: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-motion]) [data-blur] {
-    display: none !important;
   }
 }

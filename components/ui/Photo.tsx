@@ -16,7 +16,7 @@
 // ============================================================
 
 import Image from "next/image";
-import { FRAME_BACKGROUND, frameRatios, isAdaptive, resolveFrame, type FrameBackground, type PlaceId } from "@/lib/photoFrame";
+import { FRAME_BACKGROUND, frameRatios, resolveFrame, usesPhotoShape, type FrameBackground, type PlaceId } from "@/lib/photoFrame";
 import type { PhotoFrameMeta } from "@/lib/works";
 
 interface PhotoProps {
@@ -98,7 +98,7 @@ export default function Photo({
 
   // Tvar rámu podľa fotky (časová os, galéria, karta): vypočíta sa
   // z orientácie fotky a prebije pevný `aspect` od volajúceho.
-  const adaptiveAspect = frame && isAdaptive(place) ? `${r.phone}` : null;
+  const adaptiveAspect = frame && usesPhotoShape(frame, place) ? `${r.phone}` : null;
   const style: React.CSSProperties = {
     ...(adaptiveAspect ?? aspect ? { aspectRatio: adaptiveAspect ?? aspect } : {}),
     // tón diela prepíše --tone len pre tento rám a jeho obsah
@@ -119,15 +119,15 @@ export default function Photo({
         aria-hidden
       />
       {/* rozmazaná kópia fotky pod „celou fotkou" (len keď je režim contain
-          na danom breakpointe); pri znížených animáciách ju CSS skryje a
-          zostane tón diela (globals.css → [data-blur]) */}
+          na danom breakpointe). Je to malý STATICKÝ obrázok (~32 px, bez CSS
+          blur filtra), takže nestojí nič ani na slabom telefóne a nie je to
+          pohyb → platí vo všetkých profiloch (aj lite / reduced). */}
       {src && showBlur && phone && desk && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={frame!.blur!}
           alt=""
           aria-hidden
-          data-blur
           className={`absolute inset-0 h-full w-full object-cover ${
             phone.mode === "contain" ? "block" : "hidden"
           } ${desk.mode === "contain" ? "md:block" : "md:hidden"}`}

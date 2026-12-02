@@ -30,6 +30,7 @@ import Arrow from "@/components/ui/Arrow";
 import Note from "@/components/ui/Note";
 import CursorPreview from "@/components/fx/CursorPreview";
 import WorkMotion from "@/components/work/WorkMotion";
+import { detailIsPortrait, frameRatios } from "@/lib/photoFrame";
 import { fitGiant } from "@/components/ui/fitGiant";
 
 // Koreňový layout má dynamicParams = false (neznámy jazyk → 404).
@@ -97,6 +98,10 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
   ).filter(([, v]) => v !== null);
 
   const [first, ...more] = work.photos.length ? work.photos : [null];
+  // prvá fotka na výšku/štvorec → rám na výšku + karta vedľa (viď nižšie)
+  const f0 = work.frames[0] ?? null;
+  const portrait = !!f0 && detailIsPortrait(f0);
+  const firstRatio = f0 ? frameRatios(f0, "detail").desktop : 4 / 5;
   const alt = (n: number) => t.photoAlt.replace("{name}", work.name).replace("{n}", String(n));
 
   // Štruktúrované dáta pre vyhľadávače: dielo (VisualArtwork).
@@ -120,37 +125,70 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
     <WorkMotion>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <article>
-        {/* ── 1) prvá fotka + sklenená karta ───────────────────── */}
+        {/* ── 1) prvá fotka + karta s údajmi ───────────────────── */}
+        {/* Tvar rámu určuje fotka (lib/photoFrame.ts): na výšku → rám na
+            výšku (najviac 85svh) a karta VEDĽA nej na počítači; na šírku →
+            široký rám cez celú obrazovku a sklenená karta na fotke. */}
         <section className="p-2 md:p-3">
-          {/* data-hero-photo: navigácia nad fotkou prepne na svetlý text */}
           <div
-            data-hero-photo
-            className="relative aspect-[4/5] overflow-hidden rounded-xl md:aspect-auto md:h-[calc(100svh-1.5rem)] md:min-h-[560px]"
+            className={
+              portrait
+                ? "relative md:flex md:items-end md:gap-[var(--gutter)]"
+                : "relative"
+            }
           >
-            <Photo
-              src={first}
-              alt={first ? alt(1) : dict.scenes.heroPhotoAlt}
-              soonLabel={dict.ui.soon}
-              tone={work.tone}
-              place="detail"
-              frame={work.frames[0] ?? null}
-              sizes="100vw"
-              priority
-              labelPlacement="top"
-              rounded={false}
-              className="h-full w-full"
-            />
-            <GlassCard
-              data-work-enter
-              titleAs="h1"
-              label={t.cardLabel}
-              title={work.name}
-              titleLang={work.nameLang !== lang ? work.nameLang : undefined}
-              sampleLabel={work.sample ? dict.scenes.sample : undefined}
-              rows={rows}
-              soonLabel={dict.ui.soon}
-              className="absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-[7%] md:left-[4%] md:w-[min(24rem,34vw)]"
-            />
+            {/* data-hero-photo: navigácia nad fotkou prepne na svetlý text */}
+            <div
+              data-hero-photo
+              style={portrait ? { aspectRatio: `${firstRatio}` } : undefined}
+              className={
+                portrait
+                  ? "relative w-full shrink-0 overflow-hidden rounded-xl md:h-[85svh] md:w-auto"
+                  : "relative aspect-[4/5] overflow-hidden rounded-xl md:aspect-auto md:h-[calc(100svh-1.5rem)] md:min-h-[560px]"
+              }
+            >
+              <Photo
+                src={first}
+                alt={first ? alt(1) : dict.scenes.heroPhotoAlt}
+                soonLabel={dict.ui.soon}
+                tone={work.tone}
+                place="detail"
+                frame={work.frames[0] ?? null}
+                sizes="100vw"
+                priority
+                labelPlacement="top"
+                rounded={false}
+                className="h-full w-full"
+              />
+              {!portrait && (
+                <GlassCard
+                  data-work-enter
+                  titleAs="h1"
+                  label={t.cardLabel}
+                  title={work.name}
+                  titleLang={work.nameLang !== lang ? work.nameLang : undefined}
+                  sampleLabel={work.sample ? dict.scenes.sample : undefined}
+                  rows={rows}
+                  soonLabel={dict.ui.soon}
+                  className="absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-[7%] md:left-[4%] md:w-[min(24rem,34vw)]"
+                />
+              )}
+            </div>
+            {portrait && (
+              <GlassCard
+                beside
+                data-work-enter
+                titleAs="h1"
+                label={t.cardLabel}
+                title={work.name}
+                titleLang={work.nameLang !== lang ? work.nameLang : undefined}
+                sampleLabel={work.sample ? dict.scenes.sample : undefined}
+                rows={rows}
+                soonLabel={dict.ui.soon}
+                // telefón: sklo na spodku fotky; počítač: stĺpec vedľa fotky
+                className="absolute inset-x-3 bottom-3 md:static md:w-[min(26rem,100%)] md:self-end"
+              />
+            )}
           </div>
         </section>
 

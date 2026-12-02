@@ -74,7 +74,7 @@
     "all": "Všetko",
     "empty": "Zatiaľ tu nie je žiadne dielo. Začni tlačidlom Nové dielo — najprv vyberieš fotky, potom doplníš názov.",
     "noMatch": "Nič nezodpovedá hľadaniu.",
-    "photos": "fotiek",
+    "photos": { "one": "{n} fotka", "few": "{n} fotky", "many": "{n} fotiek", "other": "{n} fotiek" },
     "noYear": "bez roku",
     "dbNotReady": "Databáza ešte nie je pripravená (čaká sa na migráciu na vývojovej vetve)."
   },

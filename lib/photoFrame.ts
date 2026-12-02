@@ -35,6 +35,8 @@ export interface FrameInput {
 
 export interface PlaceSpec {
   label: string;
+  /** vlastný prah pre toto miesto (inak AUTO_THRESHOLD) */
+  threshold?: number;
   /** pomer šírka/výška rámu na telefóne a na stolnom počítači */
   ratio: { phone: number; desktop: number };
 }
@@ -54,7 +56,7 @@ export const PLACES: Record<PlaceId, PlaceSpec> = {
   // CursorPreview (náhľad ďalšieho diela): 4/5
   card: { label: "Karta", ratio: { phone: 4 / 5, desktop: 4 / 5 } },
   // portfolio/[id]: prvá fotka 4/5 na mobile, na desktope takmer celá obrazovka
-  detail: { label: "Detail", ratio: { phone: 4 / 5, desktop: 1440 / 880 } },
+  detail: { label: "Detail", ratio: { phone: 4 / 5, desktop: 1440 / 880 }, threshold: 2.4 },
   // ďalšie fotky pod textom detailu (fixná hodnota len pre náhľad bez fotky)
   gallery: { label: "Galéria", ratio: { phone: 3 / 2, desktop: 3 / 2 } },
 };
@@ -71,7 +73,7 @@ export const isAdaptive = (place: PlaceId) => ADAPTIVE_PLACES.includes(place);
  * Tvar rámu z fotky:
  *  - na výšku  → 3/4 (užšia fotka ako 4:5 → 4/5), extrém (pero 1:2)
  *                sa zovrie na najvyšší povolený rám 3/5,
- *  - na šírku  → 4/3 alebo 3/2, extrém (panoráma) na najširší 3/2,
+ *  - na šírku  → 4/3 alebo 3/2, extrém (panoráma) na najširší 16/9,
  *  - skoro štvorec → 1/1.
  * Zovreté extrémy potom v resolveFrame dostanú „celú fotku" (contain).
  */
@@ -80,17 +82,29 @@ export function adaptiveRatio(width: number, height: number): number {
   const r = width / height;
   if (r < 0.9) return r < 0.62 ? 3 / 5 : r < 0.78 ? 3 / 4 : 4 / 5;
   if (r <= 1.12) return 1;
-  return r < 1.4 ? 4 / 3 : 3 / 2;
+  return r < 1.4 ? 4 / 3 : r < 1.65 ? 3 / 2 : 16 / 9;
 }
 
 /** Pomery rámu miesta pre danú fotku (telefón, počítač). */
+/**
+ * Prvá fotka detailu: na výšku (alebo štvorec) → rám podľa fotky,
+ * na výšku najviac ~85svh a informácie vedľa nej; na šírku → široký
+ * rám cez celú obrazovku (ako doteraz).
+ */
+export const detailIsPortrait = (photo: Pick<FrameInput, "width" | "height">) =>
+  adaptiveRatio(photo.width, photo.height) <= 1;
+
+/** Tvar rámu určuje fotka (adaptívne miesta + detail a Vybrané práce na výšku). */
+export const usesPhotoShape = (photo: Pick<FrameInput, "width" | "height">, place: PlaceId) =>
+  isAdaptive(place) || ((place === "detail" || place === "selected") && detailIsPortrait(photo));
+
 export function frameRatios(
   photo: Pick<FrameInput, "width" | "height">,
   place: PlaceId,
   override?: { phone: number; desktop: number },
 ): { phone: number; desktop: number } {
   if (override) return override;
-  if (isAdaptive(place)) {
+  if (usesPhotoShape(photo, place)) {
     const r = adaptiveRatio(photo.width, photo.height);
     return { phone: r, desktop: r };
   }
@@ -99,10 +113,13 @@ export function frameRatios(
 
 /**
  * Ako veľmi sa môže pomer fotky líšiť od pomeru rámu, kým je ešte
- * výrez v poriadku. 1,5 = fotka 3:2 v štvorci ešte „celá", 4:3 v 3:2 výrez.
+ * výrez v poriadku (Filip 2026-12-02: bočné pásy len pri naozaj
+ * extrémnych pomeroch). 1,15 = po zovretí rámu (adaptiveRatio) zostane
+ * „celá fotka" len pre fotky za hranicou, napr. pero 1:2 a tenšie;
+ * bežná fotka na výšku/šírku dostane rám podľa seba alebo mierny výrez.
  * Ladí sa na skutočných perách (prototyp /dev/framing).
  */
-export const AUTO_THRESHOLD = 1.5;
+export const AUTO_THRESHOLD = 1.15;
 
 /**
  * Pozadie pod „celou fotkou": "tone" = tón diela, "blur" = malá
@@ -110,7 +127,7 @@ export const AUTO_THRESHOLD = 1.5;
  * v prehliadači (Filip), nie po fotkách.
  */
 export type FrameBackground = "tone" | "blur";
-export const FRAME_BACKGROUND: FrameBackground = "tone";
+export const FRAME_BACKGROUND: FrameBackground = "blur";
 
 export interface ResolvedFrame {
   mode: "cover" | "contain";
@@ -141,7 +158,7 @@ export function resolveFrame(
 
   const photoRatio = photo.width / photo.height;
   const factor = Math.max(photoRatio / frameRatio, frameRatio / photoRatio);
-  return factor > AUTO_THRESHOLD ? contain : cover;
+  return factor > (PLACES[place].threshold ?? AUTO_THRESHOLD) ? contain : cover;
 }
 
 /** Pomer rámu pre miesto a šírku zariadenia. */

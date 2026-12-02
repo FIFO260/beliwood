@@ -37,6 +37,7 @@ import Photo from "@/components/ui/Photo";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
 import { getSmoother } from "@/components/fx/SmoothScroll";
 import { useMotion } from "@/components/fx/MotionProvider";
+import { frameRatios } from "@/lib/photoFrame";
 import type { Work, YearGroup } from "@/lib/works";
 
 export interface TimelineT {
@@ -48,12 +49,13 @@ export interface TimelineT {
 // vytvára „schodíky" ako na Dieste. TVAR rámu už neurčuje slot, ale
 // samotná fotka (lib/photoFrame.ts → adaptiveRatio): na výšku 3/4,
 // na šírku 4/3 či 3/2, štvorec 1/1 (Filip 2026-12-02).
-const SHAPES = [
-  { width: "md:w-[88%]" },
-  { width: "md:w-[56%]" },
-  { width: "md:w-[72%]" },
-  { width: "md:w-[50%]" },
-];
+// Veľkosť sa určuje PLOCHOU, nie šírkou: fotka na výšku dostane užší
+// rám, na šírku širší, takže všetky pôsobia približne rovnako veľké
+// (plocha = šírka × výška, šírka ∝ √pomer). Každý rám má navyše strop
+// výšky 70svh (Filip 2026-12-02). Čísla = šírka v % stĺpca pre pomer 4/3.
+const SHAPES = [{ base: 88 }, { base: 56 }, { base: 72 }, { base: 50 }];
+const REF_RATIO = 4 / 3;
+const MAX_HEIGHT = "70svh";
 
 /** Kotva roku pre panel rokov, napr. „rok-2025" alebo „rok-bez-roku". */
 export const yearAnchor = (year: number | null) => `rok-${year ?? "bez-roku"}`;
@@ -108,13 +110,23 @@ function Item({
       </span>
     </>
   );
-  const cls = `tl-item relative block w-full ${shape.width} ${side === "left" ? "md:ml-auto" : ""}`;
+  // šírka podľa plochy (viď SHAPES) a strop výšky 70svh → šírka najviac
+  // 70svh × pomer; na telefóne celá šírka, tiež s tým stropom
+  const ratio = work.frames[0] ? frameRatios(work.frames[0], "timeline").desktop : REF_RATIO;
+  const pct = Math.min(100, Math.round(shape.base * Math.sqrt(ratio / REF_RATIO)));
+  const style = {
+    "--tl-w": `${pct}%`,
+    "--tl-cap": `calc(${MAX_HEIGHT} * ${ratio.toFixed(4)})`,
+  } as React.CSSProperties;
+  const cls = `tl-item relative block w-[min(100%,var(--tl-cap))] md:w-[min(var(--tl-w),var(--tl-cap))] ${side === "left" ? "md:ml-auto" : ""}`;
   return work.id !== null ? (
-    <Link href={`/${lang}/portfolio/${work.id}`} className={cls}>
+    <Link href={`/${lang}/portfolio/${work.id}`} className={cls} style={style}>
       {inner}
     </Link>
   ) : (
-    <div className={cls}>{inner}</div>
+    <div className={cls} style={style}>
+      {inner}
+    </div>
   );
 }
 

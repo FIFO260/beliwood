@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
 import { Button, Notice, api, inputClass } from "./ui";
+import { plural } from "@/lib/plural";
 
 export interface WorkRow {
   id: number;
@@ -107,7 +108,7 @@ export default function WorksList({ works }: { works: WorkRow[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{w.name}</span>
                   <span className="mt-0.5 block text-ui-sm text-muted">
-                    [{t.groups[w.group]}] [{w.year ?? t.works.noYear}] · {w.photoCount} {t.works.photos}
+                    [{t.groups[w.group]}] [{w.year ?? t.works.noYear}] · {plural(t.works.photos, w.photoCount, "sk")}
                   </span>
                 </span>
                 <span

@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
 import { Button, Field, Notice, api } from "./ui";
+import { plural } from "@/lib/plural";
 
 export interface MaterialRow {
   id: number;
@@ -68,7 +69,7 @@ export default function MaterialsList({ materials }: { materials: MaterialRow[] 
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{m.name}</span>
-                  <span className="mt-0.5 block text-ui-sm text-muted">/materialy/{m.key} · {m.photoCount} {t.works.photos}</span>
+                  <span className="mt-0.5 block text-ui-sm text-muted">/materialy/{m.key} · {plural(t.works.photos, m.photoCount, "sk")}</span>
                 </span>
                 <span className={`shrink-0 rounded-full border px-3 py-1 text-ui-sm ${m.status === "published" ? "border-fg/40 text-fg" : "border-line text-muted"}`}>
                   {t.status[m.status]}
