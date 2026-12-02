@@ -21,7 +21,7 @@ import path from "path";
 // Mazanie funguje LEN v rámci aktuálnej predpony — vývoj teda nikdy
 // nezmaže súbor produkcie a naopak.
 export const UPLOAD_PREFIX = process.env.NODE_ENV === "development" ? "dev/" : "";
-const BLOB_DIR = `${UPLOAD_PREFIX}uploads/`;
+export const BLOB_DIR = `${UPLOAD_PREFIX}uploads/`;
 
 /** Patrí Blob adresa do priečinka aktuálneho prostredia? */
 export function isOwnBlob(url: string): boolean {
@@ -35,6 +35,9 @@ export function isOwnBlob(url: string): boolean {
     return false;
   }
 }
+
+/** Naša nahraná adresa (lokálne /uploads/… alebo Blob tohto prostredia)? */
+export const isOwnUpload = (url: string) => /^\/uploads\/[\w.-]+$/.test(url) || isOwnBlob(url);
 
 /** Cesta v Blobe pre nový súbor, napr. „dev/uploads/1733…-x1y2.jpg". */
 export const blobPath = (filename: string) => `${BLOB_DIR}${filename}`;
