@@ -1,0 +1,39 @@
+{
+  "_note": "Texty administrácie — len po slovensky (Filip a Matej). Verejný web má 4 jazyky v sk/en/de/pl.json.",
+  "brand": "BELIWOOD admin",
+  "nav": { "works": "Diela", "materials": "Materiály", "home": "Domov", "account": "Účet", "main": "Sekcie adminu" },
+  "login": {
+    "title": "Prihlásenie",
+    "username": "Meno",
+    "password": "Heslo",
+    "submit": "Prihlásiť sa",
+    "busy": "Prihlasujem…",
+    "error": "Prihlásenie zlyhalo. Skús to znova."
+  },
+  "passwordChange": {
+    "title": "Zmena hesla",
+    "forced": "Pred prvým použitím si nastav vlastné heslo.",
+    "current": "Súčasné heslo",
+    "next": "Nové heslo",
+    "nextHint": "Aspoň 12 znakov. Dlhá veta sa pamätá ľahšie ako zložité slovo.",
+    "repeat": "Nové heslo ešte raz",
+    "mismatch": "Nové heslá sa nezhodujú.",
+    "submit": "Uložiť heslo",
+    "busy": "Ukladám…",
+    "done": "Heslo je zmenené. Ostatné zariadenia boli odhlásené."
+  },
+  "common": {
+    "save": "Uložiť",
+    "saving": "Ukladám…",
+    "saved": "Uložené",
+    "cancel": "Zrušiť",
+    "back": "Späť",
+    "logout": "Odhlásiť",
+    "retry": "Skúsiť znova",
+    "remove": "Odstrániť",
+    "error": "Niečo sa pokazilo. Skús to znova.",
+    "unsaved": "Máš neuložené zmeny. Naozaj odísť?",
+    "loading": "Načítavam…",
+    "legacy": "Si prihlásený starým spoločným heslom. Po vytvorení účtov sa prihlás vlastným menom."
+  }
+}
