@@ -16,6 +16,8 @@
 // ============================================================
 
 import Image from "next/image";
+import { FRAME_BACKGROUND, PLACES, resolveFrame, type FrameBackground, type PlaceId } from "@/lib/photoFrame";
+import type { PhotoFrameMeta } from "@/lib/works";
 
 interface PhotoProps {
   src: string | null;
@@ -44,6 +46,16 @@ interface PhotoProps {
   surface?: "tone" | "plain";
   /** štítok ukážkovej fotky (len vývoj, lib/devSamples.ts), napr. „ukážka" */
   sampleLabel?: string;
+  /** rámovanie fotky (lib/photoFrame.ts); bez neho vždy výrez (cover) */
+  frame?: PhotoFrameMeta | null;
+  /** kde sa fotka ukazuje — určuje pomer rámu pre výpočet (predvolene timeline) */
+  place?: PlaceId;
+  /** vlastný pomer rámu (šírka/výška), keď sa líši od PLACES (napr. tvary časovej osi) */
+  ratio?: { phone: number; desktop: number };
+  /** vynúti jedno zariadenie (len náhľady: admin a /dev/framing, kde šírku určuje kontajner, nie okno) */
+  force?: "phone" | "desktop";
+  /** pozadie pod celou fotkou; predvolene celostránková konštanta */
+  background?: FrameBackground;
   children?: React.ReactNode;
 }
 
@@ -61,8 +73,29 @@ export default function Photo({
   rounded = true,
   surface = "tone",
   sampleLabel,
+  frame,
+  place = "timeline",
+  ratio,
+  force,
+  background = FRAME_BACKGROUND,
   children,
 }: PhotoProps) {
+  // Výpočet pre OBA breakpointy (server nevie šírku okna): telefón a md+.
+  // Výsledok sa prenesie do tried `object-*` / `md:object-*`, takže sa
+  // rozhodne v CSS podľa skutočnej šírky.
+  const r = ratio ?? PLACES[place].ratio;
+  const phone = frame ? resolveFrame(frame, place, force ? r[force] : r.phone) : null;
+  const desk = frame ? resolveFrame(frame, place, force ? r[force] : r.desktop) : null;
+  const fitClass = phone && desk
+    ? `${phone.mode === "contain" ? "object-contain" : "object-cover"} ${
+        desk.mode === "contain" ? "md:object-contain" : "md:object-cover"
+      }`
+    : "object-cover";
+  const posStyle: React.CSSProperties | undefined = phone && desk
+    ? ({ "--op-p": phone.objectPosition, "--op-d": desk.objectPosition } as React.CSSProperties)
+    : undefined;
+  const showBlur = background === "blur" && !!frame?.blur;
+
   const style: React.CSSProperties = {
     ...(aspect ? { aspectRatio: aspect } : {}),
     // tón diela prepíše --tone len pre tento rám a jeho obsah
@@ -82,6 +115,21 @@ export default function Photo({
         }`}
         aria-hidden
       />
+      {/* rozmazaná kópia fotky pod „celou fotkou" (len keď je režim contain
+          na danom breakpointe); pri znížených animáciách ju CSS skryje a
+          zostane tón diela (globals.css → [data-blur]) */}
+      {src && showBlur && phone && desk && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={frame!.blur!}
+          alt=""
+          aria-hidden
+          data-blur
+          className={`absolute inset-0 h-full w-full object-cover ${
+            phone.mode === "contain" ? "block" : "hidden"
+          } ${desk.mode === "contain" ? "md:block" : "md:hidden"}`}
+        />
+      )}
       {src ? (
         <Image
           src={src}
@@ -89,7 +137,10 @@ export default function Photo({
           fill
           sizes={sizes}
           priority={priority}
-          className={`object-cover ${imgClassName}`}
+          style={posStyle}
+          className={`${fitClass} ${
+            posStyle ? "[object-position:var(--op-p)] md:[object-position:var(--op-d)]" : ""
+          } ${imgClassName}`}
         />
       ) : (
         // Zástupná plocha: rola img + popis, aby čítačka vedela, že tu

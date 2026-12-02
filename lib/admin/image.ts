@@ -89,6 +89,22 @@ export interface ProcessedPhoto {
   width: number;
   height: number;
   palette: string[];
+  /** malá rozmazaná kópia ako data URI (pozadie pod „celou fotkou", lib/photoFrame.ts) */
+  blurData: string;
+}
+
+/**
+ * Pred-rozmazaná miniatúra: ~32 px široká, silno rozmazaná, JPEG
+ * (zhruba 300–600 bajtov). Prehliadač ju len zväčší — žiadny drahý
+ * CSS blur na veľkom obrázku (šetrí telefón). Uloží sa priamo do DB.
+ */
+export async function makeBlurData(jpeg: Buffer): Promise<string> {
+  const tiny = await sharp(jpeg)
+    .resize(32, 32, { fit: "inside" })
+    .blur(2)
+    .jpeg({ quality: 50, mozjpeg: true })
+    .toBuffer();
+  return `data:image/jpeg;base64,${tiny.toString("base64")}`;
 }
 
 /** Fotka diela/materiálu: JPEG bez metadát, max 2400 px, paleta. */
@@ -105,8 +121,9 @@ export async function processPhoto(file: unknown): Promise<ProcessedPhoto> {
     throw new ImageError("Obrázok je poškodený alebo sa nedá otvoriť.");
   }
   const palette = await photoPalette(out.data);
+  const blurData = await makeBlurData(out.data);
   const url = await storeFile(out.data, "jpg", "image/jpeg");
-  return { url, width: out.info.width, height: out.info.height, palette };
+  return { url, width: out.info.width, height: out.info.height, palette, blurData };
 }
 
 /** Výrez pre hero: musí mať priehľadné pozadie; uloží sa ako PNG. */

@@ -29,7 +29,14 @@ import { isPlaceholder } from "./placeholder";
 import { safeResult } from "./safe";
 import { toGroup, normalize, type Group } from "./categories";
 import { DEV_SAMPLES, SAMPLE_TIMELINE } from "./devSamples";
+import type { FrameInput } from "./photoFrame";
 import type { Locale } from "./i18n-config";
+
+/** Čo Photo potrebuje vedieť o fotke, aby ju správne zarámovalo. */
+export interface PhotoFrameMeta extends FrameInput {
+  /** malá rozmazaná kópia (data URI) alebo null */
+  blur: string | null;
+}
 
 /** Dielo tak, ako ho potrebujú verejné stránky. */
 export interface Work {
@@ -55,6 +62,8 @@ export interface Work {
   descriptionLang: Locale;
   /** všetky fotky v poradí; prvá = hlavná */
   photos: string[];
+  /** rámovanie k fotkám (rovnaké poradie ako `photos`; lib/photoFrame.ts) */
+  frames: PhotoFrameMeta[];
   /** rozmery hlavnej fotky (pre výpočet polohy výrezu v hero) */
   photoSize: { width: number; height: number } | null;
   /** výrez pre hero: priehľadné PNG */
@@ -81,6 +90,7 @@ function makeWork(p: Partial<Work> & { name: string }): Work {
     description: null,
     descriptionLang: "sk",
     photos: [],
+    frames: [],
     photoSize: null,
     cutout: null,
     cutoutPos: null,
@@ -159,6 +169,14 @@ async function readNew(lang: Locale): Promise<Work[]> {
         nameLang: name.lang,
         img: own[0]?.url ?? null,
         photos: own.map((p) => p.url),
+        frames: own.map((p) => ({
+          width: p.width,
+          height: p.height,
+          fit: (p.fit as PhotoFrameMeta["fit"]) ?? null,
+          focalX: p.focalX,
+          focalY: p.focalY,
+          blur: p.blurData,
+        })),
         photoSize: own[0] ? { width: own[0].width, height: own[0].height } : null,
         // zobrazený materiál: názov dreva (v jazyku stránky), inak voľný text
         wood: mat ? (pickText(mat, "name", lang).text ?? mat.nameSk) : r.materialNote || null,

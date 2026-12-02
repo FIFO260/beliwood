@@ -254,6 +254,14 @@ export const workPhotosTable = pgTable("work_photos", {
   height:    integer("height").notNull(),
   palette:   json("palette").$type<Palette>().notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
+  // Fáza 4b — rámovanie fotky (lib/photoFrame.ts):
+  // fit: null/"auto" = automaticky, "cover" = výrez, "contain" = celá fotka
+  fit:       varchar("fit", { length: 8 }),
+  // ohnisko výrezu v % fotky (0–100); predvolene stred
+  focalX:    real("focal_x").notNull().default(50),
+  focalY:    real("focal_y").notNull().default(50),
+  // malá (~32 px) rozmazaná kópia ako data URI — pozadie pod „celou fotkou"
+  blurData:  text("blur_data"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("work_photos_work_idx").on(t.workId)]);
 

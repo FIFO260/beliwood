@@ -217,7 +217,7 @@ export async function addWorkPhoto(workId: number, p: ProcessedPhoto) {
   const [m] = await db.select({ m: max(workPhotosTable.sortOrder) }).from(workPhotosTable).where(eq(workPhotosTable.workId, workId));
   const [row] = await db
     .insert(workPhotosTable)
-    .values({ workId, url: p.url, width: p.width, height: p.height, palette: p.palette, sortOrder: (m?.m ?? -1) + 1 })
+    .values({ workId, url: p.url, width: p.width, height: p.height, palette: p.palette, blurData: p.blurData, sortOrder: (m?.m ?? -1) + 1 })
     .returning();
   await normalizeWorkPhotos(workId);
   await db.update(worksTable).set({ updatedAt: new Date() }).where(eq(worksTable.id, workId));

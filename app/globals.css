@@ -594,3 +594,15 @@ html[data-motion="lite"] [data-enter]:not(.is-entered) {
     transform: scale(1.06);
   }
 }
+
+/* Fáza 4b: rozmazaná kópia fotky pod „celou fotkou" (components/ui/Photo.tsx).
+   Pri znížených animáciách / lite profile ju skryjeme → zostane tón diela. */
+html[data-motion="reduced"] [data-blur],
+html[data-motion="lite"] [data-blur] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) [data-blur] {
+    display: none !important;
+  }
+}
