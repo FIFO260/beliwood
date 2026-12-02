@@ -443,6 +443,24 @@ html[data-intro] [data-intro-clip]:not(.is-intro) {
 .works[data-mode="pin"] .works-stage {
   height: 100svh;
 }
+/* názov diela: bez delenia spojovníkom; dlhý názov je menší a najdlhšie
+   slovo sa vždy zmestí do stĺpca (--wt-len = počet písmen × 0,6 em) */
+.work-title {
+  font-size: min(
+    calc(var(--text-headline) * var(--wt-scale, 1)),
+    calc((100vw - 2 * var(--gutter)) / var(--wt-len, 10))
+  );
+  hyphens: manual;
+}
+@media (min-width: 768px) {
+  .work-title {
+    /* stĺpec textu = 4/12 šírky */
+    font-size: min(
+      calc(var(--text-headline) * var(--wt-scale, 1)),
+      calc((100vw - 2 * var(--gutter)) * 0.3 / var(--wt-len, 10))
+    );
+  }
+}
 .works[data-mode="pin"] .works-list {
   flex: 1 1 auto;
   min-height: 0; /* flex potomok sa smie zmenšiť pod výšku obsahu */
@@ -467,12 +485,27 @@ html[data-intro] [data-intro-clip]:not(.is-intro) {
 .works[data-mode="pin"] .work-photo {
   height: 100%;
 }
-/* fotka na výšku: šírka vyplýva z výšky scény a pomeru fotky, zarovnaná vpravo */
+/* Riadok mriežky diela = PRESNE výška zoznamu (medzi hlavičkou a lištou).
+   Bez toho by bol riadok „auto" → percentuálne výšky by sa nerozlíšili,
+   fotka na výšku by si výšku odvodila zo šírky stĺpca (1223 px pri
+   1920 px okne) a pretiekla pod lištu; text by sa vycentroval mimo
+   obrazovku (Filip 2026-12-02, zmerané v Chrome). */
+.works[data-mode="pin"] .work {
+  grid-template-rows: minmax(0, 1fr);
+}
+/* fotka na výšku: výška = výška scény, šírka z pomeru fotky, vpravo.
+   Obal je flex → šírka sa naozaj odvodí z výšky (nie roztiahne). */
+.works[data-mode="pin"] .work > div:last-child:has(> .work-photo[data-portrait]) {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 0;
+}
 .works[data-mode="pin"] .work-photo[data-portrait] {
+  flex: none;
   aspect-ratio: var(--wp-r);
+  height: 100%;
   width: auto;
   max-width: 100%;
-  margin-left: auto;
 }
 /* fotka aktívneho diela sa odhalí zdola nahor (clip-path) */
 .works[data-mode="pin"] .work .work-photo {

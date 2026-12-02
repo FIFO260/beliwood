@@ -155,6 +155,10 @@ export default function Timeline({
    *  /portfolio: „bez roku" — hotové dielo bez roku nie je „čoskoro". */
   noYearLabel?: string;
 }) {
+  // Popisok skupiny bez roku: [čoskoro] LEN keď sú v nej iba zástupné
+  // miesta; skutočné hotové dielo bez roku → [bez roku] (Filip 2026-12-02)
+  const yearlessFor = (g: YearGroup) =>
+    `[${g.works.some((w) => w.id !== null) ? (noYearLabel ?? soonLabel) : soonLabel}]`;
   const yearless = `[${noYearLabel ?? soonLabel}]`;
   const bodyRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
@@ -275,14 +279,14 @@ export default function Timeline({
             key={`${g.year ?? "soon"}-${gi}`}
             id={rail ? yearAnchor(g.year) : undefined}
             data-year-row
-            data-year={g.year ?? yearless}
+            data-year={g.year ?? yearlessFor(g)}
             data-tone={g.works[0]?.tone ?? undefined}
             // scroll-mt: kotva z panelu neskončí pod navigáciou
             className="relative flex scroll-mt-[calc(var(--nav-h)+2rem)] flex-col gap-14 pl-8 md:gap-28 md:pl-0"
           >
             {/* rok NA linke (pozadie zakryje linku pod číslom) */}
             <p className="tl-year -mb-8 text-headline font-medium tabular-nums md:absolute md:mb-0 md:top-0 md:left-1/2 md:-translate-x-1/2 md:bg-canvas md:px-4">
-              {g.year ?? <span className="text-label font-normal tracking-normal text-muted">{yearless}</span>}
+              {g.year ?? <span className="text-label font-normal tracking-normal text-muted">{yearlessFor(g)}</span>}
             </p>
             {pairs(g.works).map((row, ri) => (
               <div key={ri} className={`grid gap-6 md:grid-cols-2 md:gap-0 ${ri === 0 ? "md:pt-16" : ""}`}>

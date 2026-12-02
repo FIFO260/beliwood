@@ -94,6 +94,16 @@ function WorkPhoto({
   );
 }
 
+/** Veľkosť názvu: dlhý názov (> 18 znakov) o 20 % menší; najdlhšie slovo
+ *  sa musí zmestiť do stĺpca (globals.css → .work-title). */
+function titleFit(name: string): React.CSSProperties {
+  const longest = Math.max(1, ...name.split(/\s+/).map((x) => Array.from(x).length));
+  return {
+    "--wt-len": (longest * 0.6).toFixed(2),
+    "--wt-scale": Array.from(name).length > 18 ? 0.8 : 1,
+  } as React.CSSProperties;
+}
+
 export default function SelectedWorks({
   works,
   lang,
@@ -191,7 +201,11 @@ export default function SelectedWorks({
               >
                 {/* text: na mobile POD fotkou, na počítači vľavo */}
                 <div className="work-text flex flex-col gap-4 md:col-span-4">
-                  <h3 className="text-headline font-medium text-balance hyphens-auto" lang={lang}>
+                  <h3
+                    className="work-title text-headline font-medium text-balance"
+                    lang={lang}
+                    style={titleFit(w.name)}
+                  >
                     <ScrambleText text={w.name} playKey={current === i ? active : undefined} />
                   </h3>
                   <p className="flex flex-wrap gap-x-4 gap-y-1 text-label text-muted">
