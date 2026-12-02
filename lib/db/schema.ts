@@ -12,7 +12,7 @@
 
 import {
   pgTable, pgEnum,
-  serial, integer, varchar, text, boolean, timestamp, json,
+  serial, integer, varchar, text, boolean, timestamp, json, real, index,
 } from "drizzle-orm/pg-core";
 
 // ─── ENUMY ──────────────────────────────────────────────────
@@ -128,4 +128,166 @@ export const homepageSettingsTable = pgTable("homepage_settings", {
   about:              json("about").$type<{
     badge: string; title: string; p1: string; p2: string; link: string; img: string;
   }>().notNull(),
+  // FÁZA 4: nový obsah domovskej stránky v jednom overenom objekte
+  // (lib/admin/validate.ts → validateHomeContent). null = ešte nenastavené
+  // → stránka použije zálohu (slovník, najnovšie diela). Staré stĺpce
+  // vyššie sa už nepoužívajú; zmažú sa pri ďalšom upratovaní DB.
+  content:            json("content").$type<HomeContent>(),
 });
+
+// ════════════════════════════════════════════════════════════
+// FÁZA 4 — admin pre dvoch ľudí, diela, fotky, materiály
+// (docs/plans/faza-4.md). Staré tabuľky vyššie ostávajú, kým sa
+// dáta nepresunú a neoveria; nič sa nemaže.
+// ════════════════════════════════════════════════════════════
+
+/** Text v 4 jazykoch: slovenčina povinná, ostatné voliteľné (null = použije sa SK). */
+export type I18nText = { sk: string; en?: string | null; de?: string | null; pl?: string | null };
+
+/** Obsah domovskej stránky (homepage_settings.content). */
+export type HomeContent = {
+  heroWorkId: number | null;          // dielo v hero (null = najnovšie vybrané)
+  selectedWorkIds: number[];          // „Vybrané práce", max 5, v poradí
+  intro: I18nText | null;             // úvodný odsek (null = slovník)
+  about: { p1: I18nText | null; p2: I18nText | null };
+  portraitUrl: string | null;         // portrét — LEN so súhlasom (lib/author.ts)
+};
+
+// Stav diela/materiálu: koncept (nevidno na webe) → verejné → archív
+export const publishStatusEnum = pgEnum("publish_status", ["draft", "published", "archived"]);
+
+// 4 skupiny portfólia (lib/categories.ts)
+export const workGroupEnum = pgEnum("work_group", ["nabytok", "doplnky", "objekty", "material"]);
+
+// ─── Prihlásenie ────────────────────────────────────────────
+
+// ADMIN_USERS — dva účty (Filip, Matej). Heslo NIKDY v čitateľnej
+// podobe: scrypt hash so soľou (lib/auth/password.ts).
+export const adminUsersTable = pgTable("admin_users", {
+  id:                 serial("id").primaryKey(),
+  username:           varchar("username", { length: 60 }).notNull().unique(),
+  passwordHash:       text("password_hash").notNull(),
+  // účet vytvorený skriptom si pri prvom prihlásení musí zmeniť heslo
+  mustChangePassword: boolean("must_change_password").notNull().default(true),
+  createdAt:          timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  lastLoginAt:        timestamp("last_login_at", { withTimezone: true }),
+});
+
+// ADMIN_SESSIONS — prihlásenia. id = SHA-256 tokenu z cookie; samotný
+// token v DB nie je (keby DB unikla, cookie sa z nej nedá zložiť).
+export const adminSessionsTable = pgTable("admin_sessions", {
+  id:         varchar("id", { length: 64 }).primaryKey(),
+  userId:     integer("user_id").notNull().references(() => adminUsersTable.id, { onDelete: "cascade" }),
+  createdAt:  timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  expiresAt:  timestamp("expires_at", { withTimezone: true }).notNull(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).defaultNow().notNull(),
+  // len „Chrome · Android" — pre zoznam zariadení v Účte, nie celý reťazec
+  userAgent:  varchar("user_agent", { length: 80 }),
+}, (t) => [index("admin_sessions_user_idx").on(t.userId)]);
+
+// LOGIN_ATTEMPTS — limit pokusov o prihlásenie, spoločný pre všetky
+// inštancie servera (predtým len v pamäti jednej inštancie).
+// key = SHA-256 z IP (so soľou) alebo z mena — IP sa neukladá.
+export const loginAttemptsTable = pgTable("login_attempts", {
+  key:         varchar("key", { length: 64 }).primaryKey(),
+  count:       integer("count").notNull().default(0),
+  windowStart: timestamp("window_start", { withTimezone: true }).defaultNow().notNull(),
+});
+
+// ACTIVITY_LOG — kto čo zmenil (90 dní, potom sa maže)
+export const activityLogTable = pgTable("activity_log", {
+  id:        serial("id").primaryKey(),
+  userId:    integer("user_id").references(() => adminUsersTable.id, { onDelete: "set null" }),
+  action:    varchar("action", { length: 40 }).notNull(),   // create, update, publish, archive, delete, login…
+  entity:    varchar("entity", { length: 40 }).notNull(),   // work, material, settings, account
+  entityId:  integer("entity_id"),
+  label:     varchar("label", { length: 200 }),             // napr. názov diela v čase zmeny
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("activity_log_created_idx").on(t.createdAt)]);
+
+// ─── Diela ──────────────────────────────────────────────────
+
+// WORKS — JEDNA tabuľka pre všetky diela (nahrádza portfolio_items
+// aj products). Texty: SK povinné, ostatné jazyky voliteľné.
+export const worksTable = pgTable("works", {
+  id:            serial("id").primaryKey(),
+  status:        publishStatusEnum("status").notNull().default("draft"),
+  group:         workGroupEnum("group").notNull().default("objekty"),
+  nameSk:        varchar("name_sk", { length: 200 }).notNull(),
+  nameEn:        varchar("name_en", { length: 200 }),
+  nameDe:        varchar("name_de", { length: 200 }),
+  namePl:        varchar("name_pl", { length: 200 }),
+  descriptionSk: text("description_sk"),
+  descriptionEn: text("description_en"),
+  descriptionDe: text("description_de"),
+  descriptionPl: text("description_pl"),
+  wood:          varchar("wood", { length: 60 }),          // kľúč materiálu, napr. „orech"
+  year:          integer("year"),
+  dimensions:    varchar("dimensions", { length: 100 }),
+  // tón diela (#rrggbb) — z palety hlavnej fotky; toneManual = vybral človek
+  tone:          varchar("tone", { length: 7 }),
+  toneManual:    boolean("tone_manual").notNull().default(false),
+  // výrez pre hero: priehľadné PNG + poloha a veľkosť v % fotky
+  cutoutUrl:     text("cutout_url"),
+  cutoutX:       real("cutout_x"),       // stred výrezu, % šírky fotky
+  cutoutY:       real("cutout_y"),       // stred výrezu, % výšky fotky
+  cutoutScale:   real("cutout_scale"),   // šírka výrezu, % šírky fotky
+  // pôvod pri presune zo starých tabuliek (staré adresy → 308)
+  legacySource:  varchar("legacy_source", { length: 20 }),  // "products" | "portfolio_items"
+  legacyId:      integer("legacy_id"),
+  createdAt:     timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt:     timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("works_status_idx").on(t.status)]);
+
+/** 5 farieb vypočítaných z fotky (lib/photoColor.ts) */
+export type Palette = string[];
+
+// WORK_PHOTOS — viac fotiek na dielo; sortOrder 0 = hlavná fotka
+export const workPhotosTable = pgTable("work_photos", {
+  id:        serial("id").primaryKey(),
+  workId:    integer("work_id").notNull().references(() => worksTable.id, { onDelete: "cascade" }),
+  url:       text("url").notNull(),
+  width:     integer("width").notNull(),
+  height:    integer("height").notNull(),
+  palette:   json("palette").$type<Palette>().notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("work_photos_work_idx").on(t.workId)]);
+
+// ─── Materiály ──────────────────────────────────────────────
+
+// MATERIALS — jeden riadok = jeden druh dreva (nahrádza katalógové
+// wood_products; bez cien, rozmerov a skladu — web nič nepredáva)
+export const materialsTable = pgTable("materials", {
+  id:          serial("id").primaryKey(),
+  key:         varchar("key", { length: 60 }).notNull().unique(),  // „dub-bahenny"
+  status:      publishStatusEnum("status").notNull().default("draft"),
+  nameSk:      varchar("name_sk", { length: 100 }).notNull(),
+  nameEn:      varchar("name_en", { length: 100 }),
+  nameDe:      varchar("name_de", { length: 100 }),
+  namePl:      varchar("name_pl", { length: 100 }),
+  characterSk: varchar("character_sk", { length: 80 }),
+  characterEn: varchar("character_en", { length: 80 }),
+  characterDe: varchar("character_de", { length: 80 }),
+  characterPl: varchar("character_pl", { length: 80 }),
+  textSk:      text("text_sk"),
+  textEn:      text("text_en"),
+  textDe:      text("text_de"),
+  textPl:      text("text_pl"),
+  sortOrder:   integer("sort_order").notNull().default(0),
+  // staré ID z wood_products (adresy /materialy/107 → 308)
+  legacyIds:   json("legacy_ids").$type<number[]>().notNull().default([]),
+  createdAt:   timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt:   timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const materialPhotosTable = pgTable("material_photos", {
+  id:         serial("id").primaryKey(),
+  materialId: integer("material_id").notNull().references(() => materialsTable.id, { onDelete: "cascade" }),
+  url:        text("url").notNull(),
+  width:      integer("width").notNull(),
+  height:     integer("height").notNull(),
+  palette:    json("palette").$type<Palette>().notNull(),
+  sortOrder:  integer("sort_order").notNull().default(0),
+  createdAt:  timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("material_photos_material_idx").on(t.materialId)]);
