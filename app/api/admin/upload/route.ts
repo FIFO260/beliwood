@@ -1,3 +1,4 @@
+import { blobPath } from "@/lib/uploads";
 import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
   }
   if (file.size > MAX_SIZE) {
     return NextResponse.json(
-      { error: `Obrázok je príliš veľký (${(file.size / 1024 / 1024).toFixed(1)} MB, max 8 MB)` },
+      { error: `Obrázok je príliš veľký (${(file.size / 1024 / 1024).toFixed(1)} MB, max ${MAX_SIZE / 1024 / 1024} MB)` },
       { status: 413 },
     );
   }
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
 
   try {
     if (useBlob) {
-      const blob = await put(`uploads/${filename}`, new Blob([bytes], { type: detectedMime }), {
+      const blob = await put(blobPath(filename), new Blob([bytes], { type: detectedMime }), {
         access: "public",
         contentType: detectedMime,
       });

@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:dict": "tsx scripts/check-dict.ts"
+    "check:dict": "tsx scripts/check-dict.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "db:which": "node --env-file=.env.local node_modules/.bin/tsx scripts/db-which.ts",
+    "db:baseline": "node --env-file=.env.local node_modules/.bin/tsx scripts/db-baseline.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.4.0",

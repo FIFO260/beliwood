@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# zoznam premenných BEZ hodnôt — patrí do gitu
+!.env.example
 
 # vercel
 .vercel
