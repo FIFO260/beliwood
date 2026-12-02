@@ -166,7 +166,7 @@ Each work can carry its own **tone**, computed from its photograph (admin, phase
 
 ### Hierarchy
 - **Hero** (500, up to 26 rem, lh 0.8): only BELIWOOD across the hero photograph, about 90 % of the width.
-- **Giant** (500, up to 16 rem, lh 0.85): the split "Napíš / mi." in the contact scene; on mobile its size is set per language so the longest word still fits.
+- **Giant** (500, up to 16 rem, lh 0.85): the split "Napíš / mi." in the contact scene, page titles, "40 / 4" and the next-work name. Words never break or hyphenate: the size is capped so the **longest word fits the screen** (`fitGiant`: width ÷ (letters × 0.6 em)), so "Datenschutzerklärung" shrinks instead of overflowing.
 - **Script** (Ephesis, 0.58 × hero): the decorative word below the end of BELIWOOD, never touching the letters.
 - **Display** (400, 3–8 rem, lh 1.15) and **Headline** (400, 2–4 rem, lh 1.15): titles; line height at least 1.15 so masked line reveals do not clip Ľ, Č, Ż or Ü.
 - **Lead** (400, 1.25–2.25 rem, lh 1.25): one large paragraph per page.
@@ -192,6 +192,17 @@ Home page scenes:
 5. **Timeline teaser** (Dieste): thin centre line with a travelling square marker, years on the line, photographs in a stepped mosaic touching the line from both sides; mobile: line on the left, photos full width.
 6. **About:** "Ahoj, som Matej." overlapping the portrait.
 7. **Contact:** the giant split "Napíš mi." and one e-mail row with a copy button.
+
+Other pages (Filip 2026-12-01, phase 3):
+- **Page title** (portfolio, materials, species, privacy): giant title under the navigation, letters assemble like BELIWOOD, a muted `[count]` label at its baseline (`[12 diel]`, plural forms per language); filters sit right under it.
+- **/portfolio:** filter pills (Všetko · Nábytok · Doplnky · Objekty), then the full timeline with a **year rail** on the left (desktop only): a short list of years that stays on screen, the current year bright, anchors work without JavaScript. Works without a year are grouped as `[bez roku]`.
+- **/portfolio/[id]:** the first photograph fills the rounded frame (`rounded.xl`; mobile 4:5) with the glass card at the bottom left holding the name as the page heading; below, a back pill, the description in lead size and further photographs (first full width, then pairs); at the end a small "← Predošlé" link and the next work's name in giant type.
+- **/materialy:** square grain swatches in 1 / 2 / 3 columns, species name in headline size with `[character]` at its right; **/materialy/[druh]:** page title, 3:2 grain photograph, text, "Diela z tohto dreva" as 4:5 photographs.
+- **/o-mne:** the about scene as the page heading, a second paragraph, then "Ako pracujem" as three columns `[01]` `[02]` `[03]` under a hairline.
+- **/kontakt:** the contact scene as the whole page.
+- **/ochrana-udajov:** a reading layout: contents list on the left (desktop, stays on screen), text column up to 65ch with section headings `[01] Title` in headline size above hairlines.
+- **404:** giant "40" left and "4" right (like "Napíš / mi."), the message and a pill back home.
+- **Empty or failed data:** one calm sentence in lead size and muted colour, in square brackets (`Note`); never an error box.
 
 ## Elevation & Depth
 
@@ -227,8 +238,14 @@ Photographs keep fixed aspect ratios (4:5, 3:2, 1:1, 4:3) so nothing shifts whil
 - **Placeholder:** flat surface with a small `[čoskoro]` label, never a fake texture.
 - **Dev samples** (only in `next dev`): CC0 photographs labelled `[ukážka]`, never shipped (docs/ref/ukazky-zdroje.md).
 
-### Glass Card (hero)
-- Dark glass, `rounded.md`, 20 px padding, light text; work name, bracket metadata and a pill link to the work.
+### Glass Card (hero, work detail)
+- Dark glass, `rounded.md`, 20 px padding, light text; work name, bracket metadata (only filled values on a real work) and an optional pill link to the work. On the work detail the name is the page's `h1`.
+
+### Filter Pills
+- Plain links (`?kategoria=`), one row that scrolls sideways on mobile; the active filter is a filled pill (`fg` on `bg`), the others outlined.
+
+### Next Work
+- Hairline, `[Ďalšie dielo]` label, the name in giant type with an arrow; in full motion with a mouse a small 4:5 photograph of that work follows the cursor behind the text (`rounded.lg`, no shadow). The system cursor always stays.
 
 ### Toggles
 - **Theme:** pill with a small round swatch (filled = light).
@@ -242,6 +259,12 @@ In **full** only:
 - **Hero on scroll:** BELI slides out up and to the left, WOOD and the script word to the right; the photograph stays and zooms in slightly; card and labels fade out.
 - **Selected work:** pinned, one work per screen, title letters scramble, the photo reveals bottom-up, the progress list fills.
 - **Timeline:** the square marker travels down the line and the line above it brightens; the current year is bright and the others dim; a not-yet-reached photograph is a dark surface that the photo fills from top to bottom; hovering a photograph dims the others, scales it to 0.97 and shows its title beside it in a glass pill.
+- **Page titles, about heading:** letters assemble (stretched → settle, staggered); lite: fade.
+- **Contact:** "Napíš" slides in from the left and "mi." from the right with the scroll, then the e-mail row rises; the copy button pulses gently on hover.
+- **Work detail:** the first photograph zooms to 1.06 with the scroll; later photographs reveal bottom-up once. **Grids** (swatches, related works, "Ako pracujem") rise 24 px and fade in, row by row.
+- **Swatches:** hovering zooms the grain to 1.06 inside its frame.
+- **404:** "40" arrives from the left, "4" from the right.
+- **Page transition:** the new page fades in and lifts 16 px in about 0.35 s; it never blocks interaction (reduced: fade only).
 - **Hero stir:** on a real photograph without a cut-out, the cursor gently distorts it (WebGL); without WebGL the static photograph stays, silently.
 - Smooth scrolling (GSAP ScrollSmoother); only transform, opacity and clip-path are animated.
 - Easing out-expo `cubic-bezier(.16,1,.3,1)`; durations 200 / 600 / 1000 ms; the intro takes about 2.5 s.
@@ -254,6 +277,7 @@ In **full** only:
 - **Do** put light text over photos on dark glass, in both themes.
 - **Do** keep every motion effect optional and adapted to the device profile, with content visible without JavaScript.
 - **Do** check every text colour against AA (4.5:1) in both themes.
+- **Do** keep giant words whole: size them to fit (`fitGiant`) instead of hyphenating.
 
 ### Don't:
 - **Don't** show prices, stock, "order", "made to measure" or any shop-like element (PRODUCT.md).
