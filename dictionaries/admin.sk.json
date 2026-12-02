@@ -14,7 +14,10 @@
     "password": "Heslo",
     "submit": "Prihlásiť sa",
     "busy": "Prihlasujem…",
-    "error": "Prihlásenie zlyhalo. Skús to znova."
+    "error": "Prihlásenie zlyhalo. Skús to znova.",
+    "legacy": "Starý spoločný login (prechodne)",
+    "legacyHint": "Len kým sa nový prihlasovací systém neoverí. Heslo je to pôvodné spoločné.",
+    "legacySubmit": "Prihlásiť starým heslom"
   },
   "passwordChange": {
     "title": "Zmena hesla",

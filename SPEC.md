@@ -93,7 +93,10 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
   - Najnavštevovanejšie stránky a diela (top N).
   - (Nie je požadované zariadenie, krajina, referrer — nepridávať bez schválenia.)
 - Objednávky: záložka zmizne; tabuľka `orders` ostáva v DB len na čítanie/export, API vypnuté.
-- **Prihlásenie:** len heslo, ale opravené — session s expiráciou uložená v DB (náhodný token, nie konštantný HMAC), odhlásenie, rate limit uložený v DB (nie v pamäti), bezpečné cookie (`httpOnly`, `sameSite=strict`, `secure`), CSRF-odolné mutácie (kontrola `Origin`).
+- **Prihlásenie (fáza 4, Filip 2026-12-02):** **dva účty** (Filip, Matej) — meno + heslo (scrypt), účty vytvára Filip lokálne skriptom `npm run admin:user`, pri prvom prihlásení povinná zmena hesla (min. 12 znakov). Session uložená v DB (náhodný token, v DB len SHA-256), platnosť **30 dní posuvne**, odhlásenie, „Odhlásiť všade", rate limit (10 pokusov / 15 min na IP aj meno) v DB, bezpečné cookie (`httpOnly`, `sameSite=strict`, `secure`, v produkcii `__Host-`), kontrola `Origin` pri zápisoch. História zmien 90 dní. Starý spoločný `ADMIN_PASSWORD` login ostáva prechodne, kým Filip nepotvrdí nový na produkcii; potom sa zmaže.
+- **Admin pre mobil (Matej, Android):** spodná lišta Diela / Materiály / Domov / Účet; nové dielo „najprv fotky" (viac fotiek naraz, 3 paralelne, priebeh a opakovanie pre každú, max 20), koncept → zverejniť → archív → natrvalo zmazať len z archívu; tón z palety hlavnej fotky; výrez pre hero (priehľadné PNG, poloha ťahaním/pinchom v % fotky).
+- **Texty:** SK povinné, EN/DE/PL voliteľné (prázdne = web ukáže slovenský text s `lang="sk"`). Texty admina sú len po slovensky (`dictionaries/admin.sk.json`).
+- **Oddelené prostredia:** zmeny databázy najprv na Neon dev vetve; uploady z `next dev` pod predponou Blob `dev/`.
 - Upload fotiek: ponechať kompresiu a HEIC→JPEG v prehliadači, limit ~4 MB; riešiť osirotené súbory; stav Blob store je nejasný (pozri wiki `beliwood-admin-a-upload`).
 
 ## 8. Návštevnosť — návrh dát
@@ -166,7 +169,7 @@ Filip je fyzická osoba bez živnosti a IČO; web je nekomerčné hobby portfól
 **GDPR / ochrana údajov** (`/ochrana-udajov`, 4 jazyky)
 - Prevádzkovateľ: Filip Kočiš, fyzická osoba, info@beliwood.sk (prevádzkuje web; autorom diel je Matej).
 - **Matej je na webe uvedený menom (a neskôr fotkou) → treba jeho súhlas** so zverejnením mena, fotky a textu „O mne"; ideálne písomne (stačí e-mail). Texty o ňom len od neho.
-- Uviesť len spracúvania, ktoré **naozaj** prebiehajú: e-mailová komunikácia (ak niekto napíše), anonymné štatistiky návštev (fáza 5: bez cookies, IP sa neukladá, len denný hash), technické logy hostingu, prihlásenie do adminu (len Filip).
+- Uviesť len spracúvania, ktoré **naozaj** prebiehajú: e-mailová komunikácia (ak niekto napíše), anonymné štatistiky návštev (fáza 5: bez cookies, IP sa neukladá, len denný hash), technické logy hostingu, prihlásenie do adminu (Filip a Matej: meno účtu, hash hesla, zoznam prihlásení, hash IP pre limit pokusov, história zmien 90 dní).
 - Právny základ, doba uchovávania, práva dotknutej osoby, ÚOOÚ SR, sprostredkovatelia, ktorí sa reálne používajú (Vercel, Neon; Resend len ak sa ešte používa) a prenos mimo EÚ.
 - **Cookies:** len nevyhnutné (admin session). Žiadne analytické/marketingové cookies → cookie lišta netreba. Ak by pribudli, najprv súhlas.
 - **Žiadne požiadavky na tretie strany s IP návštevníka bez dôvodu:** fonty hostovať lokálne (`next/font`), žiadne Google Fonts CDN, žiadne embedy (YouTube, mapy, sociálne siete) bez súhlasu.

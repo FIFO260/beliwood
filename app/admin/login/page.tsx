@@ -20,7 +20,7 @@ export default async function LoginPage() {
       <div className="w-full max-w-sm">
         <p className="mb-10 text-ui-sm font-medium tracking-wide">{t.brand}</p>
         <h1 className="mb-8 text-ui-lg font-medium">{t.login.title}</h1>
-        <LoginForm />
+        <LoginForm legacy={!!process.env.ADMIN_PASSWORD} />
       </div>
     </main>
   );
