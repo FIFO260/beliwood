@@ -30,6 +30,7 @@ import Arrow from "@/components/ui/Arrow";
 import Note from "@/components/ui/Note";
 import CursorPreview from "@/components/fx/CursorPreview";
 import WorkMotion from "@/components/work/WorkMotion";
+import { fitGiant } from "@/components/ui/fitGiant";
 
 // Koreňový layout má dynamicParams = false (neznámy jazyk → 404).
 // ID diel vopred nepoznáme → táto stránka ich musí povoliť.
@@ -222,7 +223,8 @@ function NextWork({
             [{nextLabel}]
           </span>
           <span className="mt-4 flex items-end justify-between gap-6">
-            <span className="text-giant font-medium hyphens-auto" lang={lang}>
+            {/* veľkosť podľa najdlhšieho slova — bez delenia slov spojovníkom */}
+            <span className="text-giant font-medium" style={{ fontSize: fitGiant(next.name) }}>
               {next.name}
             </span>
             {/* šípka v obale: posun pri hoveri (Arrow má vlastný inline transform) */}

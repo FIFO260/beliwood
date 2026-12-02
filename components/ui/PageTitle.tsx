@@ -20,6 +20,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Letters, assembleChars, fadeChars } from "@/components/fx/assemble";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { gsap, setupGsap } from "@/components/fx/gsap";
+import { fitGiant } from "@/components/ui/fitGiant";
 
 export default function PageTitle({
   text,
@@ -34,13 +35,8 @@ export default function PageTitle({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { profile } = useMotion();
-  // Slová sa nezalamujú v strede (components/fx/assemble.tsx) → dlhé
-  // slovo („Datenschutzerklärung", 20 písmen) by v obrej veľkosti
-  // pretieklo cez okraj. Preto veľkosť zhora obmedzíme tak, aby sa
-  // NAJDLHŠIE slovo vošlo do šírky okna: šírka / (písmená × 0,6 em).
-  // 0,6 em ≈ priemerná šírka písmena Uncut Sans s rezervou.
-  const longest = Math.max(...text.split(" ").map((w) => Array.from(w).length));
-  const fontSize = `min(var(--text-giant), calc((100vw - 2 * var(--gutter)) / ${(longest * 0.6).toFixed(2)}))`;
+  // veľkosť obmedzená podľa najdlhšieho slova (components/ui/fitGiant.ts)
+  const fontSize = fitGiant(text);
 
   // useLayoutEffect: animácia sa nastaví PRED prvým vykreslením, takže
   // nadpis nebliká (najprv celý, potom skrytý, potom skladanie).
