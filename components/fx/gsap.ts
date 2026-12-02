@@ -32,7 +32,7 @@ export function setupGsap() {
  */
 export const prefersReducedMotion = () => currentProfile() === "reduced";
 
-/** Bežia naplno ťažké efekty (plynulý scroll, pin, WebGL, paralaxa)? */
+/** Bežia naplno ťažké efekty (plynulý scroll, pin, paralaxa)? */
 export const isFullMotion = () => currentProfile() === "full";
 
 export { gsap, ScrollTrigger, ScrollSmoother, SplitText, Observer };

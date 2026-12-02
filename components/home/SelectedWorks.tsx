@@ -8,7 +8,7 @@
 // REŽIM „pin" (profil full + okno ≥ 768 px):
 //   Sekcia sa pripne na výšku obrazovky a scroll prepína diela, jedno
 //   na obrazovku: VĽAVO názov (písmená sa prehádžu), [drevo] [rok] a
-//   odkaz; VPRAVO fotka (odhalí sa zdola, dá sa „rozvíriť"), obe
+//   odkaz; VPRAVO fotka (odhalí sa zdola), obe
 //   zvisle vycentrované. DOLE lišta 01–05 — pod aktuálnym dielom sa
 //   plní linka (progress); klik doscrolluje na dielo.
 //
@@ -25,11 +25,10 @@
 // rozloženie už prepnuté.
 // ============================================================
 
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Photo from "@/components/ui/Photo";
 import Arrow from "@/components/ui/Arrow";
-import StirCanvas from "@/components/fx/StirCanvas";
 import ScrambleText from "@/components/fx/ScrambleText";
 import { getSmoother } from "@/components/fx/SmoothScroll";
 import { useMotion } from "@/components/fx/MotionProvider";
@@ -56,25 +55,21 @@ const subscribeWide = (fn: () => void) => {
 };
 const readWide = () => window.matchMedia(WIDE).matches;
 
-/** Fotka diela; plátno na vírenie len pri aktívnom diele so skutočnou fotkou. */
+/** Fotka diela (nehybná pod kurzorom — vírenie Filip zrušil 2026-12-02). */
 function WorkPhoto({
   work,
-  stir,
   soonLabel,
   alt,
   sampleLabel,
 }: {
   work: HomeWork;
-  stir: boolean;
   soonLabel: string;
   alt: string;
   sampleLabel: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const getImage = useCallback(() => ref.current?.querySelector("img") ?? null, []);
   return (
     // .work-photo: výšku a pomer strán určuje CSS podľa režimu (globals.css)
-    <div ref={ref} className="work-photo">
+    <div className="work-photo">
       <Photo
         src={work.img}
         alt={work.img ? work.name : alt}
@@ -83,9 +78,7 @@ function WorkPhoto({
         tone={work.tone}
         sizes="(min-width: 768px) 62vw, 100vw"
         className="h-full w-full"
-      >
-        {stir && work.img && <StirCanvas mode="image" getImage={getImage} />}
-      </Photo>
+      />
     </div>
   );
 }
@@ -211,7 +204,6 @@ export default function SelectedWorks({
                 <div className="order-first md:order-none md:col-span-8">
                   <WorkPhoto
                     work={w}
-                    stir={current === i}
                     soonLabel={soonLabel}
                     alt={t.heroPhotoAlt}
                     sampleLabel={t.sample}

@@ -5,7 +5,7 @@
 // komponenty sa pýtajú tohto profilu, nikto si to nerozhoduje sám.
 //
 // Tri profily:
-//   "full"    — všetko: plynulý scroll, paralaxa, víriaca fotka (WebGL),
+//   "full"    — všetko: plynulý scroll, paralaxa, pripínanie, línie v kontakte (WebGL),
 //               pripnuté (pinned) scény, skladanie písmen.
 //   "lite"    — dotyk, malá obrazovka alebo slabý hardvér: krátke
 //               odhalenia (fotky, riadky textu), ale BEZ plynulého
@@ -114,7 +114,7 @@ export function weakReasons(): string[] {
 
 /**
  * Je zariadenie „slabé"? Každý signál osobitne:
- *  - (pointer: coarse)     dotyk — bez myši nemá zmysel víriaca fotka,
+ *  - (pointer: coarse)     dotyk — bez myši nemá zmysel efekt pod kurzorom,
  *                          a mobilné GPU šetríme
  *  - šírka < 768 px        malé okno = jednoduchšie rozloženie scén
  *  - hardwareConcurrency   ≤ 4 jadrá

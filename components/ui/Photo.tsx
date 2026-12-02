@@ -12,7 +12,7 @@
 // nikto si ju nesmie pomýliť so skutočnou fotkou (DESIGN.md).
 //
 // Server komponent (žiadny "use client") — fotky sú v HTML hneď.
-// Do `children` sa dá vložiť prekrytie, napr. <StirCanvas>.
+// Do `children` sa dá vložiť prekrytie (napr. štítok).
 // ============================================================
 
 import Image from "next/image";

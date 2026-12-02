@@ -7,7 +7,7 @@
 // „Spätná väzba Filipa na prototyp", Pinterest ukážky JAPAN a TERRA).
 //
 // VRSTVY (zdola nahor) v jemne zaoblenom ráme cez celú obrazovku:
-//   1. fotka diela (+ vírenie kurzorom, ak je skutočná fotka)
+//   1. fotka diela (nehybná pod kurzorom — vírenie Filip zrušil 2026-12-02)
 //   2. stmavenie (rovná tmavá vrstva → text je čitateľný na každej fotke)
 //   3. obrie „BELIWOOD" cez celú šírku (skladá sa po písmenách)
 //   4. VYREZANÝ PREDMET (PNG bez pozadia) — prekryje písmená = efekt
@@ -23,17 +23,16 @@
 //
 // Profil pohybu:
 //   full    — skladanie písmen, písanie slova, jemná paralaxa pri
-//             scrolle, vírenie fotky
+//             scrolle
 //   lite    — skladanie a písanie (kratšie), bez paralaxy a vírenia
 //   reduced — všetko hneď na mieste
 // Bez JS: statické rozloženie, všetko viditeľné (CSS poistky).
 // ============================================================
 
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Photo from "@/components/ui/Photo";
 import Arrow from "@/components/ui/Arrow";
 import GlassCard from "@/components/ui/GlassCard";
-import StirCanvas from "@/components/fx/StirCanvas";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
 import { INTRO_KEY } from "@/lib/motion";
@@ -72,7 +71,6 @@ export default function HomeHero({
   const photoRef = useRef<HTMLDivElement>(null);
   const cutoutRef = useRef<HTMLDivElement>(null);
   const { profile } = useMotion();
-  const getImage = useCallback(() => photoRef.current?.querySelector("img") ?? null, []);
 
   // Riadky karty. Pri zástupnom diele ukážeme všetky (aby bolo vidieť
   // vzhľad) s [čoskoro]; pri skutočnom len vyplnené údaje.
@@ -236,11 +234,7 @@ export default function HomeHero({
             labelPlacement="none"
             rounded={false}
             className="h-full w-full"
-          >
-            {/* vírenie len nad skutočnou fotkou a bez vyrezaného predmetu
-                (deformovaná fotka by sa s výrezom rozišla) */}
-            {work.img && !work.cutout && <StirCanvas mode="image" getImage={getImage} />}
-          </Photo>
+          />
         </div>
         {/* 2) stmavenie — rovná vrstva, nie prechod (DESIGN.md: bez gradientov) */}
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/30" />

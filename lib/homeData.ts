@@ -100,7 +100,16 @@ export async function getHomeData(
     works.push(placeholderWork(`${placeholderName} ${n}`));
   }
   const heroPick = content?.heroWorkId ? byId.get(String(content.heroWorkId)) : undefined;
-  const heroWork = heroPick ?? works[0];
+  // HERO (Filip 2026-12-02):
+  //  - produkcia a preview: VŽDY skutočné dielo — zvolené v admine
+  //    (heroWorkId), inak prvé zverejnené. Ukážka sa tam nedostane:
+  //    DEV_SAMPLES je false (NODE_ENV !== "development") a súbory v
+  //    public/dev-ukazky/ nie sú v gite.
+  //  - `next dev` BEZ zvoleného diela: ukážková drevená misa s vyrezanou
+  //    vrstvou a štítkom [ukážka] (zástupné dielo bez údajov; nižšie ju
+  //    withSample doplní fotkou + výrezom). Keď Matej v adminu → Domov
+  //    zvolí hero dielo, v dev sa ukáže to.
+  const heroWork = DEV_SAMPLES && !heroPick ? placeholderWork(`${placeholderName} 1`) : (heroPick ?? works[0]);
 
   // Časová os: skupiny podľa roku (najviac 5 rokov, 2 diela na rok).
   // Diela bez roku idú do jednej skupiny „[bez roku]" / [čoskoro].

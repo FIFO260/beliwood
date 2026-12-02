@@ -33,7 +33,7 @@ function logProfile(where: string, extra?: string) {
   const pref = readPref();
   const profile = currentProfile();
   // Dôvod ako čitateľný text (nie zbalený Object v konzole).
-  // Pozn.: WebGL profil NEOVPLYVŇUJE — týka sa len vírenia fotky.
+  // Pozn.: WebGL profil NEOVPLYVŇUJE — týka sa len čiarového pozadia kontaktu.
   const why =
     profile === "reduced"
       ? pref === "off"

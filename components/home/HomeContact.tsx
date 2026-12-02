@@ -6,7 +6,7 @@
 // (koncept scéna 7 — Vandana „Let's connect") Obrie rozdelené písmo:
 // „Napíš" vľavo hore, „mi." vpravo nižšie. Pod tým riadok s e-mailom
 // a tlačidlom Kopírovať. V pozadí jemné línie ako kresba dreva, ktoré
-// kurzor rozvíri (StirCanvas mode="field", len full + myš).
+// kurzor rozvlní (LineField, len full + myš; nie je to fotka).
 //
 // Je to KONTAKT na všeobecné otázky, nie objednávka (SPEC §14): žiadny
 // formulár, žiadne „cenová ponuka", len e-mail.
@@ -17,7 +17,7 @@
 // ============================================================
 
 import { useEffect, useRef, useState } from "react";
-import StirCanvas from "@/components/fx/StirCanvas";
+import LineField from "@/components/fx/LineField";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 
@@ -104,8 +104,8 @@ export default function HomeContact({
       aria-labelledby="contact-title"
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-gutter pt-[calc(var(--nav-h)+3rem)] pb-10"
     >
-      {/* pozadie: abstraktné línie, rozvírené kurzorom (len full + myš) */}
-      <StirCanvas mode="field" toneVar="--muted" alpha={0.14} />
+      {/* pozadie: abstraktné línie (nie fotka), rozvlnené kurzorom (len full + myš) */}
+      <LineField toneVar="--muted" alpha={0.14} />
 
       <Heading id="contact-title" className="pointer-events-none relative text-giant font-medium">
         <span data-contact-line="1" className="block">

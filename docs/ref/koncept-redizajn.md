@@ -10,7 +10,7 @@ Platí ďalej: žiadny predaj ani zákazky, len pravdivé texty (zatiaľ neutrá
 1. **Hero „BELI / WOOD"** (Dieste + Vandana)
    - Obrie písmená BELI vľavo hore a WOOD vpravo dole; pri načítaní sa skladajú **po písmenách** (Dieste).
    - Medzi nimi fotka, ktorá sa pri scrolle **rozpína na celú obrazovku** (pinned scroll, Dieste).
-   - Kurzor nad fotkou ju jemne **„rozvíri"** (WebGL displacement, Vandana „stir the water"); len full profil + myš.
+   - ~~Kurzor nad fotkou ju jemne „rozvíri" (WebGL displacement, Vandana „stir the water")~~ — **zrušené 2026-12-02 (Filip):** fotky ostávajú pod kurzorom nehybné. Ostalo len čiarové pozadie scény „Napíš mi." (nie je to fotka).
    - Dole malé popisky `[Slovensko]` `[Masívne drevo]` a `Scroll ↓` (Vandana).
 2. **Úvodný odsek** cez celú šírku veľkým písmom, odhaľuje sa **po riadkoch** (Dieste).
 3. **Pás druhov dreva (marquee)**: `Dub • Orech • Buk • Čerešňa • …` obrím písmom, beží pri scrolle, smer podľa smeru scrollu; klik → `/materialy` (Vandana).
