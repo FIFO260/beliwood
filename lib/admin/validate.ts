@@ -60,6 +60,7 @@ export interface WorkPatch {
   name?: I18nText;
   description?: I18nText | null;
   wood?: string | null;
+  materialNote?: string | null;
   year?: number | null;
   dimensions?: string | null;
   /** null = „Reset" na prvú farbu hlavnej fotky */
@@ -94,6 +95,11 @@ export function validateWorkPatch(body: Record<string, unknown>): Result<WorkPat
       return bad("Neplatné drevo.");
     }
     out.wood = (body.wood as string | null) || null;
+  }
+  if ("materialNote" in body) {
+    const r = str(body.materialNote, 200, "Materiál");
+    if (!r.ok) return r;
+    out.materialNote = r.value;
   }
   if ("year" in body) {
     const y = body.year;

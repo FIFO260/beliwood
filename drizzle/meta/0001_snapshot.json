@@ -1,5 +1,5 @@
 {
-  "id": "59b5b8b6-2810-40fa-95c6-c2093975ba46",
+  "id": "f7f5ae9d-ea8d-4ddb-b51a-5b7aee5dbda9",
   "prevId": "1af66387-2464-493c-98ff-8671f9f7262c",
   "version": "7",
   "dialect": "postgresql",
@@ -1043,6 +1043,12 @@
         "wood": {
           "name": "wood",
           "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "material_note": {
+          "name": "material_note",
+          "type": "varchar(200)",
           "primaryKey": false,
           "notNull": false
         },

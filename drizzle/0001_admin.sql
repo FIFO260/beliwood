@@ -93,6 +93,7 @@ CREATE TABLE "works" (
 	"description_de" text,
 	"description_pl" text,
 	"wood" varchar(60),
+	"material_note" varchar(200),
 	"year" integer,
 	"dimensions" varchar(100),
 	"tone" varchar(7),

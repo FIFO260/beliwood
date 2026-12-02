@@ -102,6 +102,7 @@ export async function getWork(id: number) {
     name: fromCols(w, "name")!,
     description: fromCols(w, "description"),
     wood: w.wood,
+    materialNote: w.materialNote,
     year: w.year,
     dimensions: w.dimensions,
     tone: w.tone,
@@ -160,6 +161,7 @@ export async function updateWork(id: number, patch: WorkPatch): Promise<{ delete
   if (patch.name) Object.assign(set, toCols("name", patch.name));
   if ("description" in patch) Object.assign(set, toCols("description", patch.description ?? null));
   if ("wood" in patch) set.wood = patch.wood ?? null;
+  if ("materialNote" in patch) set.materialNote = patch.materialNote ?? null;
   if ("year" in patch) set.year = patch.year ?? null;
   if ("dimensions" in patch) set.dimensions = patch.dimensions ?? null;
   if ("tone" in patch) {

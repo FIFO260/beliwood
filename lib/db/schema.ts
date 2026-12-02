@@ -222,6 +222,9 @@ export const worksTable = pgTable("works", {
   descriptionDe: text("description_de"),
   descriptionPl: text("description_pl"),
   wood:          varchar("wood", { length: 60 }),          // kľúč materiálu, napr. „orech"
+  // voľný text k materiálu, napr. „Dub subfosílny + kov" (keď druh nie
+  // je v materiáloch alebo dielo kombinuje viac materiálov)
+  materialNote:  varchar("material_note", { length: 200 }),
   year:          integer("year"),
   dimensions:    varchar("dimensions", { length: 100 }),
   // tón diela (#rrggbb) — z palety hlavnej fotky; toneManual = vybral človek
