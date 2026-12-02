@@ -76,7 +76,7 @@ export default async function PortfolioPage({
             // len 2 texty (nie celý dict.scenes — props idú do HTML)
             t={{ sample: dict.scenes.sample, heroPhotoAlt: dict.scenes.heroPhotoAlt }}
             soonLabel={dict.ui.soon}
-            noYearLabel={t.noYear}
+            railOtherLabel={t.railOther}
             rail={t.rail}
           />
         )}

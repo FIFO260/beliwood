@@ -195,8 +195,8 @@ Home page scenes:
 
 Other pages (Filip 2026-12-01, phase 3):
 - **Page title** (portfolio, materials, species, privacy): giant title under the navigation, letters assemble like BELIWOOD, a muted `[count]` label at its baseline (`[12 diel]`, plural forms per language); filters sit right under it.
-- **/portfolio:** filter pills (Všetko · Nábytok · Doplnky · Objekty), then the full timeline with a **year rail** on the left (desktop only): a short list of years that stays on screen, the current year bright, anchors work without JavaScript. Works without a year are grouped as `[bez roku]`.
-- **/portfolio/[id]:** the first photograph fills the rounded frame (`rounded.xl`; mobile 4:5) with the glass card at the bottom left holding the name as the page heading; below, a back pill, the description in lead size and further photographs (first full width, then pairs); at the end a small "← Predošlé" link and the next work's name in giant type.
+- **/portfolio:** filter pills (Všetko · Nábytok · Doplnky · Objekty), then the full timeline with a **year rail** on the left (desktop only): a short list of years that stays on screen, the current year bright, anchors work without JavaScript. Works without a year are grouped together; on the line their group shows the shared wood (or nothing), never `[bez roku]` (the year rail lists it as "Ďalšie" / Other / Weitere / Pozostałe, without brackets, like the years). Captions show `[year]`, else `[wood]`, else nothing; `[čoskoro]` only on empty placeholder slots.
+- **/portfolio/[id]:** a landscape first photograph fills the rounded frame (`rounded.xl`; mobile 4:5) with the glass card at the bottom left holding the name as the page heading; a portrait first photograph gets a portrait frame (at most 85svh tall) with the card beside it on desktop (plain, no glass) and on the photo on mobile; below, a back pill, the description in lead size and further photographs in frames that follow each photo (the first one full width only if it is landscape, then pairs); at the end a small "← Predošlé" link and the next work's name in giant type.
 - **/materialy:** square grain swatches in 1 / 2 / 3 columns, species name in headline size with `[character]` at its right; **/materialy/[druh]:** page title, 3:2 grain photograph, text, "Diela z tohto dreva" as 4:5 photographs.
 - **/o-mne:** the about scene as the page heading, a second paragraph, then "Ako pracujem" as three columns `[01]` `[02]` `[03]` under a hairline.
 - **/kontakt:** the contact scene as the whole page.
@@ -219,7 +219,7 @@ Softly rounded everywhere (Filip 2026-12-01: "square design" rejected). One radi
 - `rounded.xl` (1.75 rem): the hero frame.
 - `rounded.full`: pills (navigation, buttons, toggles, captions) and round markers; the timeline marker is a small square with 2 px corners.
 
-Photographs keep fixed aspect ratios (4:5, 3:2, 1:1, 4:3) so nothing shifts while images load.
+Every photo frame has a known aspect ratio before the image loads, so nothing shifts. The ratio is either fixed by the layout or taken from the photo itself (see Photo → Framing).
 
 ## Components
 
@@ -234,7 +234,12 @@ Photographs keep fixed aspect ratios (4:5, 3:2, 1:1, 4:3) so nothing shifts whil
 - **Text links** inherit their colour; a link reset outside CSS layers keeps them readable even if a browser extension injects its own link styles.
 
 ### Photo
-- Fixed aspect ratio, rounded (`rounded.lg`), work-tone surface while loading, alt text in all four languages.
+- Known aspect ratio, rounded (`rounded.lg`), work-tone surface while loading, alt text in all four languages.
+- **Framing (phase 4b, Filip 2026-12-02).** One calculation (`lib/photoFrame.ts`) is shared by the site and the admin preview:
+  - **Frame follows the photo** (timeline, /portfolio, detail gallery, next-work card, first detail photo when portrait): portrait → 3:4 (4:5 for wider portraits), near-square → 1:1, landscape → 4:3 or 3:2. Extreme ratios are clamped to the tallest (3:5) or widest (16:9) frame. These frames **always crop** (cover) around the focal point, never side bars; a 1:2 pen is cropped top and bottom.
+  - **Fixed large frames** (hero full-bleed, Vybrané práce stage filling the right column, first detail photo when landscape): cover with the focal point. Only for truly extreme ratios (photo vs frame ratio beyond 2.5 on Vybrané práce, 2.4 on the detail page) does the **whole photo** sit on a **blurred copy of itself** (a tiny pre-blurred image made on upload, no live CSS blur). The hero is always cover.
+  - **Timeline sizes by area:** portrait frames are narrower and landscape frames wider so they look equally large; every timeline frame is at most 70svh tall; the small/large width rhythm and alternating sides stay.
+  - **Vybrané práce stage:** the frame's height is the space between the "Vybrané práce 01/05" row and the bottom bar (about 20–24 px gap on each side), the full column width; the title block stays above the bar; titles never hyphenate, long titles (> 18 characters) are 20 % smaller.
 - **Placeholder:** flat surface with a small `[čoskoro]` label, never a fake texture.
 - **Dev samples** (only in `next dev`): CC0 photographs labelled `[ukážka]`, never shipped (docs/ref/ukazky-zdroje.md).
 
@@ -255,6 +260,7 @@ Photographs keep fixed aspect ratios (4:5, 3:2, 1:1, 4:3) so nothing shifts whil
 - **Buttons:** pills only — primary (filled `fg`), secondary (outline), danger (outline in Lit Brick). The same Save button everywhere, sticky at the bottom of editors above the tab bar.
 - **Lists:** rows with a 56 px thumbnail, name, `[group] [year]`, a status pill (verejné / koncept / archív); hairline dividers, no cards.
 - **Photos:** 2–4 column grid of square thumbnails; first = "Hlavná fotka" label; a drag handle (pointer events, works with a finger) plus up / down arrows and "Nastaviť ako hlavnú"; per-photo progress bar and retry while uploading.
+- **Photo framing:** per photo Auto / Výrez / Celá fotka (Auto by default, nothing to set) and a focal point set by tapping the photo; a live preview grid of every place (hero, Vybrané práce, timeline, card, detail, gallery) with a phone / desktop switch, rendered by the same component as the site. "Celá fotka" only affects fixed frames.
 - **Tone:** five round swatches from the cover photo (selected = `fg` ring) and a Reset pill. **Cut-out:** live hero preview, drag, two-finger pinch and a slider.
 - **Languages:** one field with SK · EN · DE · PL tabs; a dot marks a filled language; Slovak is required.
 

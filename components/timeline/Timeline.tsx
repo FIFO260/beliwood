@@ -143,7 +143,7 @@ export default function Timeline({
   t,
   soonLabel,
   rail,
-  noYearLabel,
+  railOtherLabel,
 }: {
   groups: YearGroup[];
   lang: string;
@@ -151,9 +151,9 @@ export default function Timeline({
   soonLabel: string;
   /** ročný panel vľavo (len /portfolio); hodnota = aria-label panelu */
   rail?: string;
-  /** popisok skupiny bez roku (bez zátvoriek); predvolene soonLabel.
-   *  /portfolio: „bez roku" — hotové dielo bez roku nie je „čoskoro". */
-  noYearLabel?: string;
+  /** položka ročného panelu pre diela bez roku („Ďalšie" — Filip 2026-12-02,
+   *  namiesto „[bez roku]", ktoré pôsobilo ako chyba); predvolene soonLabel */
+  railOtherLabel?: string;
 }) {
   // Popisok skupiny bez roku: [čoskoro] LEN keď sú v nej iba zástupné
   // miesta; skutočné hotové dielo bez roku → [bez roku] (Filip 2026-12-02)
@@ -167,7 +167,8 @@ export default function Timeline({
     const wood = woods.size === 1 ? [...woods][0] : null;
     return wood ? `[${wood}]` : "";
   };
-  const yearless = `[${noYearLabel ?? soonLabel}]`;
+  // ročný panel: diela bez roku ako „Ďalšie" (bez zátvoriek, ako roky)
+  const railOther = railOtherLabel ?? soonLabel;
   const bodyRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
@@ -353,7 +354,7 @@ export default function Timeline({
                   onClick={goToYear(id)}
                   className="text-muted hover:text-fg data-[current]:text-fg"
                 >
-                  {g.year ?? yearless}
+                  {g.year ?? railOther}
                 </a>
               </li>
             );

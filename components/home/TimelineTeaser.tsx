@@ -24,10 +24,7 @@ export default function TimelineTeaser({
   lang,
   t,
   soonLabel,
-  noYearLabel,
 }: {
-  /** popisok skupiny skutočných diel bez roku („bez roku") */
-  noYearLabel: string;
   groups: YearGroup[];
   lang: string;
   t: TimelineT;
@@ -47,7 +44,7 @@ export default function TimelineTeaser({
           <Arrow />
         </Link>
       </div>
-      <Timeline groups={groups} lang={lang} t={t} soonLabel={soonLabel} noYearLabel={noYearLabel} />
+      <Timeline groups={groups} lang={lang} t={t} soonLabel={soonLabel} />
     </section>
   );
 }

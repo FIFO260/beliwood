@@ -185,7 +185,7 @@
     "none": "Die ersten Werke folgen bald.",
     "dbDown": "Die Werke konnten gerade nicht geladen werden. Bitte später erneut versuchen.",
     "rail": "Jahre",
-    "noYear": "ohne Jahr"
+    "railOther": "Weitere"
   },
   "work": {
     "wood": "Holz",

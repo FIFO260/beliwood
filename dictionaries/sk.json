@@ -185,7 +185,7 @@
     "none": "Prvé diela pribudnú čoskoro.",
     "dbDown": "Diela sa teraz nepodarilo načítať. Skús to prosím neskôr.",
     "rail": "Roky",
-    "noYear": "bez roku"
+    "railOther": "Ďalšie"
   },
   "work": {
     "wood": "Drevo",

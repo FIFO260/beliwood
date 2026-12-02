@@ -185,7 +185,7 @@
     "none": "Pierwsze prace pojawią się wkrótce.",
     "dbDown": "Nie udało się teraz wczytać prac. Spróbuj ponownie później.",
     "rail": "Lata",
-    "noYear": "bez roku"
+    "railOther": "Pozostałe"
   },
   "work": {
     "wood": "Drewno",

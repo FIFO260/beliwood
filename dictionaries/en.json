@@ -185,7 +185,7 @@
     "none": "The first pieces will be added soon.",
     "dbDown": "The pieces couldn't be loaded right now. Please try again later.",
     "rail": "Years",
-    "noYear": "no year"
+    "railOther": "Other"
   },
   "work": {
     "wood": "Wood",

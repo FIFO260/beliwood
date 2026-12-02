@@ -90,7 +90,7 @@ export default async function HomePage({
       <HomeIntro id="uvod" text={intro ?? s.intro} />
       <SpeciesMarquee species={speciesNames} href={`/${lang}/materialy`} label={s.speciesLabel} />
       <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />
-      <TimelineTeaser groups={timeline} lang={lang} t={s} soonLabel={soon} noYearLabel={dict.portfolio.noYear} />
+      <TimelineTeaser groups={timeline} lang={lang} t={s} soonLabel={soon} />
       <HomeAbout t={s} text={aboutText ?? dict.home.aboutP1} lang={lang} soonLabel={soon} portrait={portrait} />
       <HomeContact t={s} id="kontakt" />
     </>
