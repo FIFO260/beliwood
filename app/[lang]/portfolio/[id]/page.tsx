@@ -1,0 +1,193 @@
+// ============================================================
+// app/[lang]/portfolio/[id]/page.tsx — DETAIL DIELA (fáza 3)
+// ============================================================
+// Filip 2026-12-01:
+//  - prvá fotka cez celú obrazovku v zaoblenom ráme (ako hero na
+//    domove), sklenená karta: názov + [Drevo] [Rok] [Rozmery] [Kategória],
+//  - pod tým krátky text a ďalšie fotky veľké pod sebou (prvá cez celú
+//    šírku, potom po dvoch) — galéria príde s adminom vo fáze 4,
+//  - na konci malý odkaz „← Predošlé" a obrie „Ďalšie dielo" s malou
+//    fotkou, ktorá sleduje kurzor (len full + myš).
+// Mobil: rám 4 : 5 namiesto celej obrazovky, karta ostáva na fotke.
+//
+// ID v adrese: „12" = dielo (portfolio_items), „v10" = výrobok zo
+// starej tabuľky products (lib/works.ts). Neplatné / neexistujúce ID
+// → 404. Výpadok databázy → pokojná poznámka (nie 404, nie 500).
+// Bez ceny, skladu a objednávky (SPEC §14).
+// ============================================================
+
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDictionary } from "@/lib/i18n";
+import { langOrNotFound } from "@/lib/lang";
+import { getWorkDetail, parseId, type Work } from "@/lib/works";
+import Photo from "@/components/ui/Photo";
+import GlassCard from "@/components/ui/GlassCard";
+import Arrow from "@/components/ui/Arrow";
+import Note from "@/components/ui/Note";
+import CursorPreview from "@/components/fx/CursorPreview";
+import WorkMotion from "@/components/work/WorkMotion";
+
+// Koreňový layout má dynamicParams = false (neznámy jazyk → 404).
+// ID diel vopred nepoznáme → táto stránka ich musí povoliť.
+export const dynamicParams = true;
+
+export default async function WorkPage({ params }: { params: Promise<{ lang: string; id: string }> }) {
+  const { lang: rawLang, id: rawId } = await params;
+  const lang = langOrNotFound(rawLang);
+  // nedôverujeme URL: len „12" alebo „v10"
+  const id = parseId(rawId);
+  if (!id) notFound();
+  const dict = await getDictionary(lang);
+  const t = dict.work;
+
+  const { failed, detail } = await getWorkDetail(id, dict.scenes.worksPiece);
+  if (failed) {
+    return (
+      <section className="px-gutter pt-[calc(var(--nav-h)+4rem)] pb-section">
+        <Note>{t.dbDown}</Note>
+        <BackLink href={`/${lang}/portfolio`} label={t.back} />
+      </section>
+    );
+  }
+  if (!detail) notFound();
+  const { work, prev, next } = detail;
+
+  // Riadky karty: len vyplnené údaje (nič si nevymýšľame)
+  const rows = (
+    [
+      [t.wood, work.wood],
+      [t.year, work.year],
+      [t.dimensions, work.dimensions],
+      [t.category, dict.portfolio[work.group]],
+    ] as [string, string | number | null][]
+  ).filter(([, v]) => v !== null);
+
+  const [first, ...more] = work.photos.length ? work.photos : [null];
+  const alt = (n: number) => t.photoAlt.replace("{name}", work.name).replace("{n}", String(n));
+
+  return (
+    <WorkMotion>
+      <article>
+        {/* ── 1) prvá fotka + sklenená karta ───────────────────── */}
+        <section className="p-2 md:p-3">
+          {/* data-hero-photo: navigácia nad fotkou prepne na svetlý text */}
+          <div
+            data-hero-photo
+            className="relative aspect-[4/5] overflow-hidden rounded-xl md:aspect-auto md:h-[calc(100svh-1.5rem)] md:min-h-[560px]"
+          >
+            <Photo
+              src={first}
+              alt={first ? alt(1) : dict.scenes.heroPhotoAlt}
+              soonLabel={dict.ui.soon}
+              tone={work.tone}
+              sizes="100vw"
+              priority
+              labelPlacement="top"
+              rounded={false}
+              className="h-full w-full"
+            />
+            <GlassCard
+              data-work-enter
+              titleAs="h1"
+              label={t.cardLabel}
+              title={work.name}
+              sampleLabel={work.sample ? dict.scenes.sample : undefined}
+              rows={rows}
+              soonLabel={dict.ui.soon}
+              className="absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-[7%] md:left-[4%] md:w-[min(24rem,34vw)]"
+            />
+          </div>
+        </section>
+
+        {/* ── 2) text + ďalšie fotky ──────────────────────────── */}
+        <section className="px-gutter pt-16 md:pt-24">
+          <div className="grid gap-8 md:grid-cols-12">
+            <BackLink href={`/${lang}/portfolio`} label={t.back} className="md:col-span-3" />
+            {work.description && (
+              <p data-work-enter className="max-w-[60ch] text-lead md:col-span-7 md:col-start-5">
+                {work.description}
+              </p>
+            )}
+          </div>
+          {more.length > 0 && (
+            <div className="mt-16 grid gap-3 md:mt-24 md:grid-cols-2 md:gap-gutter">
+              {more.map((src, i) => (
+                // prvá z ďalších fotiek cez celú šírku, potom po dvoch
+                <div key={src} data-work-photo className={i === 0 ? "md:col-span-2" : ""}>
+                  <Photo
+                    src={src}
+                    alt={alt(i + 2)}
+                    soonLabel={dict.ui.soon}
+                    tone={work.tone}
+                    aspect={i === 0 ? "3 / 2" : "4 / 5"}
+                    sizes={i === 0 ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* ── 3) predošlé / ďalšie dielo ──────────────────────── */}
+        {next && <NextWork lang={lang} prev={prev} next={next} prevLabel={t.prev} nextLabel={t.next} />}
+      </article>
+    </WorkMotion>
+  );
+}
+
+function BackLink({ href, label, className = "" }: { href: string; label: string; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={`inline-flex h-fit w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label text-fg transition-surface hover:border-fg ${className}`}
+    >
+      <Arrow dir="left" />
+      {label}
+    </Link>
+  );
+}
+
+function NextWork({
+  lang,
+  prev,
+  next,
+  prevLabel,
+  nextLabel,
+}: {
+  lang: string;
+  prev: Work | null;
+  next: Work;
+  prevLabel: string;
+  nextLabel: string;
+}) {
+  return (
+    <nav aria-label={nextLabel} className="px-gutter pt-section pb-16">
+      {prev && prev.id !== next.id && (
+        <Link
+          href={`/${lang}/portfolio/${prev.id}`}
+          className="inline-flex items-center gap-2 text-label text-muted hover:text-fg"
+        >
+          <Arrow dir="left" />
+          {prevLabel}: {prev.name}
+        </Link>
+      )}
+      <CursorPreview img={next.img} className="mt-10 border-t border-line pt-8">
+        <Link href={`/${lang}/portfolio/${next.id}`} className="group block">
+          <span className="flex items-center gap-2 text-label text-muted">
+            [{nextLabel}]
+          </span>
+          <span className="mt-4 flex items-end justify-between gap-6">
+            <span className="text-giant font-medium hyphens-auto" lang={lang}>
+              {next.name}
+            </span>
+            {/* šípka v obale: posun pri hoveri (Arrow má vlastný inline transform) */}
+            <span className="mb-[0.3em] shrink-0 text-[2rem] transition-transform duration-300 group-hover:translate-x-2 md:text-[3.5rem]">
+              <Arrow />
+            </span>
+          </span>
+        </Link>
+      </CursorPreview>
+    </nav>
+  );
+}

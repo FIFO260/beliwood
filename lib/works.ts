@@ -10,6 +10,12 @@
 // dostane prázdny zoznam a príznak `failed` a ukáže pokojnú poznámku
 // namiesto chyby 500.
 //
+// DVE TABUĽKY (do fázy 4): diela sú zatiaľ v portfolio_items aj v starej
+// tabuľke products (napr. drevené perá). Ich číselné ID sa prekrývajú,
+// preto má výrobok v adrese predponu „v": /portfolio/12 = dielo,
+// /portfolio/v10 = výrobok. Zlúčenie do jednej tabuľky = fáza 4.
+// Z products sa NEČÍTA cena ani SKU (SPEC §14).
+//
 // UKÁŽKY (len `next dev`): kým v DB nie je žiadne dielo, vytvoríme
 // 6 ukážkových diel s fotkami z public/dev-ukazky/ (lib/devSamples.ts),
 // aby sa dali posúdiť /portfolio aj detail. Majú len názov „Dielo N",
@@ -17,17 +23,19 @@
 // V builde (preview aj produkcia) neexistujú.
 // ============================================================
 
-import { getPortfolioItems } from "./db";
+import { getPortfolioItems, getProductRows } from "./db";
 import { isPlaceholder } from "./placeholder";
 import { safeResult } from "./safe";
 import { toGroup, normalize, type Group } from "./categories";
 import { DEV_SAMPLES, SAMPLE_TIMELINE } from "./devSamples";
 import type { PortfolioItem } from "./portfolio";
+import type { Product } from "./products";
 
 /** Dielo tak, ako ho potrebujú verejné stránky. */
 export interface Work {
-  /** null = zástupné dielo (ešte nie je v databáze) */
-  id: number | null;
+  /** časť adresy /portfolio/<id>: „12" (dielo) alebo „v10" (výrobok);
+   *  null = zástupné dielo (ešte nie je v databáze) */
+  id: string | null;
   name: string;
   /** null = fotka chýba → zobrazí sa plocha [čoskoro] */
   img: string | null;
@@ -63,7 +71,7 @@ const DEV_ID_BASE = 900001;
 export function toWork(it: PortfolioItem): Work {
   const img = isPlaceholder(it.img) ? null : it.img;
   return {
-    id: it.id,
+    id: String(it.id),
     name: it.name,
     img,
     wood: it.woodSpecies || null,
@@ -74,6 +82,28 @@ export function toWork(it: PortfolioItem): Work {
     speciesKey: it.woodSpecies ? normalize(it.woodSpecies) : null,
     dimensions: null,
     description: it.description?.trim() || null,
+    photos: img ? [img] : [],
+    cutout: null,
+    sample: false,
+  };
+}
+
+/** Výrobok zo starej tabuľky products → dielo (bez ceny a SKU). */
+export function productToWork(p: Product): Work {
+  const img = isPlaceholder(p.img) ? null : p.img;
+  return {
+    id: `v${p.id}`,
+    name: p.name,
+    img,
+    // „material" je voľný text (napr. „Masívny orech, olej") → ako drevo
+    wood: p.material?.trim() || null,
+    year: null, // tabuľka products rok nemá
+    tone: null,
+    category: p.category || null,
+    group: toGroup(p.category),
+    speciesKey: null,
+    dimensions: p.dimensions?.trim() || null,
+    description: p.description?.trim() || null,
     photos: img ? [img] : [],
     cutout: null,
     sample: false,
@@ -104,7 +134,7 @@ export function placeholderWork(name: string): Work {
 function devSampleWorks(placeholderName: string): Work[] {
   return SAMPLE_TIMELINE.map((img, i) => ({
     ...placeholderWork(`${placeholderName} ${i + 1}`),
-    id: DEV_ID_BASE + i,
+    id: String(DEV_ID_BASE + i),
     img,
     photos: [img],
     sample: true,
@@ -113,7 +143,7 @@ function devSampleWorks(placeholderName: string): Work[] {
 
 /** Poradie na časovej osi: najnovší rok hore, diela bez roku na konci. */
 function byYearDesc(a: Work, b: Work): number {
-  if (a.year === b.year) return (a.id ?? 0) - (b.id ?? 0);
+  if (a.year === b.year) return 0; // stabilné triedenie zachová poradie z DB
   if (a.year === null) return 1;
   if (b.year === null) return -1;
   return b.year - a.year;
@@ -135,8 +165,13 @@ export interface WorksResult {
  * @param placeholderName slovo „Dielo / Piece / Stück / Praca" zo slovníka
  */
 export async function getWorks(placeholderName: string): Promise<WorksResult> {
-  const { data: items, failed } = await safeResult(getPortfolioItems, [], "getPortfolioItems");
-  const real = items.map(toWork).sort(byYearDesc);
+  const [{ data: items, failed: f1 }, { data: products, failed: f2 }] = await Promise.all([
+    safeResult(getPortfolioItems, [], "getPortfolioItems"),
+    safeResult(getProductRows, [], "getProductRows"),
+  ]);
+  // zlyhanie len jednej tabuľky nie je výpadok — ukážeme, čo sa načítalo
+  const failed = f1 && f2;
+  const real = [...items.map(toWork), ...products.map(productToWork)].sort(byYearDesc);
   if (DEV_SAMPLES && real.length === 0 && !failed) {
     return { works: devSampleWorks(placeholderName), items, failed, samples: true };
   }
@@ -157,7 +192,7 @@ export interface WorkDetail {
  *  - { detail }        … nájdené.
  */
 export async function getWorkDetail(
-  id: number,
+  id: string,
   placeholderName: string,
 ): Promise<{ failed: boolean; detail: WorkDetail | null }> {
   const { works, failed } = await getWorks(placeholderName);
@@ -192,9 +227,7 @@ export function groupByYear(works: Work[]): YearGroup[] {
   return [...map.entries()].map(([year, list]) => ({ year, works: list }));
 }
 
-/** Kladné celé číslo z URL, inak null (nikdy nedôverujeme vstupu). */
-export function parseId(raw: string): number | null {
-  if (!/^\d{1,9}$/.test(raw)) return null;
-  const n = Number(raw);
-  return n > 0 ? n : null;
+/** ID diela z URL („12" alebo „v10"), inak null (nedôverujeme vstupu). */
+export function parseId(raw: string): string | null {
+  return /^v?[1-9]\d{0,8}$/.test(raw) ? raw : null;
 }

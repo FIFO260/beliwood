@@ -68,7 +68,7 @@ export async function getHomeData(
 
   // Poradie: najprv „featured" (Filip ich označí v admine), potom
   // najnovšie podľa roku. Stabilné triedenie zachová poradie z DB.
-  const featuredIds = new Set(items.filter((it) => it.featured).map((it) => it.id));
+  const featuredIds = new Set(items.filter((it) => it.featured).map((it) => String(it.id)));
   const ordered = [...real].sort(
     (a, b) =>
       Number(featuredIds.has(b.id!)) - Number(featuredIds.has(a.id!)) ||

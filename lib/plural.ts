@@ -29,3 +29,22 @@ export function countWord(n: number, lang: string, words: CountWords): string {
       return words.count5;
   }
 }
+
+// ── Fáza 3: celá veta s číslom zo slovníka ──────────────────────
+// Novšie kľúče (portfolio.count, materials.count) majú pre každú
+// kategóriu celý text s {n}, napr. { one: "{n} dielo", few: "{n} diela",
+// many: "{n} diela", other: "{n} diel" } — poradie slov v niektorých
+// jazykoch sa tak dá zmeniť bez kódu.
+
+export interface PluralForms {
+  one: string;
+  few: string;
+  many: string;
+  other: string;
+}
+
+export function plural(forms: PluralForms, n: number, lang: string): string {
+  const cat = new Intl.PluralRules(lang).select(n) as keyof PluralForms;
+  // kategórie „zero" / „two" slovník nemá → „other"
+  return (forms[cat] ?? forms.other).replace("{n}", String(n));
+}

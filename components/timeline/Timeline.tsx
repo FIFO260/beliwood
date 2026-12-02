@@ -119,6 +119,7 @@ export default function Timeline({
   t,
   soonLabel,
   rail,
+  noYearLabel,
 }: {
   groups: YearGroup[];
   lang: string;
@@ -126,7 +127,11 @@ export default function Timeline({
   soonLabel: string;
   /** ročný panel vľavo (len /portfolio); hodnota = aria-label panelu */
   rail?: string;
+  /** popisok skupiny bez roku (bez zátvoriek); predvolene soonLabel.
+   *  /portfolio: „bez roku" — hotové dielo bez roku nie je „čoskoro". */
+  noYearLabel?: string;
 }) {
+  const yearless = `[${noYearLabel ?? soonLabel}]`;
   const bodyRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
@@ -246,14 +251,14 @@ export default function Timeline({
             key={`${g.year ?? "soon"}-${gi}`}
             id={rail ? yearAnchor(g.year) : undefined}
             data-year-row
-            data-year={g.year ?? `[${soonLabel}]`}
+            data-year={g.year ?? yearless}
             data-tone={g.works[0]?.tone ?? undefined}
             // scroll-mt: kotva z panelu neskončí pod navigáciou
             className="relative flex scroll-mt-[calc(var(--nav-h)+2rem)] flex-col gap-14 pl-8 md:gap-28 md:pl-0"
           >
             {/* rok NA linke (pozadie zakryje linku pod číslom) */}
             <p className="tl-year -mb-8 text-headline font-medium tabular-nums md:absolute md:mb-0 md:top-0 md:left-1/2 md:-translate-x-1/2 md:bg-canvas md:px-4">
-              {g.year ?? <span className="text-label font-normal tracking-normal text-muted">[{soonLabel}]</span>}
+              {g.year ?? <span className="text-label font-normal tracking-normal text-muted">{yearless}</span>}
             </p>
             {pairs(g.works).map((row, ri) => (
               <div key={ri} className={`grid gap-6 md:grid-cols-2 md:gap-0 ${ri === 0 ? "md:pt-16" : ""}`}>
@@ -309,7 +314,7 @@ export default function Timeline({
                   onClick={goToYear(id)}
                   className="text-muted hover:text-fg data-[current]:text-fg"
                 >
-                  {g.year ?? `[${soonLabel}]`}
+                  {g.year ?? yearless}
                 </a>
               </li>
             );

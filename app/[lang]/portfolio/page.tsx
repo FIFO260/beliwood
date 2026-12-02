@@ -1,45 +1,76 @@
+// ============================================================
+// app/[lang]/portfolio/page.tsx — PORTFÓLIO: celá časová os (fáza 3)
+// ============================================================
+// Filip 2026-12-01 (3 kolá otázok):
+//  - obrí nadpis „Portfólio" s počtom [12 diel], písmená sa poskladajú,
+//  - filtre: Všetko · Nábytok · Doplnky · Objekty (odkazy ?kategoria=,
+//    fungujú aj bez JS; mapovanie starých kategórií v lib/categories.ts),
+//  - časová os ako na domovskej stránke + panel rokov vľavo (počítač).
+//
+// Dáta: lib/works.ts (portfolio_items + zatiaľ aj stará tabuľka
+// products, bez cien). Pri výpadku DB pokojná poznámka, nie chyba 500.
+// Server komponent — celý obsah je v HTML aj bez JavaScriptu.
+// ============================================================
+
 import { getDictionary } from "@/lib/i18n";
 import { langOrNotFound } from "@/lib/lang";
-import { getPortfolioItems, getProducts } from "@/lib/db";
-import { publicProducts } from "@/lib/publicData";
-import KolekciaClient from "./KolekciaClient";
-import ProductsClient from "../products/ProductsClient";
+import { getWorks, groupByYear } from "@/lib/works";
+import { FILTER_GROUPS, parseFilter } from "@/lib/categories";
+import { plural } from "@/lib/plural";
+import PageTitle from "@/components/ui/PageTitle";
+import FilterPills from "@/components/ui/FilterPills";
+import Timeline from "@/components/timeline/Timeline";
+import Note from "@/components/ui/Note";
 
-// ============================================================
-// /[lang]/portfolio — spojená stránka diel (predtým /kolekcia a /products)
-// ============================================================
-// DOČASNÉ RIEŠENIE (fáza 1): dáta sú zatiaľ v dvoch tabuľkách —
-// portfolio_items (realizácie) a products (výrobky, napr. perá). Ich ID
-// sa prekrývajú, preto ešte nemôžu mať spoločný detail /portfolio/[id].
-// Rozhodnutie Filipa: zlúčenie do jednej tabuľky príde vo fáze 4
-// (migrácia DB so zálohou); dovtedy sú tu oba zoznamy pod sebou a detail
-// výrobku ostáva na pôvodnej adrese /products/[id].
-// Vzhľad stránky sa navrhne spolu s Filipom vo fáze 3.
-// ============================================================
-
-export default async function PortfolioPage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function PortfolioPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { lang: rawLang } = await params;
-  // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
+  // neznámy jazyk → 404 (pozri lib/lang.ts)
   const lang = langOrNotFound(rawLang);
-  const [items, allProducts, dict] = await Promise.all([
-    getPortfolioItems(),
-    getProducts(),
-    getDictionary(lang),
-  ]);
-  // Bez ceny/SKU — props klientskych komponentov idú do HTML (lib/publicData.ts).
-  const products = publicProducts(allProducts);
+  const [dict, sp] = await Promise.all([getDictionary(lang), searchParams]);
+  const t = dict.portfolio;
+  // ?kategoria= z URL overíme — neznáma hodnota = bez filtra
+  const filter = parseFilter(sp.kategoria);
+
+  const { works, failed } = await getWorks(dict.scenes.worksPiece);
+  const shown = filter ? works.filter((w) => w.group === filter) : works;
+
+  const base = `/${lang}/portfolio`;
+  const pills = [
+    { key: "all", label: t.all, href: base, active: filter === null },
+    ...FILTER_GROUPS.map((g) => ({ key: g, label: t[g], href: `${base}?kategoria=${g}`, active: filter === g })),
+  ];
 
   return (
     <>
-      <KolekciaClient items={items} t={dict.kolekcia} speciesLabels={dict.labels.species} />
-      {products.length > 0 && (
-        <ProductsClient
-          products={products}
-          t={dict.products}
-          labels={{ categories: dict.labels.productCategories, view: dict.labels.view }}
-          lang={lang}
-        />
-      )}
+      <PageTitle text={t.title} label={failed ? undefined : plural(t.count, shown.length, lang)}>
+        {/* filtre len keď je čo filtrovať */}
+        {works.length > 0 && <FilterPills items={pills} label={t.filterLabel} />}
+      </PageTitle>
+
+      <section aria-label={t.title} className="px-gutter pt-16 pb-section md:pt-24">
+        {failed ? (
+          <Note>{t.dbDown}</Note>
+        ) : works.length === 0 ? (
+          <Note>{t.none}</Note>
+        ) : shown.length === 0 ? (
+          <Note>{t.empty}</Note>
+        ) : (
+          <Timeline
+            groups={groupByYear(shown)}
+            lang={lang}
+            t={dict.scenes}
+            soonLabel={dict.ui.soon}
+            noYearLabel={t.noYear}
+            rail={t.rail}
+          />
+        )}
+      </section>
     </>
   );
 }

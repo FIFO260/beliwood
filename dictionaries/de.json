@@ -1,4 +1,17 @@
 {
+  "_placeholders": [
+    "materials.species.*.character",
+    "materials.species.*.text",
+    "about.pageText1",
+    "about.pageText2",
+    "about.how1Title",
+    "about.how2Title",
+    "about.how3Title",
+    "about.how1Text",
+    "about.how2Text",
+    "about.how3Text",
+    "about.helloNeutral"
+  ],
   "nav": {
     "home": "Startseite",
     "wood": "Materialien",
@@ -217,7 +230,8 @@
     "s7h": "7. Cookies und Browserspeicher",
     "s7p": "Die Website setzt für Besucher keine Cookies — weder Tracking-, Analyse- noch Werbe-Cookies. Wenn Sie das Thema (dunkel/hell) wechseln oder die Animationen ausschalten, wird Ihre Wahl nur in Ihrem eigenen Browser gespeichert (localStorage, Schlüssel bw-theme und bw-motion), damit sie auch beim nächsten Besuch gilt. Im sessionStorage wird nur ein technischer Hinweis zur Leistung Ihres Geräts gespeichert (bw-fps-lite), nach dem die Website Animationen vereinfacht, sowie ob die Einstiegsanimation bereits abgespielt wurde (bw-intro); er wird beim Schließen des Fensters gelöscht. Nichts davon ist ein Cookie und nichts wird an den Server gesendet — Sie können diese Einstellungen löschen, indem Sie die Websitedaten in Ihrem Browser entfernen. Das einzige Cookie ist ein technisch notwendiges Login-Cookie für die Verwaltung, die nur ich nutze. Eine Cookie-Einwilligung ist daher nicht erforderlich.",
     "s8h": "8. Änderungen dieser Erklärung",
-    "s8p": "Ich kann diese Erklärung aktualisieren, wenn sich die Datenverarbeitung oder die Rechtslage ändert. Die aktuelle Version ist immer auf dieser Seite verfügbar."
+    "s8p": "Ich kann diese Erklärung aktualisieren, wenn sich die Datenverarbeitung oder die Rechtslage ändert. Die aktuelle Version ist immer auf dieser Seite verfügbar.",
+    "toc": "Inhalt"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -284,5 +298,128 @@
     "heroView": "Stück ansehen",
     "sample": "Beispiel",
     "aboutPhotoSampleAlt": "Beispielporträt (nicht Matej)"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "count": {
+      "one": "{n} Werk",
+      "few": "{n} Werke",
+      "many": "{n} Werke",
+      "other": "{n} Werke"
+    },
+    "filterLabel": "Kategorien",
+    "all": "Alle",
+    "nabytok": "Möbel",
+    "doplnky": "Accessoires",
+    "objekty": "Objekte",
+    "material": "Material",
+    "empty": "In dieser Kategorie gibt es noch nichts.",
+    "none": "Die ersten Werke folgen bald.",
+    "dbDown": "Die Werke konnten gerade nicht geladen werden. Bitte später erneut versuchen.",
+    "rail": "Jahre",
+    "noYear": "ohne Jahr"
+  },
+  "work": {
+    "wood": "Holz",
+    "year": "Jahr",
+    "dimensions": "Maße",
+    "category": "Kategorie",
+    "cardLabel": "Über das Werk",
+    "prev": "Vorheriges",
+    "next": "Nächstes Werk",
+    "back": "Ganzes Portfolio",
+    "photoAlt": "{name} — Foto {n}",
+    "dbDown": "Dieses Werk konnte gerade nicht geladen werden. Bitte später erneut versuchen."
+  },
+  "materials": {
+    "title": "Materialien",
+    "count": {
+      "one": "{n} Holzart",
+      "few": "{n} Holzarten",
+      "many": "{n} Holzarten",
+      "other": "{n} Holzarten"
+    },
+    "worksFrom": "Werke aus diesem Holz",
+    "all": "Alle Materialien",
+    "dbDown": "Die Materialien konnten gerade nicht geladen werden. Bitte später erneut versuchen.",
+    "none": "Materialien folgen bald.",
+    "photoAlt": "Holzmaserung: {name}",
+    "species": {
+      "dub": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "buk": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "ceresna": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "orech": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "orech-americky": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "dub-bahenny": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "suar": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "oliva": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "javor": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      }
+    }
+  },
+  "about": {
+    "pageText1": "Hier entsteht ein längerer Text über BeliWood und den Autor der Werke. Er ist in Vorbereitung.",
+    "pageText2": "Bis dahin zeigt das Portfolio fertige Werke.",
+    "howTitle": "Wie ich arbeite",
+    "how1Title": "Holz",
+    "how2Title": "Ablauf",
+    "how3Title": "Detail",
+    "how1Text": "Text in Vorbereitung.",
+    "how2Text": "Text in Vorbereitung.",
+    "how3Text": "Text in Vorbereitung.",
+    "helloNeutral": "willkommen."
+  },
+  "meta": {
+    "siteName": "BeliWood",
+    "home": {
+      "title": "BeliWood — Arbeiten aus Massivholz",
+      "description": "Persönliches Portfolio mit Arbeiten aus Massivholz: Möbel, kleine Objekte und Materialien."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "description": "Eine Zeitleiste der Arbeiten aus Massivholz nach Jahren."
+    },
+    "materials": {
+      "title": "Materialien",
+      "description": "Die Holzarten, aus denen die Werke entstehen, und ihre Maserung."
+    },
+    "about": {
+      "title": "Über mich",
+      "description": "Ein paar Worte zum Portfolio BeliWood."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "description": "Eine Frage zu einem Werk oder zum Holz? Schreib eine E-Mail."
+    },
+    "privacy": {
+      "title": "Datenschutz",
+      "description": "Wie die Website BeliWood personenbezogene Daten verarbeitet."
+    }
   }
 }

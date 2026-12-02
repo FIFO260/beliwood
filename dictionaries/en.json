@@ -1,4 +1,17 @@
 {
+  "_placeholders": [
+    "materials.species.*.character",
+    "materials.species.*.text",
+    "about.pageText1",
+    "about.pageText2",
+    "about.how1Title",
+    "about.how2Title",
+    "about.how3Title",
+    "about.how1Text",
+    "about.how2Text",
+    "about.how3Text",
+    "about.helloNeutral"
+  ],
   "nav": {
     "home": "Home",
     "wood": "Materials",
@@ -217,7 +230,8 @@
     "s7h": "7. Cookies and browser storage",
     "s7p": "The website does not set any cookies for visitors — no tracking, analytics or advertising cookies. If you switch the theme (dark/light) or turn off animation, your choice is stored only in your own browser (localStorage, keys bw-theme and bw-motion) so it still applies on your next visit. sessionStorage holds only a technical note about your device's performance (bw-fps-lite), used to simplify animations, and whether the intro animation has already played (bw-intro); it is deleted when you close the window. None of this is a cookie and nothing is sent to the server — you can remove these choices by clearing the site data in your browser. The only cookie is a strictly necessary login cookie for the administration, which only I use. Cookie consent is therefore not required.",
     "s8h": "8. Changes to this policy",
-    "s8p": "I may update this policy if the way data is processed or the law changes. The current version is always available on this page."
+    "s8p": "I may update this policy if the way data is processed or the law changes. The current version is always available on this page.",
+    "toc": "Contents"
   },
   "notFound": {
     "title": "Page not found",
@@ -284,5 +298,128 @@
     "heroView": "View piece",
     "sample": "sample",
     "aboutPhotoSampleAlt": "Sample portrait (not Matej)"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "count": {
+      "one": "{n} piece",
+      "few": "{n} pieces",
+      "many": "{n} pieces",
+      "other": "{n} pieces"
+    },
+    "filterLabel": "Categories",
+    "all": "All",
+    "nabytok": "Furniture",
+    "doplnky": "Accessories",
+    "objekty": "Objects",
+    "material": "Material",
+    "empty": "Nothing in this category yet.",
+    "none": "The first pieces will be added soon.",
+    "dbDown": "The pieces couldn't be loaded right now. Please try again later.",
+    "rail": "Years",
+    "noYear": "no year"
+  },
+  "work": {
+    "wood": "Wood",
+    "year": "Year",
+    "dimensions": "Dimensions",
+    "category": "Category",
+    "cardLabel": "About the piece",
+    "prev": "Previous",
+    "next": "Next piece",
+    "back": "Whole portfolio",
+    "photoAlt": "{name} — photo {n}",
+    "dbDown": "This piece couldn't be loaded right now. Please try again later."
+  },
+  "materials": {
+    "title": "Materials",
+    "count": {
+      "one": "{n} species",
+      "few": "{n} species",
+      "many": "{n} species",
+      "other": "{n} species"
+    },
+    "worksFrom": "Pieces in this wood",
+    "all": "All materials",
+    "dbDown": "The materials couldn't be loaded right now. Please try again later.",
+    "none": "Materials will be added soon.",
+    "photoAlt": "Wood grain: {name}",
+    "species": {
+      "dub": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "buk": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "ceresna": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "orech": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "orech-americky": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "dub-bahenny": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "suar": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "oliva": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "javor": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      }
+    }
+  },
+  "about": {
+    "pageText1": "A longer text about BeliWood and the author of the pieces will be here. It is being prepared.",
+    "pageText2": "Until then, the portfolio shows finished pieces.",
+    "howTitle": "How I work",
+    "how1Title": "Wood",
+    "how2Title": "Process",
+    "how3Title": "Detail",
+    "how1Text": "Text in preparation.",
+    "how2Text": "Text in preparation.",
+    "how3Text": "Text in preparation.",
+    "helloNeutral": "welcome."
+  },
+  "meta": {
+    "siteName": "BeliWood",
+    "home": {
+      "title": "BeliWood — solid wood work",
+      "description": "Personal portfolio of solid wood work: furniture, small objects and materials."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "description": "A timeline of solid wood pieces by year."
+    },
+    "materials": {
+      "title": "Materials",
+      "description": "The wood species the pieces are made from, and their grain."
+    },
+    "about": {
+      "title": "About",
+      "description": "A few words about the BeliWood portfolio."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "A question about a piece or the wood? Send an e-mail."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How the BeliWood website processes personal data."
+    }
   }
 }

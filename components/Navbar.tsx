@@ -54,9 +54,12 @@ interface UiT {
 export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string }) {
   const pathname = usePathname();
   const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
+  // stránky, ktoré začínajú fotkou cez celú obrazovku: domov a detail
+  // diela (/portfolio/12). Slúži len ako prvý odhad pred meraním.
+  const photoPage = isHome || /\/portfolio\/[^/]+\/?$/.test(pathname);
   const [hidden, setHidden] = useState(false);
-  // je navigácia práve nad fotkou v hero? (len domovská stránka)
-  const [overPhoto, setOverPhoto] = useState(isHome);
+  // je navigácia práve nad fotkou v hero? (domov, detail diela)
+  const [overPhoto, setOverPhoto] = useState(photoPage);
   const detailsRef = useRef<HTMLDetailsElement>(null);
   // košík je vypnutý (lib/features.ts); hook voláme vždy kvôli pravidlám Reactu
   const { count, openCart } = useCartStore();
@@ -78,9 +81,11 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
       const y = window.scrollY;
       if (y < 80) setHidden(false);
       else if (Math.abs(y - lastY) > 6) setHidden(y > lastY);
-      // hero má výšku 100svh; navigácia je „nad fotkou", kým fotka
-      // ešte siaha pod jej spodný okraj
-      setOverPhoto(isHome && y < window.innerHeight - 90);
+      // navigácia je „nad fotkou", kým fotka (prvok s data-hero-photo)
+      // ešte siaha pod jej spodný okraj. Meriame skutočnú polohu —
+      // funguje aj s plynulým scrollom a s menšou fotkou na mobile.
+      const hero = document.querySelector("[data-hero-photo]");
+      setOverPhoto(!!hero && hero.getBoundingClientRect().bottom > 90);
       lastY = y;
       ticking = false;
     };
@@ -92,7 +97,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     window.addEventListener("scroll", onScroll, { passive: true });
     requestAnimationFrame(update);
     return () => window.removeEventListener("scroll", onScroll);
-  }, [isHome]);
+  }, [pathname]);
 
   // ── mobilné menu: zavrieť pri navigácii a klávesom Esc ───────
   useEffect(() => {

@@ -1,4 +1,17 @@
 {
+  "_placeholders": [
+    "materials.species.*.character",
+    "materials.species.*.text",
+    "about.pageText1",
+    "about.pageText2",
+    "about.how1Title",
+    "about.how2Title",
+    "about.how3Title",
+    "about.how1Text",
+    "about.how2Text",
+    "about.how3Text",
+    "about.helloNeutral"
+  ],
   "nav": {
     "home": "Strona główna",
     "wood": "Materiały",
@@ -217,7 +230,8 @@
     "s7h": "7. Pliki cookie i pamięć przeglądarki",
     "s7p": "Strona nie zapisuje odwiedzającym żadnych plików cookie — ani śledzących, ani analitycznych, ani reklamowych. Jeśli zmienisz motyw (ciemny/jasny) lub wyłączysz animacje, Twój wybór zostanie zapisany tylko w Twojej przeglądarce (localStorage, klucze bw-theme i bw-motion), aby obowiązywał także przy następnej wizycie. W sessionStorage zapisywana jest jedynie techniczna informacja o wydajności urządzenia (bw-fps-lite), według której strona upraszcza animacje, oraz czy animacja powitalna została już odtworzona (bw-intro); jest usuwana po zamknięciu okna. Nic z tego nie jest plikiem cookie i nic nie jest wysyłane na serwer — możesz usunąć te ustawienia, czyszcząc dane strony w przeglądarce. Jedynym plikiem cookie jest niezbędne cookie logowania do panelu administracyjnego, z którego korzystam tylko ja. Zgoda na pliki cookie nie jest więc wymagana.",
     "s8h": "8. Zmiany polityki",
-    "s8p": "Mogę aktualizować tę politykę, jeśli zmieni się sposób przetwarzania danych lub przepisy. Aktualna wersja jest zawsze dostępna na tej stronie."
+    "s8p": "Mogę aktualizować tę politykę, jeśli zmieni się sposób przetwarzania danych lub przepisy. Aktualna wersja jest zawsze dostępna na tej stronie.",
+    "toc": "Spis treści"
   },
   "notFound": {
     "title": "Nie znaleziono strony",
@@ -284,5 +298,128 @@
     "heroView": "Zobacz pracę",
     "sample": "przykład",
     "aboutPhotoSampleAlt": "Przykładowy portret (to nie Matej)"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "count": {
+      "one": "{n} praca",
+      "few": "{n} prace",
+      "many": "{n} prac",
+      "other": "{n} pracy"
+    },
+    "filterLabel": "Kategorie",
+    "all": "Wszystko",
+    "nabytok": "Meble",
+    "doplnky": "Dodatki",
+    "objekty": "Obiekty",
+    "material": "Materiał",
+    "empty": "W tej kategorii jeszcze nic nie ma.",
+    "none": "Pierwsze prace pojawią się wkrótce.",
+    "dbDown": "Nie udało się teraz wczytać prac. Spróbuj ponownie później.",
+    "rail": "Lata",
+    "noYear": "bez roku"
+  },
+  "work": {
+    "wood": "Drewno",
+    "year": "Rok",
+    "dimensions": "Wymiary",
+    "category": "Kategoria",
+    "cardLabel": "O pracy",
+    "prev": "Poprzednia",
+    "next": "Następna praca",
+    "back": "Całe portfolio",
+    "photoAlt": "{name} — zdjęcie {n}",
+    "dbDown": "Nie udało się teraz wczytać tej pracy. Spróbuj ponownie później."
+  },
+  "materials": {
+    "title": "Materiały",
+    "count": {
+      "one": "{n} gatunek",
+      "few": "{n} gatunki",
+      "many": "{n} gatunków",
+      "other": "{n} gatunku"
+    },
+    "worksFrom": "Prace z tego drewna",
+    "all": "Wszystkie materiały",
+    "dbDown": "Nie udało się teraz wczytać materiałów. Spróbuj ponownie później.",
+    "none": "Materiały pojawią się wkrótce.",
+    "photoAlt": "Rysunek drewna: {name}",
+    "species": {
+      "dub": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "buk": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "ceresna": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "orech": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "orech-americky": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "dub-bahenny": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "suar": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "oliva": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "javor": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      }
+    }
+  },
+  "about": {
+    "pageText1": "Tutaj pojawi się dłuższy tekst o BeliWood i autorze prac. Jest w przygotowaniu.",
+    "pageText2": "Do tego czasu portfolio pokazuje gotowe prace.",
+    "howTitle": "Jak pracuję",
+    "how1Title": "Drewno",
+    "how2Title": "Proces",
+    "how3Title": "Detal",
+    "how1Text": "Tekst w przygotowaniu.",
+    "how2Text": "Tekst w przygotowaniu.",
+    "how3Text": "Tekst w przygotowaniu.",
+    "helloNeutral": "witaj."
+  },
+  "meta": {
+    "siteName": "BeliWood",
+    "home": {
+      "title": "BeliWood — prace z litego drewna",
+      "description": "Osobiste portfolio prac z litego drewna: meble, drobne przedmioty i materiały."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "description": "Oś czasu prac z litego drewna według lat."
+    },
+    "materials": {
+      "title": "Materiały",
+      "description": "Gatunki drewna, z których powstają prace, i ich rysunek."
+    },
+    "about": {
+      "title": "O mnie",
+      "description": "Kilka słów o portfolio BeliWood."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "description": "Pytanie o którąś pracę lub o drewno? Napisz e-mail."
+    },
+    "privacy": {
+      "title": "Ochrona danych",
+      "description": "Jak strona BeliWood przetwarza dane osobowe."
+    }
   }
 }

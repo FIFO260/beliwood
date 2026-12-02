@@ -221,7 +221,8 @@ export default function HomeHero({
   return (
     // overflow-x-clip: odchádzajúce BELI / WOOD nesmú rozšíriť stránku
     <section ref={rootRef} className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3">
-      <div className="relative h-full overflow-hidden rounded-xl">
+      {/* data-hero-photo: navigácia nad ňou prepne na svetlý text (Navbar) */}
+      <div data-hero-photo className="relative h-full overflow-hidden rounded-xl">
         {/* 1) fotka cez celý rám */}
         {/* data-intro-clip: orez pre úvod (malá fotka → celý rám) */}
         <div ref={photoRef} data-intro-clip className="absolute inset-0">

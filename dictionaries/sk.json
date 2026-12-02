@@ -1,4 +1,17 @@
 {
+  "_placeholders": [
+    "materials.species.*.character",
+    "materials.species.*.text",
+    "about.pageText1",
+    "about.pageText2",
+    "about.how1Title",
+    "about.how2Title",
+    "about.how3Title",
+    "about.how1Text",
+    "about.how2Text",
+    "about.how3Text",
+    "about.helloNeutral"
+  ],
   "nav": {
     "home": "Domov",
     "wood": "Materiály",
@@ -217,7 +230,8 @@
     "s7h": "7. Cookies a úložisko prehliadača",
     "s7p": "Web návštevníkom neukladá žiadne cookies — ani sledovacie, analytické či reklamné. Ak si prepnete tému (tmavá/svetlá) alebo vypnete pohyb animácií, vaša voľba sa uloží len vo vašom prehliadači (localStorage, kľúče bw-theme a bw-motion), aby platila aj pri ďalšej návšteve. Do sessionStorage sa ukladá len technický údaj o výkone zariadenia (bw-fps-lite), podľa ktorého web zjednoduší animácie, a či už prebehla úvodná animácia (bw-intro); po zatvorení okna sa vymaže. Nič z toho nie je cookie a nič sa neposiela na server — voľby zmažete vymazaním údajov stránky v prehliadači. Jediné cookie je nevyhnutné cookie prihlásenia do administrácie, ktorú používam len ja. Súhlas s cookies preto nie je potrebný.",
     "s8h": "8. Zmeny zásad",
-    "s8p": "Tieto zásady môžem aktualizovať, ak sa zmení spôsob spracovania údajov alebo legislatíva. Aktuálna verzia je vždy na tejto stránke."
+    "s8p": "Tieto zásady môžem aktualizovať, ak sa zmení spôsob spracovania údajov alebo legislatíva. Aktuálna verzia je vždy na tejto stránke.",
+    "toc": "Obsah"
   },
   "notFound": {
     "title": "Stránka sa nenašla",
@@ -284,5 +298,128 @@
     "heroView": "Zobraziť prácu",
     "sample": "ukážka",
     "aboutPhotoSampleAlt": "Ukážkový portrét (nie je to Matej)"
+  },
+  "portfolio": {
+    "title": "Portfólio",
+    "count": {
+      "one": "{n} dielo",
+      "few": "{n} diela",
+      "many": "{n} diela",
+      "other": "{n} diel"
+    },
+    "filterLabel": "Kategórie",
+    "all": "Všetko",
+    "nabytok": "Nábytok",
+    "doplnky": "Doplnky",
+    "objekty": "Objekty",
+    "material": "Materiál",
+    "empty": "V tejto kategórii zatiaľ nič nie je.",
+    "none": "Prvé diela pribudnú čoskoro.",
+    "dbDown": "Diela sa teraz nepodarilo načítať. Skús to prosím neskôr.",
+    "rail": "Roky",
+    "noYear": "bez roku"
+  },
+  "work": {
+    "wood": "Drevo",
+    "year": "Rok",
+    "dimensions": "Rozmery",
+    "category": "Kategória",
+    "cardLabel": "O diele",
+    "prev": "Predošlé",
+    "next": "Ďalšie dielo",
+    "back": "Celé portfólio",
+    "photoAlt": "{name} — fotka {n}",
+    "dbDown": "Dielo sa teraz nepodarilo načítať. Skús to prosím neskôr."
+  },
+  "materials": {
+    "title": "Materiály",
+    "count": {
+      "one": "{n} druh",
+      "few": "{n} druhy",
+      "many": "{n} druhu",
+      "other": "{n} druhov"
+    },
+    "worksFrom": "Diela z tohto dreva",
+    "all": "Všetky materiály",
+    "dbDown": "Materiály sa teraz nepodarilo načítať. Skús to prosím neskôr.",
+    "none": "Materiály pribudnú čoskoro.",
+    "photoAlt": "Kresba dreva: {name}",
+    "species": {
+      "dub": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "buk": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "ceresna": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "orech": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "orech-americky": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "dub-bahenny": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "suar": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "oliva": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "javor": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      }
+    }
+  },
+  "about": {
+    "pageText1": "Tu bude dlhší text o BeliWood a o autorovi diel. Pripravujeme ho.",
+    "pageText2": "Dovtedy sú v portfóliu ukážky hotových prác.",
+    "howTitle": "Ako pracujem",
+    "how1Title": "Drevo",
+    "how2Title": "Postup",
+    "how3Title": "Detail",
+    "how1Text": "Text pripravujeme.",
+    "how2Text": "Text pripravujeme.",
+    "how3Text": "Text pripravujeme.",
+    "helloNeutral": "vitaj."
+  },
+  "meta": {
+    "siteName": "BeliWood",
+    "home": {
+      "title": "BeliWood — práce z masívneho dreva",
+      "description": "Osobné portfólio prác z masívneho dreva: nábytok, drobné predmety a materiály."
+    },
+    "portfolio": {
+      "title": "Portfólio",
+      "description": "Časová os prác z masívneho dreva podľa rokov."
+    },
+    "materials": {
+      "title": "Materiály",
+      "description": "Druhy dreva, z ktorých diela vznikajú, a ich kresba."
+    },
+    "about": {
+      "title": "O mne",
+      "description": "Pár slov o portfóliu BeliWood."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "description": "Otázka k niektorej práci alebo k drevu? Napíš e-mail."
+    },
+    "privacy": {
+      "title": "Ochrana osobných údajov",
+      "description": "Ako web BeliWood spracúva osobné údaje."
+    }
   }
 }
