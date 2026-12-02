@@ -14,7 +14,7 @@
 //     sa ani nenahrajú.
 //  3. Nahrádzajú sa LEN položky BEZ skutočnej fotky. Keď Filip nahrá
 //     vlastnú fotku, má prednosť vždy ona.
-// Na webe majú štítok [ukážka] (Photo / WoodCard), aby si ich nikto
+// Na webe majú štítok [ukážka] (components/ui/Photo), aby si ich nikto
 // nepomýlil s prácou Mateja (autora diel).
 // ============================================================
 

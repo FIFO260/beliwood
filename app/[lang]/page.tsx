@@ -14,8 +14,6 @@
 // celý obsah je v HTML aj bez JavaScriptu. Klientske komponenty
 // dostávajú len malé objekty — žiadne ceny ani sklad (SPEC §14).
 //
-// Pôvodná domovská stránka (components/HomeClient.tsx, Hero.tsx)
-// ostáva v repozitári, kým Filip nevyberie paletu; potom sa zmaže.
 // ============================================================
 
 import { getDictionary } from "@/lib/i18n";
