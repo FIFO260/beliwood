@@ -23,7 +23,7 @@ import {
   worksTable,
   type I18nText,
 } from "@/lib/db/schema";
-import type { MaterialPatch, WorkPatch } from "./validate";
+import type { MaterialPatch, PhotoFraming, WorkPatch } from "./validate";
 import type { ProcessedPhoto } from "./image";
 
 export const MAX_PHOTOS = 20;
@@ -86,6 +86,22 @@ export async function listWorks() {
   });
 }
 
+/** Fotka diela pre admin vrátane rámovania (fáza 4b, lib/photoFrame.ts). */
+function framedPhoto(p: typeof workPhotosTable.$inferSelect) {
+  return {
+    id: p.id,
+    url: p.url,
+    width: p.width,
+    height: p.height,
+    palette: p.palette,
+    // null = automaticky; v DB je len "cover" / "contain" alebo null
+    fit: (p.fit === "cover" || p.fit === "contain" ? p.fit : null) as "cover" | "contain" | null,
+    focalX: p.focalX,
+    focalY: p.focalY,
+    blur: p.blurData,
+  };
+}
+
 /** Celé dielo pre editor (texty ako objekty po jazykoch). */
 export async function getWork(id: number) {
   const [w] = await db.select().from(worksTable).where(eq(worksTable.id, id));
@@ -110,7 +126,7 @@ export async function getWork(id: number) {
     cutout: w.cutoutUrl
       ? { url: w.cutoutUrl, x: w.cutoutX ?? 50, y: w.cutoutY ?? 60, scale: w.cutoutScale ?? 45 }
       : null,
-    photos: photos.map((p) => ({ id: p.id, url: p.url, width: p.width, height: p.height, palette: p.palette })),
+    photos: photos.map(framedPhoto),
     updatedAt: w.updatedAt,
   };
 }
@@ -221,7 +237,23 @@ export async function addWorkPhoto(workId: number, p: ProcessedPhoto) {
     .returning();
   await normalizeWorkPhotos(workId);
   await db.update(worksTable).set({ updatedAt: new Date() }).where(eq(worksTable.id, workId));
-  return { id: row.id, url: row.url, width: row.width, height: row.height, palette: row.palette };
+  return framedPhoto(row);
+}
+
+/**
+ * Rámovanie jednej fotky (Auto / Výrez / Celá fotka + ohnisko).
+ * Fotka MUSÍ patriť dielu z adresy (inak 404) — ID fotky z klienta
+ * samo osebe nestačí.
+ */
+export async function setWorkPhotoFraming(workId: number, photoId: number, f: PhotoFraming) {
+  const [row] = await db
+    .update(workPhotosTable)
+    .set({ fit: f.fit, focalX: f.focalX, focalY: f.focalY })
+    .where(and(eq(workPhotosTable.id, photoId), eq(workPhotosTable.workId, workId)))
+    .returning();
+  if (!row) throw new RepoError("Fotka neexistuje.", 404);
+  await db.update(worksTable).set({ updatedAt: new Date() }).where(eq(worksTable.id, workId));
+  return framedPhoto(row);
 }
 
 /** Nové poradie fotiek: zoznam MUSÍ obsahovať presne všetky fotky diela. */

@@ -49,14 +49,16 @@ type QueueItem = {
 
 const CONCURRENCY = 3;
 
-export default function PhotoManager({
+// Generické <P>: diela posielajú fotky aj s rámovaním (fáza 4b),
+// materiály bez neho — komponent s nimi len narába ako s celkom.
+export default function PhotoManager<P extends AdminPhoto>({
   photos,
   onChange,
   baseUrl,
   max = 20,
 }: {
-  photos: AdminPhoto[];
-  onChange: (photos: AdminPhoto[]) => void;
+  photos: P[];
+  onChange: (photos: P[]) => void;
   /** napr. /api/admin/works/12/photos */
   baseUrl: string;
   max?: number;
@@ -94,7 +96,7 @@ export default function PhotoManager({
         const small = await compressImage(item.file, 2400, 0.85);
         update(item.key, { status: "uploading" });
         const res = (await uploadWithProgress(baseUrl, small, (p) => update(item.key, { progress: p }), 90_000)) as unknown as {
-          photo: AdminPhoto;
+          photo: P;
         };
         const next = [...photosRef.current, res.photo];
         photosRef.current = next;
@@ -144,7 +146,7 @@ export default function PhotoManager({
   };
 
   // ── poradie ───────────────────────────────────────────────
-  const saveOrder = async (next: AdminPhoto[], before: AdminPhoto[]) => {
+  const saveOrder = async (next: P[], before: P[]) => {
     onChange(next);
     const r = await api(baseUrl, { method: "PATCH", json: { order: next.map((p) => p.id) } });
     if (!r.ok) {
@@ -159,7 +161,7 @@ export default function PhotoManager({
     next.splice(to, 0, p);
     void saveOrder(next, photos);
   };
-  const remove = async (photo: AdminPhoto) => {
+  const remove = async (photo: P) => {
     if (!window.confirm(t.photos.deleteConfirm)) return;
     const before = photos;
     onChange(photos.filter((p) => p.id !== photo.id));

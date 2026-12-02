@@ -235,3 +235,32 @@ export function validateHomeContent(body: Record<string, unknown>, isOwnUrl: (u:
     },
   };
 }
+
+// ─── Rámovanie fotky (fáza 4b) ──────────────────────────────
+
+/** fit: null = Auto; ohnisko v % fotky (0–100). */
+export interface PhotoFraming {
+  fit: "cover" | "contain" | null;
+  focalX: number;
+  focalY: number;
+}
+
+/**
+ * { fit: "auto" | "cover" | "contain", focalX, focalY } → PhotoFraming.
+ * Všetky tri polia sú povinné (editor posiela vždy celý stav), aby sa
+ * čiastočná požiadavka nedala omylom uložiť ako „ohnisko 0 / 0".
+ */
+export function validatePhotoFraming(body: Record<string, unknown> | null): Result<PhotoFraming> {
+  if (!body) return bad("Neplatná požiadavka.");
+  const fit = body.fit;
+  if (fit !== "auto" && fit !== "cover" && fit !== "contain") return bad("Neplatný režim fotky.");
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 100 ? v : null);
+  const fx = num(body.focalX);
+  const fy = num(body.focalY);
+  if (fx === null || fy === null) return bad("Ohnisko musí byť 0–100 %.");
+  // zaokrúhlenie na 0,1 % — presnejšie to na fotke nevidno
+  return {
+    ok: true,
+    value: { fit: fit === "auto" ? null : fit, focalX: Math.round(fx * 10) / 10, focalY: Math.round(fy * 10) / 10 },
+  };
+}

@@ -5,6 +5,7 @@
 // ============================================================
 // Poradie na obrazovke (Filip 2026-12-02, „najprv fotky"):
 //   1) Fotky — nahrávanie, poradie, hlavná fotka (ukladá sa HNEĎ),
+//   1b) Ako sa fotka ukáže — režim, ohnisko, náhľad (fáza 4b, HNEĎ),
 //   2) Údaje — názov a popis (SK + voliteľné jazyky), skupina, drevo,
 //      materiál, rok, rozmery (ukladá sa tlačidlom Uložiť),
 //   3) Tón — farby z hlavnej fotky (ukladá sa hneď po ťuknutí),
@@ -20,7 +21,8 @@ import { useRouter } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
 import type { AdminWork } from "@/lib/admin/repo";
 import type { I18nText } from "@/lib/db/schema";
-import PhotoManager, { type AdminPhoto } from "./PhotoManager";
+import PhotoManager from "./PhotoManager";
+import PhotoFramingEditor from "./PhotoFramingEditor";
 import CutoutEditor, { type Cutout } from "./CutoutEditor";
 import I18nField from "./I18nField";
 import { Button, Field, Notice, api, inputClass } from "./ui";
@@ -120,7 +122,7 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
     router.refresh();
   };
 
-  const setPhotos = (photos: AdminPhoto[]) => setWork((w) => ({ ...w, photos }));
+  const setPhotos = (photos: AdminWork["photos"]) => setWork((w) => ({ ...w, photos }));
   const cover = work.photos[0] ?? null;
 
   return (
@@ -146,6 +148,21 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
         </h2>
         <PhotoManager photos={work.photos} onChange={setPhotos} baseUrl={`/api/admin/works/${work.id}/photos`} />
       </section>
+
+      {/* 1b) rámovanie fotiek (fáza 4b): režim, ohnisko, náhľad všetkých miest */}
+      {work.photos.length > 0 && (
+        <section aria-labelledby="framing-h" className="mt-12 border-t border-line pt-8">
+          <h2 id="framing-h" className="mb-2 text-ui font-medium">
+            {t.framing.title}
+          </h2>
+          <PhotoFramingEditor
+            workId={work.id}
+            photos={work.photos}
+            tone={work.tone}
+            onChange={(p) => setWork((w) => ({ ...w, photos: w.photos.map((x) => (x.id === p.id ? p : x)) }))}
+          />
+        </section>
+      )}
 
       {/* 2) údaje */}
       <section aria-labelledby="fields-h" className="mt-12 border-t border-line pt-8">

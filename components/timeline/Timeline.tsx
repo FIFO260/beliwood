@@ -155,9 +155,8 @@ export default function Timeline({
    *  namiesto „[bez roku]", ktoré pôsobilo ako chyba); predvolene soonLabel */
   railOtherLabel?: string;
 }) {
-  // Popisok skupiny bez roku: [čoskoro] LEN keď sú v nej iba zástupné
-  // miesta; skutočné hotové dielo bez roku → [bez roku] (Filip 2026-12-02)
-  //  Filip 2026-12-02: „[bez roku]" na linke pôsobí ako chyba → pre skutočné
+  // Popisok skupiny bez roku NA LINKE: [čoskoro] LEN keď sú v nej iba
+  // zástupné miesta. Filip 2026-12-02: „[bez roku]" pôsobí ako chyba → pre skutočné
   //  diela bez roku sa ukáže ich DREVO (ak ho majú všetky v skupine rovnaké),
   //  inak nič. [čoskoro] ostáva len pre skupinu samých zástupných miest.
   const yearlessFor = (g: YearGroup): string => {

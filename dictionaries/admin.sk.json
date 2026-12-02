@@ -74,7 +74,12 @@
     "all": "Všetko",
     "empty": "Zatiaľ tu nie je žiadne dielo. Začni tlačidlom Nové dielo — najprv vyberieš fotky, potom doplníš názov.",
     "noMatch": "Nič nezodpovedá hľadaniu.",
-    "photos": { "one": "{n} fotka", "few": "{n} fotky", "many": "{n} fotiek", "other": "{n} fotiek" },
+    "photos": {
+      "one": "{n} fotka",
+      "few": "{n} fotky",
+      "many": "{n} fotiek",
+      "other": "{n} fotiek"
+    },
     "noYear": "bez roku",
     "dbNotReady": "Databáza ešte nie je pripravená (čaká sa na migráciu na vývojovej vetve)."
   },
@@ -218,5 +223,27 @@
       "settings": "domov",
       "files": "súbory"
     }
+  },
+  "framing": {
+    "title": "Ako sa fotka ukáže",
+    "hint": "Vyber fotku. Ťukni na miesto, ktoré má zostať v strede výrezu (ohnisko). Náhľady nižšie sú presne ako na webe.",
+    "photoN": "Fotka {n}",
+    "cover": "hlavná",
+    "fitLabel": "Režim",
+    "fitAuto": "Auto",
+    "fitCover": "Výrez",
+    "fitContain": "Celá fotka",
+    "fitHint": "Auto väčšinou stačí. „Celá fotka“ sa použije len v pevných rámoch (Vybrané práce, detail na šírku) — na časovej osi a v portfóliu je vždy výrez.",
+    "focal": "Ohnisko",
+    "focalHint": "Ťukni alebo potiahni prstom; šípky na klávesnici posúvajú po 2 %.",
+    "focalValue": "Ohnisko {x} % zľava, {y} % zhora",
+    "focalReset": "Na stred",
+    "preview": "Náhľad",
+    "phone": "Telefón",
+    "desktop": "Počítač",
+    "coverOnly": "Hlavná fotka sa ukazuje na všetkých miestach; ostatné fotky len v galérii detailu.",
+    "crop": "výrez",
+    "whole": "celá fotka",
+    "saved": "Uložené."
   }
 }
