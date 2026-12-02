@@ -157,8 +157,16 @@ export default function Timeline({
 }) {
   // Popisok skupiny bez roku: [čoskoro] LEN keď sú v nej iba zástupné
   // miesta; skutočné hotové dielo bez roku → [bez roku] (Filip 2026-12-02)
-  const yearlessFor = (g: YearGroup) =>
-    `[${g.works.some((w) => w.id !== null) ? (noYearLabel ?? soonLabel) : soonLabel}]`;
+  //  Filip 2026-12-02: „[bez roku]" na linke pôsobí ako chyba → pre skutočné
+  //  diela bez roku sa ukáže ich DREVO (ak ho majú všetky v skupine rovnaké),
+  //  inak nič. [čoskoro] ostáva len pre skupinu samých zástupných miest.
+  const yearlessFor = (g: YearGroup): string => {
+    const real = g.works.filter((w) => w.id !== null);
+    if (!real.length) return `[${soonLabel}]`;
+    const woods = new Set(real.map((w) => w.wood));
+    const wood = woods.size === 1 ? [...woods][0] : null;
+    return wood ? `[${wood}]` : "";
+  };
   const yearless = `[${noYearLabel ?? soonLabel}]`;
   const bodyRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
@@ -279,15 +287,18 @@ export default function Timeline({
             key={`${g.year ?? "soon"}-${gi}`}
             id={rail ? yearAnchor(g.year) : undefined}
             data-year-row
-            data-year={g.year ?? yearlessFor(g)}
+            data-year={g.year ?? (yearlessFor(g) || undefined)}
             data-tone={g.works[0]?.tone ?? undefined}
             // scroll-mt: kotva z panelu neskončí pod navigáciou
             className="relative flex scroll-mt-[calc(var(--nav-h)+2rem)] flex-col gap-14 pl-8 md:gap-28 md:pl-0"
           >
-            {/* rok NA linke (pozadie zakryje linku pod číslom) */}
-            <p className="tl-year -mb-8 text-headline font-medium tabular-nums md:absolute md:mb-0 md:top-0 md:left-1/2 md:-translate-x-1/2 md:bg-canvas md:px-4">
-              {g.year ?? <span className="text-label font-normal tracking-normal text-muted">{yearlessFor(g)}</span>}
-            </p>
+            {/* rok NA linke (pozadie zakryje linku pod číslom); bez roku a bez
+                spoločného dreva sa nevykreslí nič */}
+            {(g.year !== null || yearlessFor(g)) && (
+              <p className="tl-year -mb-8 text-headline font-medium tabular-nums md:absolute md:mb-0 md:top-0 md:left-1/2 md:-translate-x-1/2 md:bg-canvas md:px-4">
+                {g.year ?? <span className="text-label font-normal tracking-normal text-muted">{yearlessFor(g)}</span>}
+              </p>
+            )}
             {pairs(g.works).map((row, ri) => (
               <div key={ri} className={`grid gap-6 md:grid-cols-2 md:gap-0 ${ri === 0 ? "md:pt-16" : ""}`}>
                 {row.map((w, wi) => {

@@ -156,6 +156,12 @@ export function resolveFrame(
   if (place === "hero") return cover;
   if (!photo.width || !photo.height || !frameRatio) return cover;
 
+  // Miesta, kde tvar rámu určuje fotka (časová os, portfólio, galéria,
+  // detail na výšku): NIKDY bočné pásy — vždy výrez podľa ohniska, aj pre
+  // pomery za hranicou zovretia (pero 1:2 v ráme 3/5 → orež hore/dole).
+  // „Celá fotka" platí len v pevných rámoch (Filip 2026-12-02).
+  if (usesPhotoShape(photo, place)) return cover;
+
   const fit = photo.fit ?? "auto";
   if (fit === "cover") return cover;
   if (fit === "contain") return contain;
