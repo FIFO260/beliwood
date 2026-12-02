@@ -34,7 +34,17 @@ interface ContactT {
   heroPlace: string;
 }
 
-export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
+export default function HomeContact({
+  t,
+  id,
+  variant = "home",
+}: {
+  t: ContactT;
+  id: string;
+  /** "page" = stránka /kontakt: nadpis je hlavný nadpis stránky (h1) */
+  variant?: "home" | "page";
+}) {
+  const Heading = variant === "page" ? "h1" : "h2";
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const ref = useRef<HTMLElement>(null);
   const { profile } = useMotion();
@@ -97,14 +107,14 @@ export default function HomeContact({ t, id }: { t: ContactT; id: string }) {
       {/* pozadie: abstraktné línie, rozvírené kurzorom (len full + myš) */}
       <StirCanvas mode="field" toneVar="--muted" alpha={0.14} />
 
-      <h2 id="contact-title" className="pointer-events-none relative text-giant font-medium">
+      <Heading id="contact-title" className="pointer-events-none relative text-giant font-medium">
         <span data-contact-line="1" className="block">
           {t.contactLine1}
         </span>
         <span data-contact-line="2" className="block text-right">
           {t.contactLine2}
         </span>
-      </h2>
+      </Heading>
 
       <div data-contact-box className="relative mt-16 ml-auto w-full max-w-xl">
         <dl className="rounded-md border border-line px-5">

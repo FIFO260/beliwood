@@ -20,6 +20,7 @@ import Photo from "@/components/ui/Photo";
 import Arrow from "@/components/ui/Arrow";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 import { useMotion } from "@/components/fx/MotionProvider";
+import { Letters, assembleChars } from "@/components/fx/assemble";
 
 interface AboutT {
   sample: string;
@@ -36,6 +37,9 @@ export default function HomeAbout({
   lang,
   soonLabel,
   portrait,
+  variant = "home",
+  hello2,
+  children,
 }: {
   t: AboutT;
   text: string;
@@ -43,7 +47,16 @@ export default function HomeAbout({
   soonLabel: string;
   /** zatiaľ len ukážkový portrét v dev (lib/devSamples.ts); inak null */
   portrait: string | null;
+  /** "page" = stránka /o-mne: nadpis je h1, bez odkazu „Viac o mne",
+   *  pod textom ďalší obsah (children) */
+  variant?: "home" | "page";
+  /** druhý riadok pozdravu; predvolene t.aboutHello2. Na /o-mne sa
+   *  podáva neutrálny, kým nie je potvrdený súhlas s menom (lib/author.ts) */
+  hello2?: string;
+  children?: React.ReactNode;
 }) {
+  const page = variant === "page";
+  const Heading = page ? "h1" : "h2";
   const ref = useRef<HTMLElement>(null);
   const { profile } = useMotion();
 
@@ -67,20 +80,8 @@ export default function HomeAbout({
         return;
       }
       // FULL 1) písmená ako v hero: natiahnuté a úzke → dosadnú (stagger)
-      gsap.fromTo(
-        chars,
-        { opacity: 0, scaleX: 0.35, scaleY: 1.9, transformOrigin: "50% 100%" },
-        {
-          opacity: 1,
-          scaleX: 1,
-          scaleY: 1,
-          duration: 1.1,
-          ease: "expo.out",
-          stagger: 0.045,
-          clearProps: "transform,opacity",
-          scrollTrigger: { trigger: title, start: "top 82%", once: true },
-        },
-      );
+      //    (components/fx/assemble.tsx — spoločné s nadpismi stránok)
+      assembleChars(chars, { trigger: title });
       // FULL 2) portrét sa odhalí „stieračom" zdola nahor (clip-path)
       if (photo) {
         gsap.fromTo(
@@ -96,33 +97,40 @@ export default function HomeAbout({
         );
       }
       // FULL 3) jemná paralaxa: nadpis ide rýchlejšie hore než portrét
-      const st = { trigger: root, start: "top bottom", end: "bottom top", scrub: 0.6 };
-      gsap.fromTo(title, { yPercent: 12 }, { yPercent: -12, ease: "none", scrollTrigger: st });
-      if (photo) gsap.fromTo(photo, { y: -30 }, { y: 30, ease: "none", scrollTrigger: st });
+      const st = {
+        trigger: root,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: 0.6,
+      };
+      gsap.fromTo(
+        title,
+        { yPercent: 12 },
+        { yPercent: -12, ease: "none", scrollTrigger: st },
+      );
+      if (photo)
+        gsap.fromTo(
+          photo,
+          { y: -30 },
+          { y: 30, ease: "none", scrollTrigger: st },
+        );
     }, root);
     return () => ctx.revert();
   }, [profile]);
 
-  /** text rozdelený na písmená (pre animáciu); čítačka číta celý text */
-  const letters = (text: string) => (
-    <>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden>
-        {text.split("").map((ch, i) => (
-          <span key={i} className="ch inline-block whitespace-pre">
-            {ch}
-          </span>
-        ))}
-      </span>
-    </>
-  );
-
   return (
-    <section ref={ref} aria-labelledby="about-title" className="px-gutter pt-[calc(var(--section)*0.5)] pb-section">
+    <section
+      ref={ref}
+      aria-labelledby="about-title"
+      className={`px-gutter pb-section ${page ? "pt-[calc(var(--nav-h)+3rem)]" : "pt-[calc(var(--section)*0.5)]"}`}
+    >
       <div className="relative grid md:grid-cols-12">
         {/* portrét: na počítači v strede-vpravo, nadpis ho prekrýva */}
         {/* data-about-photo: odhalenie stieračom + paralaxa (len full) */}
-        <div data-about-photo className="md:col-span-4 md:col-start-6 md:row-start-1">
+        <div
+          data-about-photo
+          className="md:col-span-4 md:col-start-6 md:row-start-1"
+        >
           <Photo
             src={portrait}
             // ukážková fotka nesmie mať alt „Matej" — nie je to on
@@ -136,25 +144,34 @@ export default function HomeAbout({
             labelPlacement="top"
           />
         </div>
-        <h2
+        <Heading
           id="about-title"
           className="about-title pointer-events-none relative z-10 -mt-[0.75em] text-display font-medium md:col-span-12 md:col-start-1 md:row-start-1 md:mt-0 md:flex md:flex-col md:justify-between md:py-[8%]"
         >
-          <span className="block md:pl-[4%]">{letters(t.aboutHello1)}</span>
-          <span className="block md:self-end md:pr-[6%]">{letters(t.aboutHello2)}</span>
-        </h2>
+          <span className="block md:pl-[4%]">
+            <Letters text={t.aboutHello1} />
+          </span>
+          <span className="block md:self-end md:pr-[6%]">
+            <Letters text={hello2 ?? t.aboutHello2} />
+          </span>
+        </Heading>
       </div>
 
       <div className="mt-12 grid gap-8 md:mt-20 md:grid-cols-12">
-        <p className="max-w-[46ch] text-body md:col-span-5 md:col-start-6">{text}</p>
-        <Link
-          href={`/${lang}/o-mne`}
-          className="inline-flex w-fit items-center gap-2 self-end rounded-full border border-line px-4 py-2 text-label text-fg transition-surface hover:border-fg md:col-span-2 md:col-start-11"
-        >
-          {t.aboutMore}
-          <Arrow />
-        </Link>
+        <p className="max-w-[46ch] text-body md:col-span-5 md:col-start-6">
+          {text}
+        </p>
+        {!page && (
+          <Link
+            href={`/${lang}/o-mne`}
+            className="inline-flex w-fit items-center gap-2 self-end rounded-full border border-line px-4 py-2 text-label text-fg transition-surface hover:border-fg md:col-span-2 md:col-start-11"
+          >
+            {t.aboutMore}
+            <Arrow />
+          </Link>
+        )}
       </div>
+      {children}
     </section>
   );
 }

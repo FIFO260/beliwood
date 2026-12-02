@@ -30,9 +30,9 @@
 // ============================================================
 
 import { useCallback, useEffect, useRef } from "react";
-import Link from "next/link";
 import Photo from "@/components/ui/Photo";
 import Arrow from "@/components/ui/Arrow";
+import GlassCard from "@/components/ui/GlassCard";
 import StirCanvas from "@/components/fx/StirCanvas";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
@@ -303,36 +303,18 @@ export default function HomeHero({
           [{t.heroPlace}]
         </p>
 
-        {/* 6) sklenená karta s údajmi o diele */}
-        <aside
+        {/* 6) sklenená karta s údajmi o diele (components/ui/GlassCard) */}
+        <GlassCard
           data-enter
           data-fade-on-scroll
-          aria-label={t.cardTitle}
-          className="absolute inset-x-3 bottom-3 rounded-md border border-on-photo/15 bg-black/30 p-4 text-on-photo backdrop-blur-md md:inset-x-auto md:bottom-[9%] md:left-[5%] md:w-[min(23rem,32vw)] md:p-5"
-        >
-          <p className="flex items-baseline justify-between gap-3 text-body font-medium">
-            {work.name}
-            {/* ukážková fotka (len vývoj) — nikto si ju nesmie pomýliť s prácou */}
-            {work.sample && <span className="text-label font-normal text-on-photo/70">[{t.sample}]</span>}
-          </p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-label">
-            {shownRows.map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="text-on-photo/70">[{k}]</dt>
-                <dd>{v ?? `[${soonLabel}]`}</dd>
-              </div>
-            ))}
-          </dl>
-          {work.id !== null && (
-            <Link
-              href={`/${lang}/portfolio/${work.id}`}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-on-photo/40 px-4 py-2 text-label transition-surface hover:bg-on-photo hover:text-black"
-            >
-              {t.heroView}
-              <Arrow />
-            </Link>
-          )}
-        </aside>
+          label={t.cardTitle}
+          title={work.name}
+          sampleLabel={work.sample ? t.sample : undefined}
+          rows={shownRows}
+          soonLabel={soonLabel}
+          link={work.id !== null ? { href: `/${lang}/portfolio/${work.id}`, label: t.heroView } : undefined}
+          className="absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-[9%] md:left-[5%] md:w-[min(23rem,32vw)]"
+        />
 
         {/* krátky text v dvoch stĺpcoch (počítač) */}
         <div
