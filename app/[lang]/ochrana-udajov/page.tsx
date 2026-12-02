@@ -15,9 +15,18 @@
 // ============================================================
 
 import { getDictionary } from "@/lib/i18n";
+import type { Metadata } from "next";
 import { langOrNotFound } from "@/lib/lang";
+import { pageMetadata } from "@/lib/seo";
 import PageTitle from "@/components/ui/PageTitle";
 import StickyAside from "@/components/fx/StickyAside";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = langOrNotFound((await params).lang);
+  const m = (await getDictionary(lang)).meta;
+  return pageMetadata({ lang, path: "/ochrana-udajov", title: m.privacy.title, description: m.privacy.description });
+}
 
 /** „1. Prevádzkovateľ" → „Prevádzkovateľ" (číslo ukáže štítok [01]) */
 const stripNumber = (h: string) => h.replace(/^\s*\d+\.\s*/, "");

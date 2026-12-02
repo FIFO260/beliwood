@@ -16,8 +16,11 @@
 // Bez ceny, skladu a objednávky (SPEC §14).
 // ============================================================
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { pageMetadata, clip, jsonLd, SITE_URL } from "@/lib/seo";
+import { authorName } from "@/lib/author";
 import { getDictionary } from "@/lib/i18n";
 import { langOrNotFound } from "@/lib/lang";
 import { getWorkDetail, parseId, type Work } from "@/lib/works";
@@ -31,6 +34,29 @@ import WorkMotion from "@/components/work/WorkMotion";
 // Koreňový layout má dynamicParams = false (neznámy jazyk → 404).
 // ID diel vopred nepoznáme → táto stránka ich musí povoliť.
 export const dynamicParams = true;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; id: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang, id: rawId } = await params;
+  const lang = langOrNotFound(rawLang);
+  const dict = await getDictionary(lang);
+  const id = parseId(rawId);
+  const { detail } = id ? await getWorkDetail(id, dict.scenes.worksPiece) : { detail: null };
+  // neexistujúce dielo: stránka aj tak vráti 404 — tu len všeobecný titulok
+  if (!detail) return pageMetadata({ lang, path: "/portfolio", title: dict.meta.portfolio.title, description: dict.meta.portfolio.description });
+  const w = detail.work;
+  return pageMetadata({
+    lang,
+    path: `/portfolio/${w.id}`,
+    title: w.name,
+    // popis diela z DB, inak všeobecný popis portfólia (bez mena autora)
+    description: w.description ? clip(w.description) : dict.meta.portfolio.description,
+    image: w.sample ? null : w.img,
+  });
+}
 
 export default async function WorkPage({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const { lang: rawLang, id: rawId } = await params;
@@ -66,8 +92,26 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
   const [first, ...more] = work.photos.length ? work.photos : [null];
   const alt = (n: number) => t.photoAlt.replace("{name}", work.name).replace("{n}", String(n));
 
+  // Štruktúrované dáta pre vyhľadávače: dielo (VisualArtwork).
+  // ŽIADNE offers / price (SPEC §14) a autor (creator) LEN po potvrdení
+  // súhlasu s menom (lib/author.ts) — dovtedy pole chýba úplne.
+  const author = authorName();
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "VisualArtwork",
+    name: work.name,
+    url: `${SITE_URL}/${lang}/portfolio/${work.id}`,
+    inLanguage: lang,
+    ...(work.wood ? { artMedium: work.wood } : {}),
+    ...(work.year ? { dateCreated: String(work.year) } : {}),
+    ...(work.img && !work.sample ? { image: work.img } : {}),
+    ...(work.description ? { description: work.description } : {}),
+    ...(author ? { creator: { "@type": "Person", name: author } } : {}),
+  };
+
   return (
     <WorkMotion>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <article>
         {/* ── 1) prvá fotka + sklenená karta ───────────────────── */}
         <section className="p-2 md:p-3">

@@ -33,6 +33,7 @@ import SmoothScroll from "@/components/fx/SmoothScroll";
 import MotionProvider from "@/components/fx/MotionProvider";
 import DevLinkCheck from "@/components/DevLinkCheck";
 import { HEAD_SCRIPT } from "@/lib/motion";
+import { SITE_URL } from "@/lib/seo";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -48,11 +49,13 @@ export function generateStaticParams() {
 // majú vlastné `dynamicParams = true` (ich ID nie sú vopred známe).
 export const dynamicParams = false;
 
-// Spoločné metadáta pre všetky stránky (kým fáza 6 nedoplní vlastný
-// <title> a description pre každú stránku a jazyk).
+// Spoločné metadáta (záloha). Každá stránka má od fázy 3 vlastný
+// <title>, description, hreflang a Open Graph cez generateMetadata
+// (lib/seo.ts). metadataBase = z neho sa skladajú úplné adresy.
 // Bez slova „predaj" — web nič nepredáva ani neponúka; platí to aj pre
 // text, ktorý vidí Google vo výsledkoch vyhľadávania (SPEC §14).
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "BeliWood — Ručná práca z masívneho dreva",
   description: "BeliWood — ukážky ručnej práce z masívneho dreva: nábytok, drobné predmety a materiály.",
   icons: {

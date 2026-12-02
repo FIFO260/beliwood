@@ -14,13 +14,21 @@
 
 import Link from "next/link";
 import { getDictionary } from "@/lib/i18n";
+import type { Metadata } from "next";
 import { langOrNotFound } from "@/lib/lang";
+import { pageMetadata } from "@/lib/seo";
 import { getSpecies } from "@/lib/species";
 import { plural } from "@/lib/plural";
 import PageTitle from "@/components/ui/PageTitle";
 import Photo from "@/components/ui/Photo";
 import Note from "@/components/ui/Note";
 import RevealGroup from "@/components/fx/RevealGroup";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = langOrNotFound((await params).lang);
+  const m = (await getDictionary(lang)).meta;
+  return pageMetadata({ lang, path: "/materialy", title: m.materials.title, description: m.materials.description });
+}
 
 type SpeciesText = { character: string; text: string };
 

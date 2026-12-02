@@ -14,8 +14,17 @@
 // ============================================================
 
 import { getDictionary } from "@/lib/i18n";
+import type { Metadata } from "next";
 import { langOrNotFound } from "@/lib/lang";
+import { pageMetadata } from "@/lib/seo";
 import HomeContact from "@/components/home/HomeContact";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = langOrNotFound((await params).lang);
+  const m = (await getDictionary(lang)).meta;
+  return pageMetadata({ lang, path: "/kontakt", title: m.contact.title, description: m.contact.description });
+}
 
 export default async function ContactPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: rawLang } = await params;

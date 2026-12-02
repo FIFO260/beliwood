@@ -19,7 +19,9 @@
 // ============================================================
 
 import { getDictionary } from "@/lib/i18n";
+import type { Metadata } from "next";
 import { langOrNotFound } from "@/lib/lang";
+import { pageMetadata, jsonLd, SITE_URL, SITE_NAME } from "@/lib/seo";
 import { getHomeData } from "@/lib/homeData";
 import HomeHero from "@/components/home/HomeHero";
 import HomeIntro from "@/components/home/HomeIntro";
@@ -29,6 +31,13 @@ import TimelineTeaser from "@/components/home/TimelineTeaser";
 import HomeAbout from "@/components/home/HomeAbout";
 import HomeContact from "@/components/home/HomeContact";
 import { DEV_SAMPLES } from "@/lib/devSamples";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = langOrNotFound((await params).lang);
+  const m = (await getDictionary(lang)).meta;
+  return pageMetadata({ lang, path: "", title: m.home.title, description: m.home.description, fullTitle: true });
+}
 
 export default async function HomePage({
   params,
@@ -58,8 +67,13 @@ export default async function HomePage({
   const speciesNames = speciesKeys.map((k) => speciesLabels[k] ?? k);
   const soon = dict.ui.soon;
 
+  // Štruktúrované dáta: len WebSite. ŽIADNE „Person" ani meno autora,
+  // kým nie je potvrdený súhlas (lib/author.ts, Filip 2026-12-01).
+  const ld = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE_URL}/${lang}`, inLanguage: lang };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <HomeHero t={s} work={hero} soonLabel={soon} nextId="uvod" lang={lang} />
       <HomeIntro id="uvod" text={s.intro} />
       <SpeciesMarquee species={speciesNames} href={`/${lang}/materialy`} label={s.speciesLabel} />

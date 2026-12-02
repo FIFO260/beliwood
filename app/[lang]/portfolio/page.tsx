@@ -13,7 +13,9 @@
 // ============================================================
 
 import { getDictionary } from "@/lib/i18n";
+import type { Metadata } from "next";
 import { langOrNotFound } from "@/lib/lang";
+import { pageMetadata } from "@/lib/seo";
 import { getWorks, groupByYear } from "@/lib/works";
 import { FILTER_GROUPS, parseFilter } from "@/lib/categories";
 import { plural } from "@/lib/plural";
@@ -21,6 +23,13 @@ import PageTitle from "@/components/ui/PageTitle";
 import FilterPills from "@/components/ui/FilterPills";
 import Timeline from "@/components/timeline/Timeline";
 import Note from "@/components/ui/Note";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = langOrNotFound((await params).lang);
+  const m = (await getDictionary(lang)).meta;
+  return pageMetadata({ lang, path: "/portfolio", title: m.portfolio.title, description: m.portfolio.description });
+}
 
 export default async function PortfolioPage({
   params,

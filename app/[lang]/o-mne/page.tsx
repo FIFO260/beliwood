@@ -15,12 +15,21 @@
 // ============================================================
 
 import { getDictionary } from "@/lib/i18n";
+import type { Metadata } from "next";
 import { langOrNotFound } from "@/lib/lang";
+import { pageMetadata } from "@/lib/seo";
 import { getHomepageSettings } from "@/lib/db";
 import { authorName } from "@/lib/author";
 import { DEV_SAMPLES, SAMPLE_PORTRAIT } from "@/lib/devSamples";
 import HomeAbout from "@/components/home/HomeAbout";
 import RevealGroup from "@/components/fx/RevealGroup";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = langOrNotFound((await params).lang);
+  const m = (await getDictionary(lang)).meta;
+  return pageMetadata({ lang, path: "/o-mne", title: m.about.title, description: m.about.description });
+}
 
 export default async function AboutPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: rawLang } = await params;

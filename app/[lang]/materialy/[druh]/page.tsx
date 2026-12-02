@@ -11,7 +11,9 @@
 // presmerovanie z /drevo/107) → trvalé presmerovanie (308) na druh.
 // ============================================================
 
+import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { langOrNotFound } from "@/lib/lang";
@@ -27,6 +29,29 @@ import RevealGroup from "@/components/fx/RevealGroup";
 export const dynamicParams = true;
 
 type SpeciesText = { character: string; text: string };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; druh: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang, druh } = await params;
+  const lang = langOrNotFound(rawLang);
+  const dict = await getDictionary(lang);
+  const names: Record<string, string> = dict.labels.species;
+  const { list } = await getSpecies(Object.keys(names));
+  const s = list.find((x) => x.key === druh);
+  const m = dict.meta.materials;
+  if (!s) return pageMetadata({ lang, path: "/materialy", title: m.title, description: m.description });
+  const name = names[s.name] ?? s.name;
+  return pageMetadata({
+    lang,
+    path: `/materialy/${s.key}`,
+    title: `${name} — ${m.title}`,
+    description: m.description,
+    image: s.sample ? null : s.img,
+  });
+}
 
 export default async function SpeciesPage({ params }: { params: Promise<{ lang: string; druh: string }> }) {
   const { lang: rawLang, druh } = await params;
