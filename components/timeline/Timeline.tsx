@@ -44,13 +44,15 @@ export interface TimelineT {
   heroPhotoAlt: string;
 }
 
-// Šírka fotky v rámci svojej polovice a pomer strán — striedanie
-// vytvára „schodíky" ako na Dieste.
+// Šírka fotky v rámci svojej polovice — striedanie VEĽKOSTI a strany
+// vytvára „schodíky" ako na Dieste. TVAR rámu už neurčuje slot, ale
+// samotná fotka (lib/photoFrame.ts → adaptiveRatio): na výšku 3/4,
+// na šírku 4/3 či 3/2, štvorec 1/1 (Filip 2026-12-02).
 const SHAPES = [
-  { aspect: "4 / 3", width: "md:w-[88%]" },
-  { aspect: "3 / 4", width: "md:w-[56%]" },
-  { aspect: "3 / 2", width: "md:w-[72%]" },
-  { aspect: "1 / 1", width: "md:w-[50%]" },
+  { width: "md:w-[88%]" },
+  { width: "md:w-[56%]" },
+  { width: "md:w-[72%]" },
+  { width: "md:w-[50%]" },
 ];
 
 /** Kotva roku pre panel rokov, napr. „rok-2025" alebo „rok-bez-roku". */
@@ -83,7 +85,10 @@ function Item({
         tone={work.tone}
         // plocha pred odhalením: neutrálna tmavosivá (DESIGN.md), nie tón
         surface="plain"
-        aspect={shape.aspect}
+        // tvar rámu z fotky; bez fotky (zástupné dielo) pevné 4/3
+        aspect="4 / 3"
+        place="timeline"
+        frame={work.frames[0] ?? null}
         sizes="(min-width: 768px) 40vw, 90vw"
         imgClassName="tl-img"
         className="tl-figure"
@@ -92,7 +97,14 @@ function Item({
           ukáže VEDĽA fotky pri hoveri (globals.css → .tl-caption) */}
       <span className="tl-caption mt-3 flex flex-wrap items-baseline justify-between gap-x-4 text-label" data-side={side}>
         <span lang={work.nameLang !== lang ? work.nameLang : undefined}>{work.name}</span>
-        <span className="text-muted">[{work.wood ?? soonLabel}]</span>
+        {/* skutočné dielo: rok (čoskoro len pri prázdnom zástupnom mieste) */}
+        {work.id === null ? (
+          <span className="text-muted">[{soonLabel}]</span>
+        ) : work.year ? (
+          <span className="text-muted tabular-nums">[{work.year}]</span>
+        ) : work.wood ? (
+          <span className="text-muted">[{work.wood}]</span>
+        ) : null}
       </span>
     </>
   );

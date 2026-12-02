@@ -19,7 +19,7 @@ import { asc } from "drizzle-orm";
 import { db } from "@/lib/db/index";
 import { workPhotosTable, worksTable } from "@/lib/db/schema";
 import Photo from "@/components/ui/Photo";
-import { PLACES, type FitSetting, type PlaceId } from "@/lib/photoFrame";
+import { PLACES, frameRatios, isAdaptive, resolveFrame, type FitSetting, type PlaceId } from "@/lib/photoFrame";
 import type { PhotoFrameMeta } from "@/lib/works";
 
 export const dynamic = "force-dynamic";
@@ -102,7 +102,10 @@ export default async function FramingDev({
               <tr key={place} className="align-top">
                 <th className="pr-2 text-left font-normal text-muted">{PLACES[place].label}</th>
                 {(["phone", "desktop"] as const).flatMap((device) =>
-                  (["tone", "blur"] as const).map((bg) => (
+                  (["tone", "blur"] as const).map((bg) => {
+                    const ratio = frameRatios(frame, place)[device];
+                    const mode = resolveFrame(frame, place, ratio).mode;
+                    return (
                     <td key={`${device}-${bg}`}>
                       <div style={{ width: WIDTH[device] }}>
                         <Photo
@@ -115,11 +118,16 @@ export default async function FramingDev({
                           force={device}
                           background={bg}
                           tone={work.tone ?? p.palette[0] ?? null}
-                          aspect={`${PLACES[place].ratio[device]}`}
+                          aspect={`${ratio}`}
                         />
+                        <p className="mt-1 text-xs text-muted">
+                          {ratio.toFixed(2)} · {mode === "contain" ? "celá fotka" : "výrez"}
+                          {isAdaptive(place) ? " · tvar z fotky" : " · pevný rám"}
+                        </p>
                       </div>
                     </td>
-                  )),
+                    );
+                  }),
                 )}
               </tr>
             ))}

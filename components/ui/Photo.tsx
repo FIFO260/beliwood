@@ -16,7 +16,7 @@
 // ============================================================
 
 import Image from "next/image";
-import { FRAME_BACKGROUND, PLACES, resolveFrame, type FrameBackground, type PlaceId } from "@/lib/photoFrame";
+import { FRAME_BACKGROUND, frameRatios, isAdaptive, resolveFrame, type FrameBackground, type PlaceId } from "@/lib/photoFrame";
 import type { PhotoFrameMeta } from "@/lib/works";
 
 interface PhotoProps {
@@ -83,7 +83,7 @@ export default function Photo({
   // Výpočet pre OBA breakpointy (server nevie šírku okna): telefón a md+.
   // Výsledok sa prenesie do tried `object-*` / `md:object-*`, takže sa
   // rozhodne v CSS podľa skutočnej šírky.
-  const r = ratio ?? PLACES[place].ratio;
+  const r = frame ? frameRatios(frame, place, ratio) : { phone: 4 / 3, desktop: 4 / 3 };
   const phone = frame ? resolveFrame(frame, place, force ? r[force] : r.phone) : null;
   const desk = frame ? resolveFrame(frame, place, force ? r[force] : r.desktop) : null;
   const fitClass = phone && desk
@@ -96,8 +96,11 @@ export default function Photo({
     : undefined;
   const showBlur = background === "blur" && !!frame?.blur;
 
+  // Tvar rámu podľa fotky (časová os, galéria, karta): vypočíta sa
+  // z orientácie fotky a prebije pevný `aspect` od volajúceho.
+  const adaptiveAspect = frame && isAdaptive(place) ? `${r.phone}` : null;
   const style: React.CSSProperties = {
-    ...(aspect ? { aspectRatio: aspect } : {}),
+    ...(adaptiveAspect ?? aspect ? { aspectRatio: adaptiveAspect ?? aspect } : {}),
     // tón diela prepíše --tone len pre tento rám a jeho obsah
     ...(tone ? ({ "--tone": tone } as React.CSSProperties) : {}),
   };

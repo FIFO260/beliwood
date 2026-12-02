@@ -19,7 +19,7 @@
 // ============================================================
 
 /** Miesta na webe, kde sa fotka diela ukazuje. */
-export type PlaceId = "hero" | "selected" | "timeline" | "card" | "detail";
+export type PlaceId = "hero" | "selected" | "timeline" | "card" | "detail" | "gallery";
 
 export type FitSetting = "auto" | "cover" | "contain";
 
@@ -55,7 +55,47 @@ export const PLACES: Record<PlaceId, PlaceSpec> = {
   card: { label: "Karta", ratio: { phone: 4 / 5, desktop: 4 / 5 } },
   // portfolio/[id]: prvá fotka 4/5 na mobile, na desktope takmer celá obrazovka
   detail: { label: "Detail", ratio: { phone: 4 / 5, desktop: 1440 / 880 } },
+  // ďalšie fotky pod textom detailu (fixná hodnota len pre náhľad bez fotky)
+  gallery: { label: "Galéria", ratio: { phone: 3 / 2, desktop: 3 / 2 } },
 };
+
+/**
+ * Miesta, kde tvar rámu určuje FOTKA (orientácia), nie slot (Filip
+ * 2026-12-02). Hero, Vybrané práce (pripnutá scéna) a prvá fotka
+ * detailu majú pevné rozloženie → tam platí len výrez/celá fotka.
+ */
+export const ADAPTIVE_PLACES: readonly PlaceId[] = ["timeline", "card", "gallery"];
+export const isAdaptive = (place: PlaceId) => ADAPTIVE_PLACES.includes(place);
+
+/**
+ * Tvar rámu z fotky:
+ *  - na výšku  → 3/4 (užšia fotka ako 4:5 → 4/5), extrém (pero 1:2)
+ *                sa zovrie na najvyšší povolený rám 3/5,
+ *  - na šírku  → 4/3 alebo 3/2, extrém (panoráma) na najširší 3/2,
+ *  - skoro štvorec → 1/1.
+ * Zovreté extrémy potom v resolveFrame dostanú „celú fotku" (contain).
+ */
+export function adaptiveRatio(width: number, height: number): number {
+  if (!width || !height) return 4 / 3;
+  const r = width / height;
+  if (r < 0.9) return r < 0.62 ? 3 / 5 : r < 0.78 ? 3 / 4 : 4 / 5;
+  if (r <= 1.12) return 1;
+  return r < 1.4 ? 4 / 3 : 3 / 2;
+}
+
+/** Pomery rámu miesta pre danú fotku (telefón, počítač). */
+export function frameRatios(
+  photo: Pick<FrameInput, "width" | "height">,
+  place: PlaceId,
+  override?: { phone: number; desktop: number },
+): { phone: number; desktop: number } {
+  if (override) return override;
+  if (isAdaptive(place)) {
+    const r = adaptiveRatio(photo.width, photo.height);
+    return { phone: r, desktop: r };
+  }
+  return PLACES[place].ratio;
+}
 
 /**
  * Ako veľmi sa môže pomer fotky líšiť od pomeru rámu, kým je ešte

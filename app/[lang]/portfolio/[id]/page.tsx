@@ -132,6 +132,8 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
               alt={first ? alt(1) : dict.scenes.heroPhotoAlt}
               soonLabel={dict.ui.soon}
               tone={work.tone}
+              place="detail"
+              frame={work.frames[0] ?? null}
               sizes="100vw"
               priority
               labelPlacement="top"
@@ -168,19 +170,27 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
           </div>
           {more.length > 0 && (
             <div className="mt-16 grid gap-3 md:mt-24 md:grid-cols-2 md:gap-gutter">
-              {more.map((src, i) => (
-                // prvá z ďalších fotiek cez celú šírku, potom po dvoch
-                <div key={src} data-work-photo className={i === 0 ? "md:col-span-2" : ""}>
+              {more.map((src, i) => {
+                const frame = work.frames[i + 1] ?? null;
+                // prvá z ďalších fotiek cez celú šírku LEN keď je na šírku
+                // (fotka na výšku, napr. pero, by bola obrovská); tvar rámu
+                // určuje fotka (lib/photoFrame.ts)
+                const wide = i === 0 && !!frame && frame.width / frame.height >= 1.2;
+                return (
+                <div key={src} data-work-photo className={wide ? "md:col-span-2" : ""}>
                   <Photo
                     src={src}
                     alt={alt(i + 2)}
                     soonLabel={dict.ui.soon}
                     tone={work.tone}
-                    aspect={i === 0 ? "3 / 2" : "4 / 5"}
-                    sizes={i === 0 ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
+                    aspect={wide ? "3 / 2" : "4 / 5"}
+                    place="gallery"
+                    frame={frame}
+                    sizes={wide ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
                   />
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
@@ -228,7 +238,7 @@ function NextWork({
           {prevLabel}: {prev.name}
         </Link>
       )}
-      <CursorPreview img={next.img} className="mt-10 border-t border-line pt-8">
+      <CursorPreview img={next.img} frame={next.frames[0] ?? null} className="mt-10 border-t border-line pt-8">
         <Link href={`/${lang}/portfolio/${next.id}`} className="group block">
           <span className="flex items-center gap-2 text-label text-muted">
             [{nextLabel}]

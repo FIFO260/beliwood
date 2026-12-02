@@ -229,6 +229,9 @@ export default function HomeHero({
             alt={work.img ? work.name : t.heroPhotoAlt}
             soonLabel={soonLabel}
             tone={work.tone}
+            // hero je vždy výrez na celú obrazovku; len ohnisko (lib/photoFrame.ts)
+            place="hero"
+            frame={work.frames[0] ?? null}
             sizes="100vw"
             priority
             labelPlacement="none"
@@ -271,7 +274,8 @@ export default function HomeHero({
               // veľkosť sú v % FOTKY, nie rámu. Rám fotku orezáva (object-cover),
               // preto polohu prepočítame rovnako ako prehliadač: zobrazená fotka
               // má šírku Dw = max(šírka rámu, výška rámu × pomer strán), je vo
-              // vnútri rámu vycentrovaná a výrez sa meria od jej okrajov.
+              // vnútri rámu umiestnená podľa ohniska (predvolene stred) a výrez
+              // sa meria od jej okrajov.
               // cqw / cqh = 1 % šírky / výšky rámu (rám je „container", pozri vyššie).
               // eslint-disable-next-line @next/next/no-img-element -- presná poloha s priehľadnosťou
               <img
@@ -283,9 +287,13 @@ export default function HomeHero({
                   const ar = work.photoSize.width / work.photoSize.height;
                   const dw = `max(100cqw, calc(100cqh * ${ar}))`;
                   const dh = `calc(${dw} / ${ar})`;
+                  // ohnisko fotky (object-position): prebytok fotky sa orezáva
+                  // v pomere fx : (1 − fx); pri strede (50 %) je to staré „/ 2"
+                  const fx = (work.frames[0]?.focalX ?? 50) / 100;
+                  const fy = (work.frames[0]?.focalY ?? 50) / 100;
                   return {
-                    left: `calc((100cqw - ${dw}) / 2 + ${dw} * ${work.cutoutPos.x / 100})`,
-                    top: `calc((100cqh - ${dh}) / 2 + ${dh} * ${work.cutoutPos.y / 100})`,
+                    left: `calc((100cqw - ${dw}) * ${fx} + ${dw} * ${work.cutoutPos.x / 100})`,
+                    top: `calc((100cqh - ${dh}) * ${fy} + ${dh} * ${work.cutoutPos.y / 100})`,
                     width: `calc(${dw} * ${work.cutoutPos.scale / 100})`,
                     transform: "translate(-50%, -50%)",
                   };

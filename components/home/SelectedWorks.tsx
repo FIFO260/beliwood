@@ -76,6 +76,8 @@ function WorkPhoto({
         soonLabel={soonLabel}
         sampleLabel={work.sample ? sampleLabel : undefined}
         tone={work.tone}
+        place="selected"
+        frame={work.frames[0] ?? null}
         sizes="(min-width: 768px) 62vw, 100vw"
         className="h-full w-full"
       />

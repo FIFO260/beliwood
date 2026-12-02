@@ -18,7 +18,8 @@
 // ============================================================
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import Image from "next/image";
+import Photo from "@/components/ui/Photo";
+import type { PhotoFrameMeta } from "@/lib/works";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { gsap, setupGsap } from "@/components/fx/gsap";
 
@@ -34,9 +35,12 @@ const readFine = () => window.matchMedia(FINE).matches;
 
 export default function CursorPreview({
   img,
+  frame = null,
   children,
   className = "",
 }: {
+  /** rámovanie fotky (tvar rámu z orientácie fotky, lib/photoFrame.ts) */
+  frame?: PhotoFrameMeta | null;
   /** fotka náhľadu; null → žiadny náhľad */
   img: string | null;
   children: React.ReactNode;
@@ -92,8 +96,19 @@ export default function CursorPreview({
           className="pointer-events-none absolute top-0 left-0 z-10 w-[clamp(9rem,16vw,15rem)] opacity-0"
           style={{ transform: "scale(0.85)" }}
         >
-          <div className="relative aspect-[4/5] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-lg bg-surface">
-            <Image src={img} alt="" fill sizes="15rem" className="object-cover" />
+          <div className="-translate-x-1/2 -translate-y-1/2">
+            {/* rovnaká Photo ako na webe → tvar a výrez/celá fotka z photoFrame */}
+            <Photo
+              src={img}
+              alt=""
+              soonLabel=""
+              labelPlacement="none"
+              surface="plain"
+              place="card"
+              frame={frame}
+              aspect="4 / 5"
+              sizes="15rem"
+            />
           </div>
         </div>
       )}
