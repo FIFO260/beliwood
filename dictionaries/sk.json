@@ -22,109 +22,8 @@
     "menuLabel": "Menu",
     "contact": "Kontakt"
   },
-  "hero": {
-    "tagline": "Ručná práca · Masívne drevo",
-    "line1": "Masívne",
-    "line2": "drevo",
-    "sub": "Ukážky ručnej práce z masívneho dreva — nábytok, drobné predmety a materiály.",
-    "ctaWood": "Zobraziť drevo",
-    "ctaFurniture": "Výrobky z masívu",
-    "scroll": "Scroll"
-  },
-  "marquee": [
-    "Masívne drevo",
-    "Živá hrana",
-    "Dub · Orech · Buk",
-    "Ručná práca",
-    "Nábytok",
-    "Drobné predmety"
-  ],
   "home": {
-    "woodBadge": "Drevo",
-    "woodTitle": "Masívne dosky a hranoly",
-    "woodSub": "Druhy dreva a materiály, z ktorých vznikajú výrobky BeliWood.",
-    "naturalEdge": "Živá hrana",
-    "woodCtaTitle": "Prehľad materiálov",
-    "woodCtaSub": "Filtrujte podľa druhu, hrúbky a povrchu.",
-    "woodCtaBtn": "Prejsť na drevo →",
-    "furnitureTitle": "Výrobky z masívu",
-    "hsBadge": "Výber prác",
-    "hsTitle1": "Ručne",
-    "hsTitle2": "vyrobené",
-    "hsScroll": "Scrollujte →",
-    "aboutBadge": "O mne",
-    "aboutTitle": "Ručná práca\nz masívneho dreva",
-    "aboutP1": "BeliWood je moje osobné portfólio — ručná práca z masívneho dreva. Viac o tom, ako vznikajú jednotlivé kusy, tu čoskoro doplním.",
-    "aboutP2": "Na tejto stránke nájdete ukážky hotových prác a materiálov.",
-    "aboutLink": "Pozrieť práce →"
-  },
-  "products": {
-    "badge": "Výber prác",
-    "title": "Výrobky",
-    "sub": "Každý kus ručne vyrobený s láskou k drevu a remeselnej dokonalosti.",
-    "all": "Všetko",
-    "catFurniture": "Nábytok",
-    "catAccessories": "Doplnky",
-    "catKitchen": "Kuchyňa",
-    "count1": "kus",
-    "count2": "kusy",
-    "count5": "kusov",
-    "addToCart": ""
-  },
-  "wood": {
-    "badge": "Masívne drevo",
-    "title": "Materiály",
-    "sub": "Prehľad druhov dreva a materiálov — dosky, hranoly a živá hrana v rôznych rozmeroch.",
-    "filters": "Filtre",
-    "clearAll": "Zrušiť všetky filtre",
-    "clearCount": "Zrušiť filtre",
-    "noResults": "Žiadne výsledky",
-    "noResultsSub": "Skúste zmeniť kombináciu filtrov.",
-    "resetFilters": "Zrušiť všetky filtre",
-    "inStockOnly": "",
-    "filterState": "Stav dreva",
-    "filterSpecies": "Drevina",
-    "filterThickness": "Hrúbka (mm)",
-    "filterSurface": "Povrchová úprava",
-    "filterAvailability": "",
-    "stateAll": "Všetko",
-    "stateFresh": "Čerstvé",
-    "stateAirDry": "Vzduchosuché",
-    "stateKiln": "Sušené v sušičke",
-    "naturalEdge": "Živá hrana",
-    "inStock": "",
-    "onOrder": "",
-    "filterCategory": "Typ",
-    "filterPrice": "",
-    "priceFrom": "",
-    "priceTo": "",
-    "availAll": "",
-    "availInStock": "",
-    "availOnOrder": "",
-    "specThickness": "Hrúbka",
-    "specWidth": "Šírka",
-    "specLength": "Dĺžka",
-    "specMoisture": "Vlhkosť",
-    "specSurface": "Povrch",
-    "perPiece": "",
-    "addToCart": "",
-    "inquire": "",
-    "catHodiny": "Hodiny",
-    "catStoly": "Jedálenské stoly",
-    "catKonferencny": "Konferenčný stôl",
-    "catPostele": "Postele",
-    "catKniznice": "Knižnice",
-    "catDoskaUmyvadlo": "Doska pod umývadlo",
-    "catForsty": "Foršty / dosky",
-    "catMonolity": "Monolity XXL",
-    "catHranoly": "Hranoly",
-    "catPriecneRezy": "Priečne rezy / koláče",
-    "catKorene": "Korene",
-    "catAtyp": "Atyp",
-    "count1": "kus",
-    "count2": "kusy",
-    "count5": "kusov",
-    "sample": "ukážka"
+    "aboutP1": "BeliWood je moje osobné portfólio — ručná práca z masívneho dreva. Viac o tom, ako vznikajú jednotlivé kusy, tu čoskoro doplním."
   },
   "detail": {
     "home": "Domov",
@@ -148,12 +47,6 @@
     "total": "",
     "toCheckout": ""
   },
-  "kolekcia": {
-    "badge": "Portfolio",
-    "title": "Ručne vyrobené\nz masívneho dreva",
-    "sub": "Výber hotových prác z masívneho dreva.",
-    "madeFrom": "Vyrobené z"
-  },
   "checkout": {
     "badge": "",
     "title": ""
@@ -167,7 +60,6 @@
     "home": ""
   },
   "labels": {
-    "view": "Pozrieť",
     "species": {
       "Dub": "Dub",
       "Buk": "Buk",
@@ -179,32 +71,17 @@
       "Oliva": "Oliva",
       "Javor": "Javor"
     },
-    "states": {
-      "Čerstvé": "Čerstvé",
-      "Vzduchosuché": "Vzduchosuché",
-      "Sušené v sušičke": "Sušené v sušičke"
-    },
-    "surfaces": {
-      "Bez povrchovej úpravy": "Bez povrchovej úpravy",
-      "Zrovnané na CNC": "Zrovnané na CNC"
-    },
     "productCategories": {
       "nábytok": "Nábytok",
       "doplnky": "Doplnky",
       "kuchyňa": "Kuchyňa"
-    },
-    "viewDetail": "Zobraziť detail"
+    }
   },
   "footer": {
-    "tagline": "Ručne vyrábaný drevený nábytok a doplnky z masívneho dreva.",
-    "navTitle": "Navigácia",
     "home": "Domov",
     "products": "Portfólio",
     "about": "O mne",
     "order": "",
-    "contactTitle": "Kontakt",
-    "rights": "Všetky práva vyhradené.",
-    "bottomTag": "Ručná výroba · Masívne drevo",
     "privacy": "Ochrana osobných údajov"
   },
   "privacy": {
@@ -239,14 +116,6 @@
     "text": "Táto adresa neexistuje alebo bola presunutá.",
     "back": "Späť na úvod"
   },
-  "contact": {
-    "badge": "Kontakt",
-    "title": "Napíšte mi",
-    "intro": "Máte otázku k niektorej práci alebo k drevu? Napíšte mi e-mail.",
-    "emailLabel": "E-mail",
-    "regionLabel": "Odkiaľ",
-    "region": "Slovensko"
-  },
   "ui": {
     "menu": "Menu",
     "close": "Zavrieť",
@@ -260,13 +129,11 @@
     "motionOff": "Vypnutý",
     "language": "Jazyk",
     "soon": "čoskoro",
-    "photoSoon": "Fotka bude doplnená",
     "privacy": "Ochrana údajov",
     "top": "Hore"
   },
   "scenes": {
     "heroPlace": "Slovensko",
-    "heroMaterial": "Masívne drevo",
     "heroScroll": "Scroll",
     "heroPhotoAlt": "Vybrané dielo z masívneho dreva",
     "intro": "Nábytok a predmety z masívneho dreva. Každý kus je ručná práca jedného človeka a kresba dreva v ňom zostáva hlavnou témou.",

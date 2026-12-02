@@ -22,109 +22,8 @@
     "menuLabel": "Menü",
     "contact": "Kontakt"
   },
-  "hero": {
-    "tagline": "Handarbeit · Massivholz",
-    "line1": "Massiv-",
-    "line2": "holz",
-    "sub": "Beispiele handgefertigter Arbeiten aus Massivholz — Möbel, kleine Objekte und Materialien.",
-    "ctaWood": "Holz ansehen",
-    "ctaFurniture": "Stücke aus Massivholz",
-    "scroll": "Scrollen"
-  },
-  "marquee": [
-    "Massivholz",
-    "Baumkante",
-    "Eiche · Nuss · Buche",
-    "Handarbeit",
-    "Möbel",
-    "Kleine Objekte"
-  ],
   "home": {
-    "woodBadge": "Holz",
-    "woodTitle": "Massivbretter und Balken",
-    "woodSub": "Holzarten und Materialien, aus denen die Stücke von BeliWood entstehen.",
-    "naturalEdge": "Baumkante",
-    "woodCtaTitle": "Materialübersicht",
-    "woodCtaSub": "Nach Art, Stärke und Oberfläche filtern.",
-    "woodCtaBtn": "Zum Holz →",
-    "furnitureTitle": "Stücke aus Massivholz",
-    "hsBadge": "Ausgewählte Arbeiten",
-    "hsTitle1": "Hand-",
-    "hsTitle2": "gefertigt",
-    "hsScroll": "Scrollen →",
-    "aboutBadge": "Über mich",
-    "aboutTitle": "Handarbeit\naus Massivholz",
-    "aboutP1": "BeliWood ist mein persönliches Portfolio — Handarbeit aus Massivholz. Mehr darüber, wie die einzelnen Stücke entstehen, folgt hier in Kürze.",
-    "aboutP2": "Auf dieser Seite finden Sie Beispiele fertiger Arbeiten und Materialien.",
-    "aboutLink": "Arbeiten ansehen →"
-  },
-  "products": {
-    "badge": "Ausgewählte Arbeiten",
-    "title": "Arbeiten",
-    "sub": "Jedes Stück handgefertigt mit Liebe zum Holz und Handwerkskunst.",
-    "all": "Alle",
-    "catFurniture": "Möbel",
-    "catAccessories": "Zubehör",
-    "catKitchen": "Küche",
-    "count1": "Stück",
-    "count2": "Stücke",
-    "count5": "Stücke",
-    "addToCart": ""
-  },
-  "wood": {
-    "badge": "Massivholz",
-    "title": "Materialien",
-    "sub": "Übersicht der Holzarten und Materialien — Bretter, Balken und Baumkante in verschiedenen Maßen.",
-    "filters": "Filter",
-    "clearAll": "Alle Filter löschen",
-    "clearCount": "Filter löschen",
-    "noResults": "Keine Ergebnisse",
-    "noResultsSub": "Versuchen Sie, die Filterkombination zu ändern.",
-    "resetFilters": "Alle Filter löschen",
-    "inStockOnly": "",
-    "filterState": "Holzzustand",
-    "filterSpecies": "Holzart",
-    "filterThickness": "Stärke (mm)",
-    "filterSurface": "Oberfläche",
-    "filterAvailability": "",
-    "stateAll": "Alle",
-    "stateFresh": "Frisch",
-    "stateAirDry": "Luftgetrocknet",
-    "stateKiln": "Kammergetrocknet",
-    "naturalEdge": "Baumkante",
-    "inStock": "",
-    "onOrder": "",
-    "filterCategory": "Typ",
-    "filterPrice": "",
-    "priceFrom": "",
-    "priceTo": "",
-    "availAll": "",
-    "availInStock": "",
-    "availOnOrder": "",
-    "specThickness": "Stärke",
-    "specWidth": "Breite",
-    "specLength": "Länge",
-    "specMoisture": "Feuchte",
-    "specSurface": "Oberfläche",
-    "perPiece": "",
-    "addToCart": "",
-    "inquire": "",
-    "catHodiny": "Uhren",
-    "catStoly": "Esstische",
-    "catKonferencny": "Couchtisch",
-    "catPostele": "Betten",
-    "catKniznice": "Regale",
-    "catDoskaUmyvadlo": "Waschtischplatte",
-    "catForsty": "Bretter / Dielen",
-    "catMonolity": "Monolithen XXL",
-    "catHranoly": "Balken",
-    "catPriecneRezy": "Querschnitte / Scheiben",
-    "catKorene": "Wurzeln",
-    "catAtyp": "Atypisch",
-    "count1": "Eintrag",
-    "count2": "Einträge",
-    "count5": "Einträge",
-    "sample": "Beispiel"
+    "aboutP1": "BeliWood ist mein persönliches Portfolio — Handarbeit aus Massivholz. Mehr darüber, wie die einzelnen Stücke entstehen, folgt hier in Kürze."
   },
   "detail": {
     "home": "Startseite",
@@ -148,12 +47,6 @@
     "total": "",
     "toCheckout": ""
   },
-  "kolekcia": {
-    "badge": "Portfolio",
-    "title": "Handgefertigt\naus Massivholz",
-    "sub": "Eine Auswahl fertiger Arbeiten aus Massivholz.",
-    "madeFrom": "Hergestellt aus"
-  },
   "checkout": {
     "badge": "",
     "title": ""
@@ -167,7 +60,6 @@
     "home": ""
   },
   "labels": {
-    "view": "Ansehen",
     "species": {
       "Dub": "Eiche",
       "Buk": "Buche",
@@ -179,32 +71,17 @@
       "Oliva": "Olivenholz",
       "Javor": "Ahorn"
     },
-    "states": {
-      "Čerstvé": "Frisch",
-      "Vzduchosuché": "Luftgetrocknet",
-      "Sušené v sušičke": "Kammergetrocknet"
-    },
-    "surfaces": {
-      "Bez povrchovej úpravy": "Unbehandelt",
-      "Zrovnané na CNC": "CNC-geebnet"
-    },
     "productCategories": {
       "nábytok": "Möbel",
       "doplnky": "Accessoires",
       "kuchyňa": "Küche"
-    },
-    "viewDetail": "Detail ansehen"
+    }
   },
   "footer": {
-    "tagline": "Handgefertigte Holzmöbel und Accessoires aus Massivholz.",
-    "navTitle": "Navigation",
     "home": "Startseite",
     "products": "Portfolio",
     "about": "Über mich",
     "order": "",
-    "contactTitle": "Kontakt",
-    "rights": "Alle Rechte vorbehalten.",
-    "bottomTag": "Handarbeit · Massivholz",
     "privacy": "Datenschutz"
   },
   "privacy": {
@@ -239,14 +116,6 @@
     "text": "Diese Adresse existiert nicht oder wurde verschoben.",
     "back": "Zur Startseite"
   },
-  "contact": {
-    "badge": "Kontakt",
-    "title": "Schreiben Sie mir",
-    "intro": "Haben Sie eine Frage zu einer Arbeit oder zum Holz? Schreiben Sie mir eine E-Mail.",
-    "emailLabel": "E-Mail",
-    "regionLabel": "Ort",
-    "region": "Slowakei"
-  },
   "ui": {
     "menu": "Menü",
     "close": "Schließen",
@@ -260,13 +129,11 @@
     "motionOff": "Aus",
     "language": "Sprache",
     "soon": "demnächst",
-    "photoSoon": "Foto folgt",
     "privacy": "Datenschutz",
     "top": "Nach oben"
   },
   "scenes": {
     "heroPlace": "Slowakei",
-    "heroMaterial": "Massivholz",
     "heroScroll": "Scrollen",
     "heroPhotoAlt": "Ausgewähltes Stück aus Massivholz",
     "intro": "Möbel und Objekte aus Massivholz. Jedes Stück ist Handarbeit eines einzelnen Menschen, und die Maserung des Holzes bleibt das eigentliche Thema.",

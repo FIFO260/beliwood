@@ -22,109 +22,8 @@
     "menuLabel": "Menu",
     "contact": "Contact"
   },
-  "hero": {
-    "tagline": "Handmade · Solid wood",
-    "line1": "Solid",
-    "line2": "wood",
-    "sub": "Examples of handmade work in solid wood — furniture, small objects and materials.",
-    "ctaWood": "Browse wood",
-    "ctaFurniture": "Solid wood pieces",
-    "scroll": "Scroll"
-  },
-  "marquee": [
-    "Solid wood",
-    "Live edge",
-    "Oak · Walnut · Beech",
-    "Handmade",
-    "Furniture",
-    "Small objects"
-  ],
   "home": {
-    "woodBadge": "Wood",
-    "woodTitle": "Solid boards and beams",
-    "woodSub": "Wood species and materials that BeliWood pieces are made from.",
-    "naturalEdge": "Live edge",
-    "woodCtaTitle": "Materials overview",
-    "woodCtaSub": "Filter by species, thickness and finish.",
-    "woodCtaBtn": "Go to wood →",
-    "furnitureTitle": "Solid wood pieces",
-    "hsBadge": "Selected work",
-    "hsTitle1": "Hand-",
-    "hsTitle2": "crafted",
-    "hsScroll": "Scroll →",
-    "aboutBadge": "About me",
-    "aboutTitle": "Handmade\nin solid wood",
-    "aboutP1": "BeliWood is my personal portfolio — handmade work in solid wood. More about how each piece is made will be added here soon.",
-    "aboutP2": "On this site you will find examples of finished work and materials.",
-    "aboutLink": "See the work →"
-  },
-  "products": {
-    "badge": "Selected work",
-    "title": "Pieces",
-    "sub": "Every piece handcrafted with love for wood and craftsmanship.",
-    "all": "All",
-    "catFurniture": "Furniture",
-    "catAccessories": "Accessories",
-    "catKitchen": "Kitchen",
-    "count1": "piece",
-    "count2": "pieces",
-    "count5": "pieces",
-    "addToCart": ""
-  },
-  "wood": {
-    "badge": "Solid wood",
-    "title": "Materials",
-    "sub": "An overview of wood species and materials — boards, beams and live edge in various sizes.",
-    "filters": "Filters",
-    "clearAll": "Clear all filters",
-    "clearCount": "Clear filters",
-    "noResults": "No results",
-    "noResultsSub": "Try changing the filter combination.",
-    "resetFilters": "Clear all filters",
-    "inStockOnly": "",
-    "filterState": "Wood state",
-    "filterSpecies": "Species",
-    "filterThickness": "Thickness (mm)",
-    "filterSurface": "Surface finish",
-    "filterAvailability": "",
-    "stateAll": "All",
-    "stateFresh": "Fresh",
-    "stateAirDry": "Air dried",
-    "stateKiln": "Kiln dried",
-    "naturalEdge": "Live edge",
-    "inStock": "",
-    "onOrder": "",
-    "filterCategory": "Type",
-    "filterPrice": "",
-    "priceFrom": "",
-    "priceTo": "",
-    "availAll": "",
-    "availInStock": "",
-    "availOnOrder": "",
-    "specThickness": "Thickness",
-    "specWidth": "Width",
-    "specLength": "Length",
-    "specMoisture": "Moisture",
-    "specSurface": "Surface",
-    "perPiece": "",
-    "addToCart": "",
-    "inquire": "",
-    "catHodiny": "Clocks",
-    "catStoly": "Dining tables",
-    "catKonferencny": "Coffee table",
-    "catPostele": "Beds",
-    "catKniznice": "Bookcases",
-    "catDoskaUmyvadlo": "Vanity top",
-    "catForsty": "Planks / boards",
-    "catMonolity": "Monoliths XXL",
-    "catHranoly": "Beams",
-    "catPriecneRezy": "Cross cuts / slices",
-    "catKorene": "Roots",
-    "catAtyp": "Atypical",
-    "count1": "item",
-    "count2": "items",
-    "count5": "items",
-    "sample": "sample"
+    "aboutP1": "BeliWood is my personal portfolio — handmade work in solid wood. More about how each piece is made will be added here soon."
   },
   "detail": {
     "home": "Home",
@@ -148,12 +47,6 @@
     "total": "",
     "toCheckout": ""
   },
-  "kolekcia": {
-    "badge": "Portfolio",
-    "title": "Handcrafted\nfrom solid wood",
-    "sub": "A selection of finished work in solid wood.",
-    "madeFrom": "Made from"
-  },
   "checkout": {
     "badge": "",
     "title": ""
@@ -167,7 +60,6 @@
     "home": ""
   },
   "labels": {
-    "view": "View",
     "species": {
       "Dub": "Oak",
       "Buk": "Beech",
@@ -179,32 +71,17 @@
       "Oliva": "Olive",
       "Javor": "Maple"
     },
-    "states": {
-      "Čerstvé": "Fresh",
-      "Vzduchosuché": "Air dried",
-      "Sušené v sušičke": "Kiln dried"
-    },
-    "surfaces": {
-      "Bez povrchovej úpravy": "Unfinished",
-      "Zrovnané na CNC": "CNC flattened"
-    },
     "productCategories": {
       "nábytok": "Furniture",
       "doplnky": "Accessories",
       "kuchyňa": "Kitchen"
-    },
-    "viewDetail": "View detail"
+    }
   },
   "footer": {
-    "tagline": "Handmade wooden furniture and accessories in solid wood.",
-    "navTitle": "Navigation",
     "home": "Home",
     "products": "Portfolio",
     "about": "About me",
     "order": "",
-    "contactTitle": "Contact",
-    "rights": "All rights reserved.",
-    "bottomTag": "Handmade · Solid wood",
     "privacy": "Privacy Policy"
   },
   "privacy": {
@@ -239,14 +116,6 @@
     "text": "This address does not exist or has been moved.",
     "back": "Back to home"
   },
-  "contact": {
-    "badge": "Contact",
-    "title": "Write to me",
-    "intro": "Do you have a question about a piece or about wood? Send me an e-mail.",
-    "emailLabel": "E-mail",
-    "regionLabel": "Based in",
-    "region": "Slovakia"
-  },
   "ui": {
     "menu": "Menu",
     "close": "Close",
@@ -260,13 +129,11 @@
     "motionOff": "Off",
     "language": "Language",
     "soon": "soon",
-    "photoSoon": "Photo coming soon",
     "privacy": "Privacy",
     "top": "Back to top"
   },
   "scenes": {
     "heroPlace": "Slovakia",
-    "heroMaterial": "Solid wood",
     "heroScroll": "Scroll",
     "heroPhotoAlt": "Selected piece in solid wood",
     "intro": "Furniture and objects in solid wood. Every piece is made by hand by one person, and the grain of the wood stays the main subject.",

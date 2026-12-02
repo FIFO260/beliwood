@@ -22,109 +22,8 @@
     "menuLabel": "Menu",
     "contact": "Kontakt"
   },
-  "hero": {
-    "tagline": "Praca ręczna · Lite drewno",
-    "line1": "Masywne",
-    "line2": "deski",
-    "sub": "Przykłady ręcznie wykonanych prac z litego drewna — meble, drobne przedmioty i materiały.",
-    "ctaWood": "Zobacz drewno",
-    "ctaFurniture": "Prace z litego drewna",
-    "scroll": "Przewiń"
-  },
-  "marquee": [
-    "Lite drewno",
-    "Żywa krawędź",
-    "Dąb · Orzech · Buk",
-    "Praca ręczna",
-    "Meble",
-    "Drobne przedmioty"
-  ],
   "home": {
-    "woodBadge": "Drewno",
-    "woodTitle": "Masywne deski i kantówki",
-    "woodSub": "Gatunki drewna i materiały, z których powstają prace BeliWood.",
-    "naturalEdge": "Żywa krawędź",
-    "woodCtaTitle": "Przegląd materiałów",
-    "woodCtaSub": "Filtruj według gatunku, grubości i powierzchni.",
-    "woodCtaBtn": "Przejdź do drewna →",
-    "furnitureTitle": "Prace z litego drewna",
-    "hsBadge": "Wybrane prace",
-    "hsTitle1": "Ręcznie",
-    "hsTitle2": "wykonane",
-    "hsScroll": "Przewiń →",
-    "aboutBadge": "O mnie",
-    "aboutTitle": "Praca ręczna\nz litego drewna",
-    "aboutP1": "BeliWood to moje osobiste portfolio — ręczna praca z litego drewna. Więcej o tym, jak powstają poszczególne przedmioty, wkrótce tutaj dodam.",
-    "aboutP2": "Na tej stronie znajdziesz przykłady gotowych prac i materiałów.",
-    "aboutLink": "Zobacz prace →"
-  },
-  "products": {
-    "badge": "Wybrane prace",
-    "title": "Prace",
-    "sub": "Każdy element wykonany ręcznie z miłością do drewna i rzemiosła.",
-    "all": "Wszystko",
-    "catFurniture": "Meble",
-    "catAccessories": "Akcesoria",
-    "catKitchen": "Kuchnia",
-    "count1": "praca",
-    "count2": "prace",
-    "count5": "prac",
-    "addToCart": ""
-  },
-  "wood": {
-    "badge": "Lite drewno",
-    "title": "Materiały",
-    "sub": "Przegląd gatunków drewna i materiałów — deski, kantówki i żywa krawędź w różnych wymiarach.",
-    "filters": "Filtry",
-    "clearAll": "Usuń wszystkie filtry",
-    "clearCount": "Usuń filtry",
-    "noResults": "Brak wyników",
-    "noResultsSub": "Spróbuj zmienić kombinację filtrów.",
-    "resetFilters": "Usuń wszystkie filtry",
-    "inStockOnly": "",
-    "filterState": "Stan drewna",
-    "filterSpecies": "Gatunek",
-    "filterThickness": "Grubość (mm)",
-    "filterSurface": "Wykończenie",
-    "filterAvailability": "",
-    "stateAll": "Wszystko",
-    "stateFresh": "Świeże",
-    "stateAirDry": "Suszone powietrzem",
-    "stateKiln": "Suszone komorowo",
-    "naturalEdge": "Żywa krawędź",
-    "inStock": "",
-    "onOrder": "",
-    "filterCategory": "Typ",
-    "filterPrice": "",
-    "priceFrom": "",
-    "priceTo": "",
-    "availAll": "",
-    "availInStock": "",
-    "availOnOrder": "",
-    "specThickness": "Grubość",
-    "specWidth": "Szerokość",
-    "specLength": "Długość",
-    "specMoisture": "Wilgotność",
-    "specSurface": "Powierzchnia",
-    "perPiece": "",
-    "addToCart": "",
-    "inquire": "",
-    "catHodiny": "Zegary",
-    "catStoly": "Stoły jadalniowe",
-    "catKonferencny": "Stół kawowy",
-    "catPostele": "Łóżka",
-    "catKniznice": "Regały",
-    "catDoskaUmyvadlo": "Blat pod umywalkę",
-    "catForsty": "Deski / tarcica",
-    "catMonolity": "Monolity XXL",
-    "catHranoly": "Kantówki",
-    "catPriecneRezy": "Przekroje / plastry",
-    "catKorene": "Korzenie",
-    "catAtyp": "Atypowe",
-    "count1": "pozycja",
-    "count2": "pozycje",
-    "count5": "pozycji",
-    "sample": "przykład"
+    "aboutP1": "BeliWood to moje osobiste portfolio — ręczna praca z litego drewna. Więcej o tym, jak powstają poszczególne przedmioty, wkrótce tutaj dodam."
   },
   "detail": {
     "home": "Strona główna",
@@ -148,12 +47,6 @@
     "total": "",
     "toCheckout": ""
   },
-  "kolekcia": {
-    "badge": "Portfolio",
-    "title": "Ręcznie wykonane\nz litego drewna",
-    "sub": "Wybór gotowych prac z litego drewna.",
-    "madeFrom": "Wykonane z"
-  },
   "checkout": {
     "badge": "",
     "title": ""
@@ -167,7 +60,6 @@
     "home": ""
   },
   "labels": {
-    "view": "Zobacz",
     "species": {
       "Dub": "Dąb",
       "Buk": "Buk",
@@ -179,32 +71,17 @@
       "Oliva": "Oliwka",
       "Javor": "Klon"
     },
-    "states": {
-      "Čerstvé": "Świeże",
-      "Vzduchosuché": "Suszone powietrzem",
-      "Sušené v sušičke": "Suszone komorowo"
-    },
-    "surfaces": {
-      "Bez povrchovej úpravy": "Bez wykończenia",
-      "Zrovnané na CNC": "Wyrównane CNC"
-    },
     "productCategories": {
       "nábytok": "Meble",
       "doplnky": "Dodatki",
       "kuchyňa": "Kuchnia"
-    },
-    "viewDetail": "Zobacz szczegóły"
+    }
   },
   "footer": {
-    "tagline": "Ręcznie wykonane drewniane meble i dodatki z litego drewna.",
-    "navTitle": "Nawigacja",
     "home": "Strona główna",
     "products": "Portfolio",
     "about": "O mnie",
     "order": "",
-    "contactTitle": "Kontakt",
-    "rights": "Wszystkie prawa zastrzeżone.",
-    "bottomTag": "Praca ręczna · Lite drewno",
     "privacy": "Polityka prywatności"
   },
   "privacy": {
@@ -239,14 +116,6 @@
     "text": "Ten adres nie istnieje lub został przeniesiony.",
     "back": "Powrót na stronę główną"
   },
-  "contact": {
-    "badge": "Kontakt",
-    "title": "Napisz do mnie",
-    "intro": "Masz pytanie dotyczące którejś pracy lub drewna? Napisz do mnie e-mail.",
-    "emailLabel": "E-mail",
-    "regionLabel": "Skąd",
-    "region": "Słowacja"
-  },
   "ui": {
     "menu": "Menu",
     "close": "Zamknij",
@@ -260,13 +129,11 @@
     "motionOff": "Wyłączony",
     "language": "Język",
     "soon": "wkrótce",
-    "photoSoon": "Zdjęcie wkrótce",
     "privacy": "Prywatność",
     "top": "Do góry"
   },
   "scenes": {
     "heroPlace": "Słowacja",
-    "heroMaterial": "Lite drewno",
     "heroScroll": "Przewiń",
     "heroPhotoAlt": "Wybrana praca z litego drewna",
     "intro": "Meble i przedmioty z litego drewna. Każdy egzemplarz to ręczna praca jednej osoby, a rysunek drewna pozostaje głównym tematem.",
