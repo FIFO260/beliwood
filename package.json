@@ -15,6 +15,7 @@
     "db:baseline": "node --env-file=.env.local node_modules/.bin/tsx scripts/db-baseline.ts",
     "admin:user": "node --env-file=.env.local node_modules/.bin/tsx scripts/admin-user.ts",
     "db:migrate-works": "node --env-file=.env.local node_modules/.bin/tsx scripts/migrate-works.ts",
+    "db:backfill-blur": "node --env-file=.env.local node_modules/.bin/tsx scripts/backfill-blur.ts",
     "db:clean-sales": "node --env-file=.env.local node_modules/.bin/tsx scripts/clean-sales.ts"
   },
   "dependencies": {
