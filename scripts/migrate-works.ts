@@ -28,9 +28,21 @@ import postgres from "postgres";
 import sharp from "sharp";
 import { photoPalette } from "../lib/photoColor";
 import { toGroup, normalize } from "../lib/categories";
+import { stripSales } from "../lib/salesPhrases";
 import { guardDatabaseUrl } from "./_env";
 
 const write = process.argv.includes("--yes");
+
+// Predajné vety (Filip 2026-12-02: web nič nepredáva ani neponúka) sa pri
+// kopírovaní ZAHODIA a vypíšu — produkcia tak dostane čistý text.
+const removedLog: string[] = [];
+function clean(label: string, text: string | null | undefined): string | null {
+  const t = text?.trim();
+  if (!t) return null;
+  const { clean: out, removed } = stripSales(t);
+  for (const r of removed) removedLog.push(`${label}: „${r}"`);
+  return out || null;
+}
 const isPlaceholder = (img: string | null) => !img || img.startsWith("/placeholder/");
 
 /** Rozmer a paleta z existujúcej fotky (vlastný Blob alebo public/). */
@@ -64,10 +76,10 @@ async function main() {
         name: p.name,
         group: toGroup(p.category),
         wood: null,
-        note: p.material?.trim() || null,
+        note: clean(`products#${p.id} materiál`, p.material),
         year: null,
         dims: p.dimensions?.trim() || null,
-        desc: p.description?.trim() || null,
+        desc: clean(`products#${p.id} popis`, p.description),
         img: isPlaceholder(p.img) ? null : p.img,
       })),
       ...items.map((i) => ({
@@ -79,7 +91,7 @@ async function main() {
         note: null,
         year: i.year || null,
         dims: null,
-        desc: i.description?.trim() || null,
+        desc: clean(`portfolio_items#${i.id} popis`, i.description),
         img: isPlaceholder(i.img) ? null : i.img,
       })),
     ];
@@ -104,9 +116,15 @@ async function main() {
       console.log(`  ${key} „${m.name}" ← wood_products ${m.ids.join(", ")}, fotiek ${m.imgs.length}`);
       // Filip 2026-12-02: popis druhu sa PREPÍŠE do textu materiálu, ale len
       // keď je jeden jediný (rovnaký na všetkých kusoch); inak ho nechá na ručné doplnenie
+      if (m.texts.length === 1) m.texts[0] = clean(`wood_products ${m.ids.join("+")} popis`, m.texts[0]) ?? "";
       if (m.texts.length === 1) console.log(`     text materiálu ← „${m.texts[0].replace(/\n/g, " / ").slice(0, 110)}…"`);
       else if (m.texts.length > 1) console.log(`     (nepresúva sa) ${m.texts.length} rôznych popisov — doplniť ručne v admine`);
     }
+
+    // čo sa pri kopírovaní odstránilo ako predajná veta
+    console.log(`\nODSTRÁNENÉ PREDAJNÉ VETY (${removedLog.length}):`);
+    for (const r of removedLog) console.log(`  ✂ ${r}`);
+    if (!removedLog.length) console.log("  (žiadne)");
 
     if (!write) {
       console.log("\nSkúšobný beh hotový. Zápis: npm run db:migrate-works -- --yes");
@@ -136,7 +154,7 @@ async function main() {
       if (dup) continue;
       const [row] = await sql`
         insert into materials (key, status, name_sk, text_sk, legacy_ids)
-        values (${key}, 'published', ${m.name}, ${m.texts.length === 1 ? m.texts[0] : null}, ${sql.json(m.ids)}) returning id`;
+        values (${key}, 'published', ${m.name}, ${m.texts.length === 1 && m.texts[0] ? m.texts[0] : null}, ${sql.json(m.ids)}) returning id`;
       for (const [i, img] of m.imgs.entries()) {
         const info = await inspect(img);
         await sql`insert into material_photos (material_id, url, width, height, palette, sort_order)

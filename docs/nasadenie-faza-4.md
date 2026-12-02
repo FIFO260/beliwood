@@ -15,10 +15,13 @@ V termináli dočasne nasmeruj `.env.local` na **produkciu** (alebo spusti s exp
 npm run db:baseline            # skúšobný beh
 npm run db:baseline -- --yes   # označí 0000_baseline ako použitý (nič nespúšťa)
 npm run db:migrate             # spustí 0001_admin (len pridáva tabuľky)
-npm run db:migrate-works       # skúšobný beh presunu starých dát
+npm run db:migrate-works       # skúšobný beh presunu starých dát (pozri riadky ✂ nižšie)
 npm run db:migrate-works -- --yes
+npm run db:clean-sales         # poistka: nájde predajné vety, ktoré v texte ostali
 npm run admin:user             # účet pre Filipa a pre Mateja (dočasné heslo)
 ```
+
+**Predajné vety v starých textoch** (web nič nepredáva ani neponúka — CLAUDE.md, SPEC §14): `db:migrate-works` pri kopírovaní popisov **zahodí vety s predajnou frázou** (dodať, objednať, cena, skladom, na mieru, na objednávku, zákazka, predaj, kúpiť, ponúkať, poštovné, doprava, €…; zoznam v `lib/salesPhrases.ts`) a vypíše ich v časti **ODSTRÁNENÉ PREDAJNÉ VETY** — v skúšobnom behu aj pri zápise. Známy prípad: pero #1, veta „Možnosť dodať s kvalitnou náplňou značky Schmidt." Skontroluj výpis pred `--yes`. `db:clean-sales` je rovnaká kontrola nad už uloženými textami (skúšobný beh bez `--yes`; po migrácii má hlásiť „Žiadne predajné vety"). Filter nehľadá význam, len frázy — texty, ktoré Matej píše v admine, treba čítať očami.
 Potom vrátiť `.env.local` na dev vetvu.
 
 ## Nasadenie kódu

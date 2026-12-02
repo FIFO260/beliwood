@@ -54,8 +54,24 @@ if (!errors) console.log(`✓ kľúče: všetky 4 jazyky zhodné (${base.length}
 
 // 2) zakázané slová (predaj / ponuka služieb) — mimo predajných sekcií
 const SALES_SECTIONS = ["cart.", "checkout.", "success.", "detail.", "_placeholders"];
-const FORBIDDEN =
-  /\b(cena|ceny|cenu|košík\w*|objedna\w*|objednávk\w*|skladom|na mieru|na objednávku|cenová ponuka|price\w*|cart|order\w*|in stock|made to measure|preis\w*|warenkorb|bestell\w*|auf lager|cena|koszyk\w*|zamów\w*|zamówieni\w*|na magazynie|na wymiar)\b/i;
+// Pozor: \b v JavaScripte nepozná diakritiku, preto pri slovách s mäkčeňom/
+// dĺžňom (dodať, kúpiť, zákazka…) hranicu slova nepoužívame — hľadá sa
+// ako časť slova (výnimky vety, ktoré predaj popierajú, sú v ALLOW).
+const FORBIDDEN = new RegExp(
+  [
+    // slovenčina
+    "\\b(cena|ceny|cenu|cenník\\w*|košík\\w*|objedna\\w*|objednávk\\w*|skladom|na sklad\\w*|na mieru|na objednávku|cenová ponuka)\\b",
+    "dodať|dodáme|dodáv\\w*|zákazk\\w*|predaj\\w*|predám|kúpi\\w*|zakúpi\\w*|ponúk\\w*|poštovn\\w*|doprav\\w*",
+    // angličtina
+    "\\b(price\\w*|cart|order\\w*|in stock|made to measure|bespoke|custom order|commission\\w*|buy|purchase\\w*|delivery|shipping)\\b",
+    // nemčina
+    "\\b(preis\\w*|warenkorb|bestell\\w*|auf lager|nach maß|kaufen|lieferung|versand)\\b",
+    // poľština
+    "\\b(koszyk\\w*|zamów\\w*|zamówieni\\w*|na magazynie|na wymiar|kupi\\w*|dostaw(a|y|ę|ą|ie|om)|wysyłk\\w*)\\b",
+    "€",
+  ].join("|"),
+  "i",
+);
 // Výnimky: vety, ktoré predaj výslovne POPIERAJÚ („web nemá objednávky")
 const ALLOW = new Set(["privacy.intro"]);
 let hits = 0;
