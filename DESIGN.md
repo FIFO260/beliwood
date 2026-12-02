@@ -247,6 +247,17 @@ Photographs keep fixed aspect ratios (4:5, 3:2, 1:1, 4:3) so nothing shifts whil
 ### Next Work
 - Hairline, `[Ďalšie dielo]` label, the name in giant type with an arrow; in full motion with a mouse a small 4:5 photograph of that work follows the cursor behind the text (`rounded.lg`, no shadow). The system cursor always stays.
 
+### Admin (Operate mode, phase 4)
+- Dark only, same tokens as the site; the interface recedes and the work leads. No decorative motion — only state (150–250 ms), reduced motion respected.
+- **Navigation:** on a phone a tab bar fixed to the bottom (Diela · Materiály · Domov · Účet, drawn icons + text, safe-area aware); from `md` a left sidebar with the same items as pills.
+- **Type:** fixed sizes, not fluid: `ui-sm` 14 px (hints, meta), `ui` 16 px (body, inputs), `ui-lg` 22 px (page title). Inputs are 16 px so phones do not zoom, 48 px high; every tap target is at least 44 px.
+- **Fields:** the label sits above the field and stays visible; hint and error underneath (`aria-describedby`); errors use Lit Brick text, never a red box.
+- **Buttons:** pills only — primary (filled `fg`), secondary (outline), danger (outline in Lit Brick). The same Save button everywhere, sticky at the bottom of editors above the tab bar.
+- **Lists:** rows with a 56 px thumbnail, name, `[group] [year]`, a status pill (verejné / koncept / archív); hairline dividers, no cards.
+- **Photos:** 2–4 column grid of square thumbnails; first = "Hlavná fotka" label; a drag handle (pointer events, works with a finger) plus up / down arrows and "Nastaviť ako hlavnú"; per-photo progress bar and retry while uploading.
+- **Tone:** five round swatches from the cover photo (selected = `fg` ring) and a Reset pill. **Cut-out:** live hero preview, drag, two-finger pinch and a slider.
+- **Languages:** one field with SK · EN · DE · PL tabs; a dot marks a filled language; Slovak is required.
+
 ### Toggles
 - **Theme:** pill with a small round swatch (filled = light).
 - **Motion:** pill with a ball in a capsule. Both are switches with visible labels; the choice stays in the visitor's browser only.
@@ -265,7 +276,7 @@ In **full** only:
 - **Swatches:** hovering zooms the grain to 1.06 inside its frame.
 - **404:** "40" arrives from the left, "4" from the right.
 - **Page transition:** the new page fades in and lifts 16 px in about 0.35 s; it never blocks interaction (reduced: fade only).
-- **Hero stir:** on a real photograph without a cut-out, the cursor gently distorts it (WebGL); without WebGL the static photograph stays, silently.
+- **Photos stay still under the cursor** (Filip 2026-12-02: the cursor "stir" / WebGL displacement of photos was removed everywhere). The only WebGL left is the faint line pattern behind "Napíš mi." (not a photo), which bends under the cursor in full motion with a mouse; without WebGL it is simply absent.
 - Smooth scrolling (GSAP ScrollSmoother); only transform, opacity and clip-path are animated.
 - Easing out-expo `cubic-bezier(.16,1,.3,1)`; durations 200 / 600 / 1000 ms; the intro takes about 2.5 s.
 
