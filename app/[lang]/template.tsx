@@ -36,11 +36,13 @@ export default function Template({ children }: { children: React.ReactNode }) {
     // a ich vlastné animácie by si zachytili štart ako neviditeľný
     const tween = gsap.fromTo(
       ref.current,
-      { opacity: 0, y: reduced ? 0 : 24 },
+      // Filip 2026-12-01: „jemné prelínanie + zdvih" — 16 px, ~0,35 s,
+      // nikdy neblokuje (obsah je hneď klikateľný)
+      { opacity: 0, y: reduced ? 0 : 16 },
       {
         opacity: 1,
         y: 0,
-        duration: reduced ? 0.2 : 0.7,
+        duration: reduced ? 0.2 : 0.35,
         ease: "beli-out",
         clearProps: "all",
       },

@@ -1,13 +1,33 @@
+// ============================================================
+// app/[lang]/ochrana-udajov/page.tsx — OCHRANA ÚDAJOV (fáza 3)
+// ============================================================
+// Filip 2026-12-01: pokojná čitateľná stránka — obrí nadpis, text
+// v stĺpci do 65 znakov na riadok, sekcie číslované [01] [02] …,
+// na počítači vľavo obsah (odkazy na sekcie), ktorý ostáva na mieste.
+//
+// Texty sú v slovníkoch (privacy.*), nič sa tu nemení na obsahu:
+//  - odseky oddelené prázdnym riadkom (\n\n), zoznamy znakom „|",
+//  - sekcia s prázdnym nadpisom sa nezobrazí (dá sa skryť len úpravou
+//    slovníka),
+//  - číslo v nadpise slovníka („1. Prevádzkovateľ") nahradí štítok [01].
+// Opravené oproti predošlej verzii: vnorený <main> (layout už <main>
+// má) a zdvojený riadok © (je v päte).
+// ============================================================
+
 import { getDictionary } from "@/lib/i18n";
 import { langOrNotFound } from "@/lib/lang";
-import Link from "next/link";
+import PageTitle from "@/components/ui/PageTitle";
+import StickyAside from "@/components/fx/StickyAside";
 
-export default async function GdprPage({ params }: { params: Promise<{ lang: string }> }) {
+/** „1. Prevádzkovateľ" → „Prevádzkovateľ" (číslo ukáže štítok [01]) */
+const stripNumber = (h: string) => h.replace(/^\s*\d+\.\s*/, "");
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export default async function PrivacyPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: rawLang } = await params;
-  // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
+  // neznámy jazyk → 404 (pozri lib/lang.ts)
   const lang = langOrNotFound(rawLang);
-  const dict = await getDictionary(lang);
-  const t = dict.privacy;
+  const t = (await getDictionary(lang)).privacy;
 
   const sections = [
     { h: t.s1h, p: t.s1p },
@@ -18,59 +38,72 @@ export default async function GdprPage({ params }: { params: Promise<{ lang: str
     { h: t.s6h, p: t.s6p, list: t.s6list, end: t.s6end },
     { h: t.s7h, p: t.s7p },
     { h: t.s8h, p: t.s8p },
-    // Sekcia s prázdnym nadpisom sa nezobrazí — takto sa dá sekcia dočasne
-    // skryť len úpravou slovníka (vo fáze 0 tak bola skrytá sekcia
-    // „Prevádzkovateľ", kým neboli známe údaje). Číslovanie nadpisov je
-    // priamo v textoch slovníka, preto pri skrytí treba prečíslovať.
-  ].filter((s) => s.h.trim() !== "");
+  ]
+    .filter((s) => s.h.trim() !== "")
+    .map((s, i) => ({ ...s, n: pad(i + 1), id: `sekcia-${i + 1}`, title: stripNumber(s.h) }));
 
   return (
-    <main className="min-h-screen bg-fg px-6 pb-24 pt-32 text-canvas">
-      <div className="mx-auto max-w-3xl">
-        <Link
-          href={`/${lang}/`}
-          className="mb-10 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-muted transition-surface hover:text-accent-text"
-        >
-          ← BeliWood
-        </Link>
-
-        <h1 className="mb-3 text-4xl font-bold md:text-5xl">{t.title}</h1>
-        <p className="mb-12 text-[10px] uppercase tracking-[0.2em] text-muted">
-          {t.updated}
-        </p>
-
-        <p className="mb-12 text-sm leading-relaxed text-fg/70">{t.intro}</p>
-
-        <div className="space-y-10">
-          {sections.map((s, i) => (
-            <section key={i} className="border-t border-line pt-8">
-              <h2 className="mb-4 text-lg font-semibold text-accent-text">{s.h}</h2>
-              {s.p.split("\n\n").map((para, j) => (
-                <p key={j} className="mb-3 whitespace-pre-line text-sm leading-relaxed text-fg/70">
-                  {para}
-                </p>
-              ))}
-              {s.list && (
-                <ul className="mb-3 space-y-2 pl-4">
-                  {s.list.split("|").map((item, j) => (
-                    <li key={j} className="flex items-start gap-2 text-sm leading-relaxed text-fg/70">
-                      <span className="mt-1.5 h-1 w-1 flex-shrink-0 rounded-full bg-accent" />
-                      {item}
+    <>
+      <PageTitle text={t.title} label={t.updated} />
+      <section className="px-gutter pt-16 pb-section md:pt-24">
+        <div className="grid gap-12 md:grid-cols-12 md:gap-gutter">
+          {/* obsah: len počítač (na mobile by len odďaľoval text) */}
+          <aside className="hidden md:col-span-3 md:block">
+            <StickyAside>
+              <nav aria-label={t.toc}>
+                <p className="mb-4 text-label text-muted">[{t.toc}]</p>
+                <ol className="flex flex-col gap-2 text-label">
+                  {sections.map((s) => (
+                    <li key={s.id}>
+                      <a href={`#${s.id}`} className="flex gap-3 text-muted hover:text-fg">
+                        <span className="tabular-nums">{s.n}</span>
+                        {s.title}
+                      </a>
                     </li>
                   ))}
-                </ul>
-              )}
-              {s.end && (
-                <p className="mt-3 text-sm leading-relaxed text-fg/70">{s.end}</p>
-              )}
-            </section>
-          ))}
-        </div>
+                </ol>
+              </nav>
+            </StickyAside>
+          </aside>
 
-        <div className="mt-16 border-t border-line pt-8">
-          <p className="text-xs text-muted">© {new Date().getFullYear()} BeliWood</p>
+          <div className="md:col-span-8 md:col-start-5">
+            <p className="max-w-[60ch] text-lead">{t.intro}</p>
+            {sections.map((s) => (
+              <section
+                key={s.id}
+                id={s.id}
+                aria-labelledby={`${s.id}-h`}
+                // scroll-mt: kotva z obsahu neskončí pod navigáciou
+                className="mt-14 scroll-mt-[calc(var(--nav-h)+2rem)] border-t border-line pt-8 md:mt-16"
+              >
+                <h2 id={`${s.id}-h`} className="flex items-baseline gap-4 text-headline font-medium">
+                  <span className="text-label font-normal text-muted tabular-nums">[{s.n}]</span>
+                  {s.title}
+                </h2>
+                <div className="mt-6 flex max-w-[65ch] flex-col gap-4 text-body">
+                  {s.p.split("\n\n").map((para, j) => (
+                    // whitespace-pre-line: v slovníku sú aj jednoduché zalomenia (adresa, e-mail)
+                    <p key={j} className="whitespace-pre-line">
+                      {para}
+                    </p>
+                  ))}
+                  {s.list && (
+                    <ul className="flex flex-col gap-2">
+                      {s.list.split("|").map((item, j) => (
+                        <li key={j} className="flex items-start gap-3">
+                          <span aria-hidden className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-accent" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {s.end && <p>{s.end}</p>}
+                </div>
+              </section>
+            ))}
+          </div>
         </div>
-      </div>
-    </main>
+      </section>
+    </>
   );
 }

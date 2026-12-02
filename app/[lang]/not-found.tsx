@@ -10,7 +10,7 @@
 // not-found.tsx nedostáva `params`, takže na serveri nevieme jazyk.
 // Pošleme preto do prehliadača len 4 krátke preklady (nie celé
 // slovníky) a jazyk vyberie klientsky komponent z URL cez useParams().
-// Vzhľad je dočasný (navrhne sa vo fáze 6).
+// Vzhľad: obrie „40 / 4" (Filip 2026-12-01, components/notfound).
 // ============================================================
 
 import sk from "@/dictionaries/sk.json";
