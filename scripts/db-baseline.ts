@@ -18,10 +18,10 @@
 
 import postgres from "postgres";
 import { readMigrationFiles } from "drizzle-orm/migrator";
+import { guardDatabaseUrl } from "./_env";
 
 async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL nie je nastavená (.env.local)");
+  const url = guardDatabaseUrl();
   const write = process.argv.includes("--yes");
 
   const [baseline] = readMigrationFiles({ migrationsFolder: "./drizzle" });

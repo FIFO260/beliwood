@@ -28,6 +28,7 @@ import postgres from "postgres";
 import sharp from "sharp";
 import { photoPalette } from "../lib/photoColor";
 import { toGroup, normalize } from "../lib/categories";
+import { guardDatabaseUrl } from "./_env";
 
 const write = process.argv.includes("--yes");
 const isPlaceholder = (img: string | null) => !img || img.startsWith("/placeholder/");
@@ -42,8 +43,7 @@ async function inspect(url: string) {
 }
 
 async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL nie je nastavená (.env.local)");
+  const url = guardDatabaseUrl();
   const fp = createHash("sha256").update(new URL(url).hostname).digest("hex").slice(0, 10);
   console.log(`Databáza (odtlačok): ${fp}${write ? "" : "   — SKÚŠOBNÝ BEH, nič sa nezapíše"}\n`);
 
@@ -89,19 +89,23 @@ async function main() {
     }
 
     // ── materiály (jeden na druh) ──
-    const bySpecies = new Map<string, { name: string; ids: number[]; imgs: string[]; notes: string[] }>();
+    const bySpecies = new Map<string, { name: string; ids: number[]; imgs: string[]; texts: string[] }>();
     for (const w of woods) {
       const key = normalize(String(w.species));
-      const m = bySpecies.get(key) ?? { name: String(w.species), ids: [], imgs: [], notes: [] };
+      const m = bySpecies.get(key) ?? { name: String(w.species), ids: [], imgs: [], texts: [] };
       m.ids.push(w.id);
       if (!isPlaceholder(w.img) && !m.imgs.includes(w.img)) m.imgs.push(w.img);
-      if (w.description?.trim()) m.notes.push(`#${w.id}: ${w.description.trim().slice(0, 120)}`);
+      const d = w.description?.trim();
+      if (d && !m.texts.includes(d)) m.texts.push(d);
       bySpecies.set(key, m);
     }
     console.log(`\nMATERIÁLY (${bySpecies.size}):`);
     for (const [key, m] of bySpecies) {
       console.log(`  ${key} „${m.name}" ← wood_products ${m.ids.join(", ")}, fotiek ${m.imgs.length}`);
-      for (const n of m.notes) console.log(`     (nepresúva sa) popis ${n}`);
+      // Filip 2026-12-02: popis druhu sa PREPÍŠE do textu materiálu, ale len
+      // keď je jeden jediný (rovnaký na všetkých kusoch); inak ho nechá na ručné doplnenie
+      if (m.texts.length === 1) console.log(`     text materiálu ← „${m.texts[0].replace(/\n/g, " / ").slice(0, 110)}…"`);
+      else if (m.texts.length > 1) console.log(`     (nepresúva sa) ${m.texts.length} rôznych popisov — doplniť ručne v admine`);
     }
 
     if (!write) {
@@ -131,7 +135,8 @@ async function main() {
       const [dup] = await sql`select id from materials where key = ${key}`;
       if (dup) continue;
       const [row] = await sql`
-        insert into materials (key, status, name_sk, legacy_ids) values (${key}, 'published', ${m.name}, ${sql.json(m.ids)}) returning id`;
+        insert into materials (key, status, name_sk, text_sk, legacy_ids)
+        values (${key}, 'published', ${m.name}, ${m.texts.length === 1 ? m.texts[0] : null}, ${sql.json(m.ids)}) returning id`;
       for (const [i, img] of m.imgs.entries()) {
         const info = await inspect(img);
         await sql`insert into material_photos (material_id, url, width, height, palette, sort_order)

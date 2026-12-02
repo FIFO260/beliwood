@@ -20,6 +20,7 @@ import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import postgres from "postgres";
 import { MIN_PASSWORD_LENGTH, hashPassword } from "../lib/auth/password";
+import { guardDatabaseUrl } from "./_env";
 
 /** Otázka v termináli; hidden = písané znaky sa nezobrazujú. */
 function ask(question: string, hidden = false): Promise<string> {
@@ -42,8 +43,7 @@ function ask(question: string, hidden = false): Promise<string> {
 }
 
 async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL nie je nastavená (.env.local)");
+  const url = guardDatabaseUrl();
   const reset = process.argv.includes("--reset");
   const fingerprint = createHash("sha256").update(new URL(url).hostname).digest("hex").slice(0, 10);
 

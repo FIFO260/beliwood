@@ -13,10 +13,10 @@
 
 import { createHash } from "node:crypto";
 import postgres from "postgres";
+import { guardDatabaseUrl } from "./_env";
 
 async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL nie je nastavená (.env.local)");
+  const url = guardDatabaseUrl();
   const host = new URL(url).hostname;
   const fingerprint = createHash("sha256").update(host).digest("hex").slice(0, 10);
 
