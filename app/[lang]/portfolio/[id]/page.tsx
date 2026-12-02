@@ -228,7 +228,7 @@ function NextWork({
               {next.name}
             </span>
             {/* šípka v obale: posun pri hoveri (Arrow má vlastný inline transform) */}
-            <span className="mb-[0.3em] shrink-0 text-[2rem] transition-transform duration-300 group-hover:translate-x-2 md:text-[3.5rem]">
+            <span className="mb-[0.3em] shrink-0 text-headline transition-transform duration-300 group-hover:translate-x-2">
               <Arrow />
             </span>
           </span>
