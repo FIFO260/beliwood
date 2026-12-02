@@ -12,7 +12,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:which": "node --env-file=.env.local node_modules/.bin/tsx scripts/db-which.ts",
-    "db:baseline": "node --env-file=.env.local node_modules/.bin/tsx scripts/db-baseline.ts"
+    "db:baseline": "node --env-file=.env.local node_modules/.bin/tsx scripts/db-baseline.ts",
+    "admin:user": "node --env-file=.env.local node_modules/.bin/tsx scripts/admin-user.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.4.0",
