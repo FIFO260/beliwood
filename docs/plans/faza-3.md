@@ -35,7 +35,7 @@ Phase 3 rebuilds them in the home style, in 4 languages, with DB fallbacks.
    - no `creator: Person` in JSON-LD, no `Person` schema on the home page, no name in meta titles or descriptions;
    - one constant `AUTHOR_NAME_CONFIRMED = false` in `lib/author.ts` makes it a one-line switch later;
    - while it is `false`, `/o-mne` greets neutrally ("Ahoj, / vitaj.") instead of "som Matej.".
-   - Note: the home page already shows "Ahoj, som Matej." from phase 2. That is unchanged here, and Filip decides separately whether to put it behind the same switch.
+   - Update 2026-12-02 (Filip): the home page is behind the same switch too — neutral greeting („Ahoj, vitaj.“) and no name in its HTML until consent is confirmed.
 2. **Placeholder texts stay neutral and factual.** They make no claims about Matej's methods, experience, years or quality. They are marked as placeholders in the dictionaries (top-level `_placeholders` list) and listed below, so Filip can send the real texts.
 
 ## Placeholder texts (waiting for real texts from Filip / Matej)

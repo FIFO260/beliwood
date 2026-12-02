@@ -7,7 +7,7 @@
 //   3. Pás druhov dreva          — SpeciesMarquee
 //   4. Vybrané práce 01 / 05     — SelectedWorks
 //   5. Ukážka časovej osi        — TimelineTeaser
-//   6. „Ahoj, som Filip."        — HomeAbout
+//   6. „Ahoj, som …" / „Ahoj, vitaj." — HomeAbout (meno len so súhlasom, lib/author.ts)
 //   7. „Napíš mi."               — HomeContact
 //
 // Server komponent: dáta sa načítajú na serveri (lib/homeData.ts),
@@ -29,6 +29,7 @@ import TimelineTeaser from "@/components/home/TimelineTeaser";
 import HomeAbout from "@/components/home/HomeAbout";
 import HomeContact from "@/components/home/HomeContact";
 import { DEV_SAMPLES } from "@/lib/devSamples";
+import { authorName } from "@/lib/author";
 
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -55,7 +56,20 @@ export default async function HomePage({
     dict.scenes.worksPiece,
     typeof heroVariant === "string" ? heroVariant : undefined,
   );
-  const s = dict.scenes;
+  // SÚHLAS S MENOM (lib/author.ts, Filip 2026-12-02): kým Matej
+  // nepotvrdí súhlas, domov pozdraví neutrálne („Ahoj, vitaj.") a meno
+  // nesmie byť ani v HTML. Texty scén idú ako props do viacerých
+  // klientskych komponentov (Next.js ich zapíše do stránky), preto
+  // prepíšeme všetky tri texty s menom priamo v tomto objekte.
+  const named = authorName() !== null;
+  const s = named
+    ? dict.scenes
+    : {
+        ...dict.scenes,
+        aboutHello2: dict.about.helloNeutral,
+        aboutPhotoAlt: dict.about.photoAltNeutral,
+        aboutPhotoSampleAlt: dict.about.photoSampleAltNeutral,
+      };
   // Druhy dreva v pási: preložené (labels.species: Dub → Oak …).
   // V `next dev` pri malej DB (napr. len „Dub bahenný") celý zoznam zo
   // slovníka, aby bolo vidieť, ako pás pôsobí.
