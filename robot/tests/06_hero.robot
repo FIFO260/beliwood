@@ -33,6 +33,15 @@ The hero cut-out sits exactly on the photo at every width
     And on a 1920 px window the cut-out covers the drawn photo exactly
     And on a 390 px window the cut-out covers the drawn photo exactly
 
+A phone downloads the hero photo wide enough for the tall frame
+    [Documentation]    The photo fills a full-screen frame (object-cover); in a tall phone frame it is drawn by height,
+    ...                about 3× wider than the window. `sizes` must say so, or the phone gets a too small, blurry version
+    ...                (before 7 Dec 2026: "100vw" → 640 px for a photo drawn ~1 125 px wide on a 390 px phone).
+    [Template]    On a ${width} px window the hero downloads at least the drawn width
+    390
+    1440
+    1920
+
 
 *** Keywords ***
 a published work whose cut-out covers the whole photo
@@ -86,6 +95,24 @@ on a ${width} px window the cut-out covers the drawn photo exactly
     FOR    ${key}    IN    dx    dy    dw    dh
         Should Be True    abs(${m}[${key}]) <= ${allowed}    msg=${width} px: the cut-out is off by ${m}[${key}] px (${key}; allowed ${allowed})
     END
+    [Teardown]    Close Context
+
+On a ${width} px window the hero downloads at least the drawn width
+    New Context    viewport=${{ {"width": int($width), "height": 844} }}
+    New Page    ${BASE_URL}/sk
+    ${m}=    Evaluate JavaScript    ${None}
+    ...    async () => {
+    ...      const img = document.querySelector("[data-hero-photo] [data-intro-clip] img:not([aria-hidden])");
+    ...      await img.decode().catch(() => {});
+    ...      const f = img.closest("[data-hero-photo]").getBoundingClientRect();
+    ...      return { downloaded: +new URL(img.currentSrc, location.href).searchParams.get("w"), frame: [f.width, f.height], sizes: img.sizes };
+    ...    }
+    ${width_px}    ${height_px}=    Split String    ${PHOTO}    ×
+    # drawn width (object-cover) in device pixels; nobody needs more than the original photo
+    ${drawn}=    Evaluate    max($m["frame"][0], $m["frame"][1] * (${PHOTO_RATIO}))
+    ${needed}=    Evaluate    min(${drawn}, ${width_px})
+    Log    ${width} px: downloaded ${m}[downloaded] px, drawn ${drawn} px (sizes: ${m}[sizes])
+    Should Be True    ${m}[downloaded] >= ${needed}    msg=${width} px: downloaded ${m}[downloaded] px, but the photo is drawn ${drawn} px wide
     [Teardown]    Close Context
 
 Put The Home Page Settings Back

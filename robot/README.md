@@ -37,7 +37,7 @@ doesn't come from a signed-in person on this site.
 | `03_framing` | Data-driven table: photo shape × place × mode → crop or whole photo, and the frame (from the real `lib/photoFrame.ts`); end to end: arrow keys move the focal point in the admin, and the public detail page's `object-position` follows |
 | `04_public` | SK/EN/DE/PL: every page loads in its language; **no sales words** anywhere in the HTML; the author's name appears 0× while `AUTHOR_NAME_CONFIRMED` is false; old addresses → 308 |
 | `05_security` | Without a session: admin pages → sign-in, API → 401; a write from a foreign Origin → 403 even with a valid session; the 11th wrong sign-in in 15 minutes → 429 |
-| `06_hero` | The home page cut-out (dragged in the admin over the photo) covers the drawn photo exactly at 1440, 1920 and 390 px, after the intro animation (regression of 6 Dec 2026: the intro cleared the cut-out's centring and it sat half its size off) |
+| `06_hero` | The home page cut-out (dragged in the admin over the photo) covers the drawn photo exactly at 1440, 1920 and 390 px, after the intro animation (regression of 6 Dec 2026: the intro cleared the cut-out's centring and it sat half its size off); a phone downloads the hero photo at least as wide as it is drawn in the tall frame (`sizes`, 7 Dec 2026) |
 | `10_production_build` | Only in `npm run test:robot:prod`: `/dev/framing` and `/api/dev/db-fingerprint` are 404; a visitor's browser makes **no requests to other sites** |
 
 The framing table reads like the specification it is:

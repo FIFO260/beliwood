@@ -54,6 +54,24 @@ interface HeroT {
   sample: string;
 }
 
+/**
+ * `sizes` pre fotku hero (Filip 2026-12-07). Rám je celá obrazovka a fotka
+ * ho VYPĹŇA (object-cover). Keď je okno užšie ako pomer strán fotky (telefón
+ * na výšku, ale aj úzke okno), fotka sa kreslí podľa VÝŠKY: šírka ≈ výška
+ * okna × pomer. Pôvodné „100vw" pýtalo len šírku okna → telefón stiahol
+ * ~3× menšiu verziu (390 px okno, fotka 4:3 sa kreslí ~1 120 px široká).
+ *
+ * Podmienka (max-aspect-ratio: šírka/výška fotky) = okno je „užšie" ako
+ * fotka → `<pomer × 100>vh`; inak 100vw. Mediálna podmienka namiesto
+ * max() v `sizes`, lebo ju podporujú všetky prehliadače. vh namiesto svh:
+ * jednotky v `sizes` sa majú držať jednoduché; rozdiel pár % nevadí.
+ */
+function heroSizes(photo: { width: number; height: number } | null | undefined): string {
+  if (!photo?.width || !photo.height) return "100vw";
+  const vh = Math.ceil((photo.width / photo.height) * 100);
+  return `(max-aspect-ratio: ${photo.width}/${photo.height}) ${vh}vh, 100vw`;
+}
+
 export default function HomeHero({
   t,
   work,
@@ -232,7 +250,7 @@ export default function HomeHero({
             // hero je vždy výrez na celú obrazovku; len ohnisko (lib/photoFrame.ts)
             place="hero"
             frame={work.frames[0] ?? null}
-            sizes="100vw"
+            sizes={heroSizes(work.frames[0] ?? work.photoSize)}
             priority
             labelPlacement="none"
             rounded={false}
