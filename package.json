@@ -17,7 +17,10 @@
     "db:migrate-works": "node --env-file=.env.local node_modules/.bin/tsx scripts/migrate-works.ts",
     "db:backfill-blur": "node --env-file=.env.local node_modules/.bin/tsx scripts/backfill-blur.ts",
     "db:clean-sales": "node --env-file=.env.local node_modules/.bin/tsx scripts/clean-sales.ts",
-    "test:unit": "tsx --test 'lib/**/*.test.ts'"
+    "test:unit": "tsx --test 'lib/**/*.test.ts'",
+    "test:robot:unit": "robot/.venv/bin/python -m unittest discover -s robot/libraries -p \"test_*.py\"",
+    "test:robot": "npm run test:robot:unit && robot/.venv/bin/robot --name \"BeliWood acceptance\" --pythonpath robot/libraries --exclude prod --outputdir robot/results robot/tests",
+    "test:robot:prod": "npm run test:robot:unit && robot/run-prod.sh"
   },
   "dependencies": {
     "@vercel/blob": "^2.4.0",

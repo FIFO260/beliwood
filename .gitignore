@@ -71,3 +71,7 @@ public/uploads/
 # Ukážkové fotky LEN na vývoj (CLAUDE.md, výnimka 2026-12-01): nikdy do gitu,
 # takže sa nedostanú ani na Vercel. Zdroje: docs/ref/ukazky-zdroje.md
 public/dev-ukazky/
+
+# Robot Framework sada (fáza 4c): virtuálne prostredie a výsledky behov (report, log, screenshoty)
+/robot/.venv/
+/robot/results/

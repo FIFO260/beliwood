@@ -1,0 +1,7 @@
+# Priame závislosti Robot Framework sady (fáza 4c) — presné verzie, každá
+# aspoň 14 dní stará pri výbere (pravidlo projektu; rovnaké verzie ako
+# overená sada v Muro2, vybraté 2026-12-06). Úplný zámok je requirements.txt:
+#   uv pip compile robot/requirements.in --exclude-newer 2026-11-22 --python-version 3.13 --generate-hashes \
+#     -o robot/requirements.txt
+robotframework==7.5.1
+robotframework-browser==21.0.0
