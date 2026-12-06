@@ -53,17 +53,17 @@ export default function OrderForm() {
   const orderTotal = total();
 
   const inputClass =
-    "w-full border border-[#86615C]/30 bg-white px-4 py-3 text-[#0D1321] text-sm placeholder:text-[#86615C]/50 focus:outline-none focus:border-[#C5D86D] transition-colors";
+    "w-full border border-line bg-surface px-4 py-3 text-fg text-sm placeholder:text-muted focus:outline-none focus:border-accent transition-surface";
 
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-12">
       {/* Left — contact fields */}
       <div className="space-y-6">
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#0D1321] mb-6">Kontaktné údaje</h2>
+          <h2 className="text-2xl font-bold text-fg mb-6">Kontaktné údaje</h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#86615C] tracking-widest uppercase mb-2">
+              <label className="block text-xs font-semibold text-muted tracking-widest uppercase mb-2">
                 Meno a priezvisko *
               </label>
               <input
@@ -77,7 +77,7 @@ export default function OrderForm() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#86615C] tracking-widest uppercase mb-2">
+                <label className="block text-xs font-semibold text-muted tracking-widest uppercase mb-2">
                   Email *
                 </label>
                 <input
@@ -91,7 +91,7 @@ export default function OrderForm() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#86615C] tracking-widest uppercase mb-2">
+                <label className="block text-xs font-semibold text-muted tracking-widest uppercase mb-2">
                   Telefón
                 </label>
                 <input
@@ -108,10 +108,10 @@ export default function OrderForm() {
         </div>
 
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#0D1321] mb-6">Doručovacia adresa</h2>
+          <h2 className="text-2xl font-bold text-fg mb-6">Doručovacia adresa</h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#86615C] tracking-widest uppercase mb-2">
+              <label className="block text-xs font-semibold text-muted tracking-widest uppercase mb-2">
                 Ulica a číslo *
               </label>
               <input
@@ -125,7 +125,7 @@ export default function OrderForm() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#86615C] tracking-widest uppercase mb-2">
+                <label className="block text-xs font-semibold text-muted tracking-widest uppercase mb-2">
                   Mesto *
                 </label>
                 <input
@@ -138,7 +138,7 @@ export default function OrderForm() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#86615C] tracking-widest uppercase mb-2">
+                <label className="block text-xs font-semibold text-muted tracking-widest uppercase mb-2">
                   PSČ *
                 </label>
                 <input
@@ -155,7 +155,7 @@ export default function OrderForm() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#86615C] tracking-widest uppercase mb-2">
+          <label className="block text-xs font-semibold text-muted tracking-widest uppercase mb-2">
             Poznámka k objednávke
           </label>
           <textarea
@@ -171,33 +171,33 @@ export default function OrderForm() {
 
       {/* Right — order summary */}
       <div>
-        <h2 className="font-display text-2xl font-bold text-[#0D1321] mb-6">Zhrnutie objednávky</h2>
-        <div className="bg-white border border-[#86615C]/20 p-6">
+        <h2 className="text-2xl font-bold text-fg mb-6">Zhrnutie objednávky</h2>
+        <div className="bg-surface border border-line p-6">
           {items.length === 0 ? (
-            <p className="text-[#86615C] text-sm">Košík je prázdny.</p>
+            <p className="text-muted text-sm">Košík je prázdny.</p>
           ) : (
             <>
-              <ul className="divide-y divide-[#86615C]/10 mb-6">
+              <ul className="divide-y divide-line mb-6">
                 {items.map((item) => (
                   <li key={item.product.id} className="py-4 flex justify-between items-center gap-4">
                     <div className="min-w-0">
-                      <p className="font-display font-semibold text-[#0D1321] text-sm leading-snug">
+                      <p className="font-semibold text-fg text-sm leading-snug">
                         {item.product.name}
                       </p>
-                      <p className="text-[#86615C] text-xs mt-0.5">
+                      <p className="text-muted text-xs mt-0.5">
                         {item.quantity} × {item.product.price} €
                       </p>
                     </div>
-                    <span className="font-semibold text-[#0D1321] text-sm flex-shrink-0">
+                    <span className="font-semibold text-fg text-sm flex-shrink-0">
                       {item.product.price * item.quantity} €
                     </span>
                   </li>
                 ))}
               </ul>
 
-              <div className="border-t border-[#86615C]/20 pt-4 flex justify-between items-center mb-8">
-                <span className="font-display font-bold text-[#0D1321] text-lg">Celkom</span>
-                <span className="font-display font-bold text-[#0D1321] text-2xl">{orderTotal} €</span>
+              <div className="border-t border-line pt-4 flex justify-between items-center mb-8">
+                <span className="font-bold text-fg text-lg">Celkom</span>
+                <span className="font-bold text-fg text-2xl">{orderTotal} €</span>
               </div>
             </>
           )}
@@ -209,12 +209,12 @@ export default function OrderForm() {
           <button
             type="submit"
             disabled={loading || items.length === 0}
-            className="w-full bg-[#0D1321] text-[#FFEDDF] py-4 font-semibold text-sm tracking-wide hover:bg-[#C5D86D] hover:text-[#0D1321] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-fg text-canvas py-4 font-semibold text-sm tracking-wide hover:bg-accent-text hover:text-canvas transition-surface disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Odosielam…" : "Odoslať objednávku"}
           </button>
 
-          <p className="text-[#86615C] text-xs mt-4 text-center">
+          <p className="text-muted text-xs mt-4 text-center">
             Po odoslaní vás budeme kontaktovať na dohodnutie detailov a doručenia.
           </p>
         </div>

@@ -1,0 +1,372 @@
+"use client";
+
+// ============================================================
+// components/home/HomeHero.tsx — scéna 1: fotka cez celú obrazovku
+// ============================================================
+// Podľa Filipovej spätnej väzby (docs/ref/koncept-redizajn.md →
+// „Spätná väzba Filipa na prototyp", Pinterest ukážky JAPAN a TERRA).
+//
+// VRSTVY (zdola nahor) v jemne zaoblenom ráme cez celú obrazovku:
+//   1. fotka diela (nehybná pod kurzorom — vírenie Filip zrušil 2026-12-02)
+//   2. stmavenie (rovná tmavá vrstva → text je čitateľný na každej fotke)
+//   3. obrie „BELIWOOD" cez celú šírku (skladá sa po písmenách)
+//   4. VYREZANÝ PREDMET (PNG bez pozadia) — prekryje písmená = efekt
+//      hĺbky ako hora v JAPAN alebo dom v TERRA. Voliteľné: bez neho
+//      je text len cez fotku.
+//   5. ozdobné slovo „masív" písmom Ephesis (ako „cotta" v TERRA),
+//      „napíše sa" zľava doprava
+//   6. sklenená karta s údajmi o diele v zátvorkách
+// Okolo: [Slovensko], krátky text v dvoch stĺpcoch, „Scroll".
+// (Popisky „— Masív…" a body na fotke Filip 2026-12-01 zrušil.)
+//
+// Navigácia je priehľadná NAD touto fotkou (components/Navbar.tsx).
+//
+// Profil pohybu:
+//   full    — skladanie písmen, písanie slova, jemná paralaxa pri
+//             scrolle
+//   lite    — skladanie a písanie (kratšie), bez paralaxy a vírenia
+//   reduced — všetko hneď na mieste
+// Bez JS: statické rozloženie, všetko viditeľné (CSS poistky).
+// ============================================================
+
+import { useEffect, useRef } from "react";
+import Photo from "@/components/ui/Photo";
+import Arrow from "@/components/ui/Arrow";
+import GlassCard from "@/components/ui/GlassCard";
+import { useMotion } from "@/components/fx/MotionProvider";
+import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
+import { INTRO_KEY } from "@/lib/motion";
+import type { HomeWork } from "@/lib/homeData";
+
+interface HeroT {
+  heroScript: string;
+  heroText1: string;
+  heroText2: string;
+  heroScroll: string;
+  heroPlace: string;
+  heroPhotoAlt: string;
+  cardTitle: string;
+  cardWood: string;
+  cardYear: string;
+  cardSize: string;
+  cardCategory: string;
+  heroView: string;
+  sample: string;
+}
+
+export default function HomeHero({
+  t,
+  work,
+  soonLabel,
+  nextId,
+  lang,
+}: {
+  t: HeroT;
+  work: HomeWork;
+  soonLabel: string;
+  nextId: string;
+  lang: string;
+}) {
+  const rootRef = useRef<HTMLElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const cutoutRef = useRef<HTMLDivElement>(null);
+  const { profile } = useMotion();
+
+  // Riadky karty. Pri zástupnom diele ukážeme všetky (aby bolo vidieť
+  // vzhľad) s [čoskoro]; pri skutočnom len vyplnené údaje.
+  const rows: [string, string | number | null][] = [
+    [t.cardWood, work.wood],
+    [t.cardYear, work.year],
+    [t.cardSize, work.dimensions],
+    [t.cardCategory, work.category],
+  ];
+  const shownRows = work.id === null ? rows : rows.filter(([, v]) => v !== null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || profile === "reduced") return;
+    setupGsap();
+    const full = profile === "full";
+
+    const chars = root.querySelectorAll<HTMLElement>("[data-assemble] .ch");
+    const script = root.querySelector<HTMLElement>("[data-script]");
+    const enter = root.querySelectorAll<HTMLElement>("[data-enter]");
+    const clips = root.querySelectorAll<HTMLElement>("[data-intro-clip]");
+
+    // Úvod (malá fotka → celá obrazovka) len RAZ za návštevu a len vo
+    // full. SPEC §6: úvodná animácia najviac raz za session a nesmie
+    // blokovať obsah (text je čitateľný do ~1,5 s).
+    let intro = false;
+    if (full) {
+      try {
+        intro = window.sessionStorage.getItem(INTRO_KEY) !== "1";
+        window.sessionStorage.setItem(INTRO_KEY, "1");
+      } catch {
+        intro = false;
+      }
+    }
+    // atribút z hlavičkového skriptu už nie je potrebný (CSS poistka)
+    document.documentElement.removeAttribute("data-intro");
+
+    const ctx = gsap.context(() => {
+      root.querySelectorAll("[data-assemble]").forEach((w) => w.classList.add("is-assembled"));
+      if (script) script.classList.add("is-drawn");
+      enter.forEach((el) => el.classList.add("is-entered"));
+
+      if (!full) {
+        // LITE: len jednoduché prelínanie, nič sa nehýbe
+        gsap.fromTo(chars, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out", clearProps: "opacity" });
+        if (script) gsap.fromTo(script, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.2, clearProps: "opacity" });
+        gsap.fromTo(enter, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.3, clearProps: "opacity" });
+        return;
+      }
+
+      // ── FULL: úvod podľa eladiodieste.com (zmerané, koncept) ──────
+      const t0 = intro ? 0.55 : 0.05; // písmená štartujú počas rozpínania fotky
+      if (intro) {
+        // 1) čierna obrazovka → malá fotka v strede (~25 % šírky) sa
+        //    rozpína na celý rám. Orez (clip-path) aj zväčšenie obrázka
+        //    zvnútra (1,25 → 1) = pocit „priblíženia" ako na Dieste.
+        clips.forEach((c) => c.classList.add("is-intro"));
+        gsap.fromTo(
+          clips,
+          { clipPath: "inset(36% 37.5% 36% 37.5% round 1.25rem)" },
+          { clipPath: "inset(0% 0% 0% 0% round 0rem)", duration: 1.7, ease: "power3.inOut", delay: 0.15, clearProps: "clipPath" },
+        );
+        gsap.fromTo(
+          root.querySelectorAll("[data-intro-clip] > *"),
+          { scale: 1.25 },
+          { scale: 1, duration: 2.1, ease: "power3.out", delay: 0.15, clearProps: "transform" },
+        );
+      }
+      // 2) písmená: zjavia sa NATIAHNUTÉ do výšky a úzke a „dosadnú"
+      //    na tvar (od spodnej hrany), postupne po písmenách
+      gsap.fromTo(
+        chars,
+        { opacity: 0, scaleX: 0.35, scaleY: 1.9, transformOrigin: "50% 100%" },
+        {
+          opacity: 1,
+          scaleX: 1,
+          scaleY: 1,
+          duration: 1.2,
+          ease: "expo.out",
+          stagger: 0.06,
+          delay: t0,
+          clearProps: "transform,opacity",
+        },
+      );
+      // 3) ozdobné slovo sa „napíše" zľava doprava
+      if (script) {
+        gsap.fromTo(
+          script,
+          { clipPath: "inset(-20% 100% -20% 0%)" },
+          { clipPath: "inset(-20% 0% -20% 0%)", duration: 1.3, ease: "power2.inOut", delay: t0 + 0.75 },
+        );
+      }
+      // 4) karta a texty prídu potichu na konci
+      gsap.fromTo(
+        enter,
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.8, ease: "beli-out", stagger: 0.08, delay: t0 + 1.1, clearProps: "transform,opacity" },
+      );
+
+      // ── Pri scrolle: text sa „schová do boku" (Dieste) ────────────
+      //    Hero sa PRIPNE na ~75 % výšky okna scrollu: fotka stojí,
+      //    BELI odíde hore doľava, WOOD + „masív" doprava (úplne mimo
+      //    obrazovku), karta a popisky zmiznú; potom stránka pokračuje.
+      //    Len na širokom okne (mobil je aj tak profil lite). Scrub =
+      //    pohyb presne sleduje scroll; len transform/opacity → plynulé.
+      if (!window.matchMedia("(min-width: 768px)").matches) return;
+      const exit = gsap.timeline({
+        defaults: { ease: "power2.in" },
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 0.75}`,
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+          // pin vyššie na stránke, ale vzniká až po pine „Vybraných prác"
+          // → musí sa prepočítať PRVÝ, inak by tie ďalej dole mali zlé pozície
+          refreshPriority: 1,
+        },
+      });
+      exit
+        .to("[data-half='beli']", { x: () => -window.innerWidth * 0.75, y: () => -window.innerHeight * 0.28 }, 0)
+        .to("[data-half='wood'], [data-exit='right']", { x: () => window.innerWidth * 0.8 }, 0)
+        .to("[data-fade-on-scroll]", { opacity: 0, ease: "power1.out", duration: 0.45 }, 0)
+        // fotka aj výrez sa približujú SPOLU (inak by sa rozišli)
+        .to([photoRef.current, cutoutRef.current].filter(Boolean), { scale: 1.06, ease: "none" }, 0);
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    }, root);
+
+    // POISTKA: nech sa s animáciou stane čokoľvek, po 4,5 s musí byť
+    // všetok text aj fotka viditeľná. Úvod dobehne najneskôr za ~3 s.
+    const deadline = window.setTimeout(() => {
+      gsap.set(chars, { clearProps: "transform,opacity" });
+      gsap.set(enter, { clearProps: "opacity,transform" });
+      gsap.set(clips, { clearProps: "clipPath" });
+      if (script) gsap.set(script, { clipPath: "inset(-20% 0% -20% 0%)", opacity: 1 });
+    }, 4500);
+
+    return () => {
+      window.clearTimeout(deadline);
+      ctx.revert();
+    };
+  }, [profile]);
+
+  return (
+    // overflow-x-clip: odchádzajúce BELI / WOOD nesmú rozšíriť stránku
+    <section ref={rootRef} className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3">
+      {/* data-hero-photo: navigácia nad ňou prepne na svetlý text (Navbar) */}
+      <div data-hero-photo className="relative h-full overflow-hidden rounded-xl [container-type:size]">
+        {/* 1) fotka cez celý rám */}
+        {/* data-intro-clip: orez pre úvod (malá fotka → celý rám) */}
+        <div ref={photoRef} data-intro-clip className="absolute inset-0">
+          <Photo
+            src={work.img}
+            alt={work.img ? work.name : t.heroPhotoAlt}
+            soonLabel={soonLabel}
+            tone={work.tone}
+            // hero je vždy výrez na celú obrazovku; len ohnisko (lib/photoFrame.ts)
+            place="hero"
+            frame={work.frames[0] ?? null}
+            sizes="100vw"
+            priority
+            labelPlacement="none"
+            rounded={false}
+            className="h-full w-full"
+          />
+        </div>
+        {/* 2) stmavenie — rovná vrstva, nie prechod (DESIGN.md: bez gradientov) */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/30" />
+
+        {/* 3) obrie BELIWOOD */}
+        <h1 className="pointer-events-none absolute inset-x-0 top-[calc(var(--nav-h)+16vh)] text-center text-hero font-medium text-on-photo md:top-[14%]">
+          <span className="sr-only">BELIWOOD</span>
+          {/* BELI a WOOD sú samostatné polovice: pri scrolle odchádzajú
+              každá na inú stranu (Dieste). Bez overflow-hidden — písmená
+              sa pri skladaní na chvíľu natiahnu nad riadok. */}
+          <span aria-hidden className="block">
+            <span data-assemble className="inline-block py-[0.06em] align-top">
+              {["BELI", "WOOD"].map((half) => (
+                <span key={half} data-half={half.toLowerCase()} className="inline-block">
+                  {half.split("").map((ch, i) => (
+                    <span key={i} className="ch inline-block">
+                      {ch}
+                    </span>
+                  ))}
+                </span>
+              ))}
+            </span>
+          </span>
+        </h1>
+
+        {/* 4) vyrezaný predmet NAD písmenami — rovnaký rozmer ako fotka
+               a rovnaký box (object-cover), takže presne sedí. Stmavený
+               ako fotka pod vrstvou bg-black/30 (brightness 0.7), inak by
+               mal svetlejší okraj ako jeho okolie. */}
+        {work.cutout && (
+          <div ref={cutoutRef} data-intro-clip className="pointer-events-none absolute inset-0">
+            {work.cutoutPos && work.photoSize ? (
+              // VÝREZ Z ADMINA (Matej ho v admine potiahne na miesto): poloha a
+              // veľkosť sú v % FOTKY, nie rámu. Rám fotku orezáva (object-cover),
+              // preto polohu prepočítame rovnako ako prehliadač: zobrazená fotka
+              // má šírku Dw = max(šírka rámu, výška rámu × pomer strán), je vo
+              // vnútri rámu umiestnená podľa ohniska (predvolene stred) a výrez
+              // sa meria od jej okrajov.
+              // cqw / cqh = 1 % šírky / výšky rámu (rám je „container", pozri vyššie).
+              // eslint-disable-next-line @next/next/no-img-element -- presná poloha s priehľadnosťou
+              <img
+                src={work.cutout}
+                alt=""
+                aria-hidden
+                className="absolute max-w-none brightness-[0.7]"
+                style={(() => {
+                  const ar = work.photoSize.width / work.photoSize.height;
+                  const dw = `max(100cqw, calc(100cqh * ${ar}))`;
+                  const dh = `calc(${dw} / ${ar})`;
+                  // ohnisko fotky (object-position): prebytok fotky sa orezáva
+                  // v pomere fx : (1 − fx); pri strede (50 %) je to staré „/ 2"
+                  const fx = (work.frames[0]?.focalX ?? 50) / 100;
+                  const fy = (work.frames[0]?.focalY ?? 50) / 100;
+                  return {
+                    left: `calc((100cqw - ${dw}) * ${fx} + ${dw} * ${work.cutoutPos.x / 100})`,
+                    top: `calc((100cqh - ${dh}) * ${fy} + ${dh} * ${work.cutoutPos.y / 100})`,
+                    width: `calc(${dw} * ${work.cutoutPos.scale / 100})`,
+                    transform: "translate(-50%, -50%)",
+                  };
+                })()}
+              />
+            ) : (
+              // ukážka na vývoj: výrez má rovnaké rozmery ako fotka → presne sedí
+              // eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover)
+              <img src={work.cutout} alt="" aria-hidden className="h-full w-full object-cover brightness-[0.7]" />
+            )}
+          </div>
+        )}
+
+        {/* 5) ozdobné slovo (Ephesis) — ako „cotta" v TERRA: tesne POD
+               spodnou hranou názvu (nedotýka sa jej), zarovnané na koniec
+               slova a nad vyrezaným predmetom.
+               Výpočet v jednotkách veľkosti názvu (--hero-size = 1em názvu):
+                 vrch názvu = rovnaký „top" ako pri <h1>
+                 + 0,8 em  = spodok písmen (riadkovanie 0,8 + odsadenie)
+                 koniec slova ≈ stred + 2,3 em (BELIWOOD má šírku ~4,55 em) */}
+        <p
+          data-exit="right"
+          aria-hidden
+          className="pointer-events-none absolute top-[calc(var(--nav-h)+16vh+var(--hero-size)*0.8)] left-[calc(50%+var(--hero-size)*2.32)] -translate-x-full font-script text-[calc(var(--hero-size)*0.58)] leading-none whitespace-nowrap text-on-photo md:top-[calc(14%+var(--hero-size)*0.8)]"
+        >
+          <span data-script className="inline-block px-[0.1em]">
+            {t.heroScript}
+          </span>
+        </p>
+
+
+        {/* popisky po stranách */}
+        <p
+          data-enter
+          data-fade-on-scroll
+          className="absolute top-[calc(var(--nav-h)+1.25rem)] left-5 hidden text-label text-on-photo/85 md:left-8 md:block"
+        >
+          [{t.heroPlace}]
+        </p>
+
+        {/* 6) sklenená karta s údajmi o diele (components/ui/GlassCard) */}
+        <GlassCard
+          data-enter
+          data-fade-on-scroll
+          label={t.cardTitle}
+          title={work.name}
+          sampleLabel={work.sample ? t.sample : undefined}
+          rows={shownRows}
+          soonLabel={soonLabel}
+          link={work.id !== null ? { href: `/${lang}/portfolio/${work.id}`, label: t.heroView } : undefined}
+          className="absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-[9%] md:left-[5%] md:w-[min(23rem,32vw)]"
+        />
+
+        {/* krátky text v dvoch stĺpcoch (počítač) */}
+        <div
+          data-enter
+          data-fade-on-scroll
+          className="absolute right-8 bottom-[9%] hidden w-[min(36rem,40vw)] grid-cols-2 gap-8 text-label leading-relaxed text-on-photo/85 md:grid"
+        >
+          <p>{t.heroText1}</p>
+          <p>{t.heroText2}</p>
+        </div>
+
+        {/* Scroll */}
+        <a
+          href={`#${nextId}`}
+          data-fade-on-scroll
+          className="absolute right-8 bottom-6 hidden items-center gap-2 text-label text-on-photo md:inline-flex"
+        >
+          {t.heroScroll}
+          <Arrow dir="down" />
+        </a>
+      </div>
+    </section>
+  );
+}

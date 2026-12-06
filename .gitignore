@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# zoznam premenných BEZ hodnôt — patrí do gitu
+!.env.example
 
 # vercel
 .vercel
@@ -50,3 +52,27 @@ next-env.d.ts
 # Výnimka: Drizzle migrácie (drizzle/*.sql) MUSIA byť v gite — podľa nich sa mení
 # štruktúra DB na každom prostredí. Je to len schéma (CREATE/ALTER), nie dáta.
 !drizzle/*.sql
+
+# Screenshoty cudzích webov (inšpirácia) — obsahujú cudzie fotky a tváre,
+# repozitár je verejný, preto ostávajú len lokálne.
+docs/ref/screenshots/
+
+# Impeccable — lokálna cache hooku a pracovné screenshoty (nie do gitu)
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/build/
+
+# Lokálne nahrané fotky z adminu (vývoj) — nikdy nie do verejného repozitára.
+# V produkcii sú fotky vo Vercel Blob.
+public/uploads/
+
+# Ukážkové fotky LEN na vývoj (CLAUDE.md, výnimka 2026-12-01): nikdy do gitu,
+# takže sa nedostanú ani na Vercel. Zdroje: docs/ref/ukazky-zdroje.md
+public/dev-ukazky/
+
+# Robot Framework sada (fáza 4c): virtuálne prostredie a výsledky behov (report, log, screenshoty)
+/robot/.venv/
+/robot/results/
+__pycache__/

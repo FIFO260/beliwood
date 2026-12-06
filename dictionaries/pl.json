@@ -1,4 +1,18 @@
 {
+  "_placeholders": [
+    "materials.species.*.character",
+    "materials.species.*.text",
+    "about.pageText1",
+    "about.pageText2",
+    "about.how1Title",
+    "about.how2Title",
+    "about.how3Title",
+    "about.how1Text",
+    "about.how2Text",
+    "about.how3Text",
+    "about.helloNeutral",
+    "materials.textPlaceholder"
+  ],
   "nav": {
     "home": "Strona główna",
     "wood": "Materiały",
@@ -8,108 +22,8 @@
     "menuLabel": "Menu",
     "contact": "Kontakt"
   },
-  "hero": {
-    "tagline": "Praca ręczna · Lite drewno",
-    "line1": "Masywne",
-    "line2": "deski",
-    "sub": "Przykłady ręcznie wykonanych prac z litego drewna — meble, drobne przedmioty i materiały.",
-    "ctaWood": "Zobacz drewno",
-    "ctaFurniture": "Prace z litego drewna",
-    "scroll": "Przewiń"
-  },
-  "marquee": [
-    "Lite drewno",
-    "Żywa krawędź",
-    "Dąb · Orzech · Buk",
-    "Praca ręczna",
-    "Meble",
-    "Drobne przedmioty"
-  ],
   "home": {
-    "woodBadge": "Drewno",
-    "woodTitle": "Masywne deski i kantówki",
-    "woodSub": "Gatunki drewna i materiały, z których powstają prace BeliWood.",
-    "naturalEdge": "Żywa krawędź",
-    "woodCtaTitle": "Przegląd materiałów",
-    "woodCtaSub": "Filtruj według gatunku, grubości i powierzchni.",
-    "woodCtaBtn": "Przejdź do drewna →",
-    "furnitureTitle": "Prace z litego drewna",
-    "hsBadge": "Wybrane prace",
-    "hsTitle1": "Ręcznie",
-    "hsTitle2": "wykonane",
-    "hsScroll": "Przewiń →",
-    "aboutBadge": "O mnie",
-    "aboutTitle": "Praca ręczna\nz litego drewna",
-    "aboutP1": "BeliWood to moje osobiste portfolio — ręczna praca z litego drewna. Więcej o tym, jak powstają poszczególne przedmioty, wkrótce tutaj dodam.",
-    "aboutP2": "Na tej stronie znajdziesz przykłady gotowych prac i materiałów.",
-    "aboutLink": "Zobacz prace →"
-  },
-  "products": {
-    "badge": "Wybrane prace",
-    "title": "Prace",
-    "sub": "Każdy element wykonany ręcznie z miłością do drewna i rzemiosła.",
-    "all": "Wszystko",
-    "catFurniture": "Meble",
-    "catAccessories": "Akcesoria",
-    "catKitchen": "Kuchnia",
-    "count1": "praca",
-    "count2": "prace",
-    "count5": "prac",
-    "addToCart": ""
-  },
-  "wood": {
-    "badge": "Lite drewno",
-    "title": "Materiały",
-    "sub": "Przegląd gatunków drewna i materiałów — deski, kantówki i żywa krawędź w różnych wymiarach.",
-    "filters": "Filtry",
-    "clearAll": "Usuń wszystkie filtry",
-    "clearCount": "Usuń filtry",
-    "noResults": "Brak wyników",
-    "noResultsSub": "Spróbuj zmienić kombinację filtrów.",
-    "resetFilters": "Usuń wszystkie filtry",
-    "inStockOnly": "",
-    "filterState": "Stan drewna",
-    "filterSpecies": "Gatunek",
-    "filterThickness": "Grubość (mm)",
-    "filterSurface": "Wykończenie",
-    "filterAvailability": "",
-    "stateAll": "Wszystko",
-    "stateFresh": "Świeże",
-    "stateAirDry": "Suszone powietrzem",
-    "stateKiln": "Suszone komorowo",
-    "naturalEdge": "Żywa krawędź",
-    "inStock": "",
-    "onOrder": "",
-    "filterCategory": "Typ",
-    "filterPrice": "",
-    "priceFrom": "",
-    "priceTo": "",
-    "availAll": "",
-    "availInStock": "",
-    "availOnOrder": "",
-    "specThickness": "Grubość",
-    "specWidth": "Szerokość",
-    "specLength": "Długość",
-    "specMoisture": "Wilgotność",
-    "specSurface": "Powierzchnia",
-    "perPiece": "",
-    "addToCart": "",
-    "inquire": "",
-    "catHodiny": "Zegary",
-    "catStoly": "Stoły jadalniowe",
-    "catKonferencny": "Stół kawowy",
-    "catPostele": "Łóżka",
-    "catKniznice": "Regały",
-    "catDoskaUmyvadlo": "Blat pod umywalkę",
-    "catForsty": "Deski / tarcica",
-    "catMonolity": "Monolity XXL",
-    "catHranoly": "Kantówki",
-    "catPriecneRezy": "Przekroje / plastry",
-    "catKorene": "Korzenie",
-    "catAtyp": "Atypowe",
-    "count1": "pozycja",
-    "count2": "pozycje",
-    "count5": "pozycji"
+    "aboutP1": "BeliWood to moje osobiste portfolio — ręczna praca z litego drewna. Więcej o tym, jak powstają poszczególne przedmioty, wkrótce tutaj dodam."
   },
   "detail": {
     "home": "Strona główna",
@@ -133,12 +47,6 @@
     "total": "",
     "toCheckout": ""
   },
-  "kolekcia": {
-    "badge": "Portfolio",
-    "title": "Ręcznie wykonane\nz litego drewna",
-    "sub": "Wybór gotowych prac z litego drewna.",
-    "madeFrom": "Wykonane z"
-  },
   "checkout": {
     "badge": "",
     "title": ""
@@ -152,7 +60,6 @@
     "home": ""
   },
   "labels": {
-    "view": "Zobacz",
     "species": {
       "Dub": "Dąb",
       "Buk": "Buk",
@@ -164,47 +71,32 @@
       "Oliva": "Oliwka",
       "Javor": "Klon"
     },
-    "states": {
-      "Čerstvé": "Świeże",
-      "Vzduchosuché": "Suszone powietrzem",
-      "Sušené v sušičke": "Suszone komorowo"
-    },
-    "surfaces": {
-      "Bez povrchovej úpravy": "Bez wykończenia",
-      "Zrovnané na CNC": "Wyrównane CNC"
-    },
     "productCategories": {
       "nábytok": "Meble",
       "doplnky": "Dodatki",
       "kuchyňa": "Kuchnia"
-    },
-    "viewDetail": "Zobacz szczegóły"
+    }
   },
   "footer": {
-    "tagline": "Ręcznie wykonane drewniane meble i dodatki z litego drewna.",
-    "navTitle": "Nawigacja",
     "home": "Strona główna",
     "products": "Portfolio",
     "about": "O mnie",
     "order": "",
-    "contactTitle": "Kontakt",
-    "rights": "Wszystkie prawa zastrzeżone.",
-    "bottomTag": "Praca ręczna · Lite drewno",
     "privacy": "Polityka prywatności"
   },
   "privacy": {
     "title": "Polityka prywatności",
-    "updated": "Ostatnia aktualizacja: listopad 2026",
+    "updated": "Ostatnia aktualizacja: grudzień 2026",
     "intro": "Ta strona opisuje, w jaki sposób na mojej osobistej stronie BeliWood (beliwood.sk) przetwarzam dane osobowe zgodnie z Rozporządzeniem (UE) 2016/679 (RODO) oraz słowacką ustawą nr 18/2018 Z.z. o ochronie danych osobowych. Strona jest niekomercyjnym portfolio: niczego nie sprzedaje, nie oferuje usług i nie posiada zamówień, kont użytkowników ani formularza kontaktowego.",
     "s1h": "1. Administrator",
     "s1p": "Filip Kočiš, osoba fizyczna\nE-mail: info@beliwood.sk",
     "s2h": "2. Jakie dane osobowe przetwarzam",
     "s2p": "Dane osobowe przetwarzam tylko w następujących przypadkach:",
-    "s2list": "Jeśli napiszesz do mnie e-mail: Twój adres e-mail, imię (jeśli je podasz) oraz treść wiadomości|Podczas wizyty na stronie: dostawca hostingu technicznie przetwarza Twój adres IP i dane przeglądarki w logach serwera",
+    "s2list": "Jeśli napiszesz do mnie e-mail: Twój adres e-mail, imię (jeśli je podasz) oraz treść wiadomości|Podczas wizyty na stronie: dostawca hostingu technicznie przetwarza Twój adres IP i dane przeglądarki w logach serwera|Przy logowaniu do panelu administracyjnego (tylko operator i autor prac): nazwa konta, zaszyfrowany skrót hasła (samego hasła nie przechowuję), lista logowań (skrócony typ przeglądarki i systemu, czas logowania i ostatniego użycia), skrócony skrót adresu IP do ograniczania powtarzanych prób oraz historia zmian w panelu (kto, kiedy i co zmienił)",
     "s3h": "3. Cel i podstawa prawna",
-    "s3p": "Dane z e-maila wykorzystuję wyłącznie w celu odpowiedzi na Twoją wiadomość. Podstawą prawną jest mój prawnie uzasadniony interes w odpowiedzi na pytanie, które sam(a) mi wysłałeś(-aś) (art. 6 ust. 1 lit. f RODO).\n\nLogi serwera służą bezpiecznemu i niezawodnemu działaniu strony; podstawą prawną jest prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).",
+    "s3p": "Dane z e-maila wykorzystuję wyłącznie w celu odpowiedzi na Twoją wiadomość. Podstawą prawną jest mój prawnie uzasadniony interes w odpowiedzi na pytanie, które sam(a) mi wysłałeś(-aś) (art. 6 ust. 1 lit. f RODO).\n\nLogi serwera służą bezpiecznemu i niezawodnemu działaniu strony; podstawą prawną jest prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).\n\nDane o logowaniu do panelu administracyjnego przetwarzam w celu ochrony strony przed nieuprawnionym dostępem i prowadzenia rejestru zmian; podstawą prawną jest uzasadniony interes (art. 6 ust. 1 lit. f RODO).",
     "s4h": "4. Okres przechowywania",
-    "s4p": "Korespondencję przechowuję tylko przez czas niezbędny do obsługi Twojego zapytania, a następnie ją usuwam. Logi serwera przechowuje dostawca hostingu zgodnie ze swoimi warunkami.",
+    "s4p": "Korespondencję przechowuję tylko przez czas niezbędny do obsługi Twojego zapytania, a następnie ją usuwam. Logi serwera przechowuje dostawca hostingu zgodnie ze swoimi warunkami. Logowania do panelu są ważne 30 dni od ostatniego użycia; skrót IP do limitu prób jest usuwany w ciągu jednego dnia; historia zmian jest przechowywana przez 90 dni.",
     "s5h": "5. Odbiorcy i przekazywanie poza UE",
     "s5p": "Strona korzysta z następujących dostawców (podmiotów przetwarzających):",
     "s5list": "Vercel Inc. – hosting strony i przechowywanie zdjęć (USA)|Neon Inc. – baza danych z treścią strony (USA)",
@@ -214,21 +106,191 @@
     "s6list": "Dostępu do swoich danych osobowych (art. 15 RODO)|Sprostowania nieprawidłowych lub niekompletnych danych (art. 16 RODO)|Usunięcia danych (art. 17 RODO)|Ograniczenia przetwarzania (art. 18 RODO)|Przenoszenia danych (art. 20 RODO)|Sprzeciwu wobec przetwarzania (art. 21 RODO)|Wniesienia skargi do właściwego organu nadzorczego",
     "s6end": "Aby skorzystać ze swoich praw, napisz do mnie na adres info@beliwood.sk.",
     "s7h": "7. Pliki cookie i pamięć przeglądarki",
-    "s7p": "Strona nie zapisuje odwiedzającym żadnych plików cookie — ani śledzących, ani analitycznych, ani reklamowych. W pamięci przeglądarki (sessionStorage) zapisuje jedynie techniczną informację, że animacja powitalna została już odtworzona; jest ona usuwana po zamknięciu okna. Jedynym plikiem cookie jest niezbędne cookie logowania do panelu administracyjnego, z którego korzystam tylko ja. Zgoda na pliki cookie nie jest więc wymagana.",
+    "s7p": "Strona nie zapisuje odwiedzającym żadnych plików cookie — ani śledzących, ani analitycznych, ani reklamowych. Jeśli zmienisz motyw (ciemny/jasny) lub wyłączysz animacje, Twój wybór zostanie zapisany tylko w Twojej przeglądarce (localStorage, klucze bw-theme i bw-motion), aby obowiązywał także przy następnej wizycie. W sessionStorage zapisywana jest jedynie techniczna informacja o wydajności urządzenia (bw-fps-lite), według której strona upraszcza animacje, oraz czy animacja powitalna została już odtworzona (bw-intro); jest usuwana po zamknięciu okna. Nic z tego nie jest plikiem cookie i nic nie jest wysyłane na serwer — możesz usunąć te ustawienia, czyszcząc dane strony w przeglądarce. Jedynym plikiem cookie jest niezbędne cookie logowania do panelu administracyjnego, z którego korzysta tylko operator i autor prac. Zgoda na pliki cookie nie jest więc wymagana.",
     "s8h": "8. Zmiany polityki",
-    "s8p": "Mogę aktualizować tę politykę, jeśli zmieni się sposób przetwarzania danych lub przepisy. Aktualna wersja jest zawsze dostępna na tej stronie."
+    "s8p": "Mogę aktualizować tę politykę, jeśli zmieni się sposób przetwarzania danych lub przepisy. Aktualna wersja jest zawsze dostępna na tej stronie.",
+    "toc": "Spis treści"
   },
   "notFound": {
     "title": "Nie znaleziono strony",
     "text": "Ten adres nie istnieje lub został przeniesiony.",
     "back": "Powrót na stronę główną"
   },
-  "contact": {
-    "badge": "Kontakt",
-    "title": "Napisz do mnie",
-    "intro": "Masz pytanie dotyczące którejś pracy lub drewna? Napisz do mnie e-mail.",
-    "emailLabel": "E-mail",
-    "regionLabel": "Skąd",
-    "region": "Słowacja"
+  "ui": {
+    "menu": "Menu",
+    "close": "Zamknij",
+    "mainNav": "Nawigacja główna",
+    "home": "BELIWOOD — strona główna",
+    "theme": "Motyw",
+    "themeDark": "Ciemny",
+    "themeLight": "Jasny",
+    "motion": "Ruch",
+    "motionOn": "Włączony",
+    "motionOff": "Wyłączony",
+    "language": "Język",
+    "soon": "wkrótce",
+    "privacy": "Prywatność",
+    "top": "Do góry"
+  },
+  "scenes": {
+    "heroPlace": "Słowacja",
+    "heroScroll": "Przewiń",
+    "heroPhotoAlt": "Wybrana praca z litego drewna",
+    "intro": "Meble i przedmioty z litego drewna. Każdy egzemplarz to ręczna praca jednej osoby, a rysunek drewna pozostaje głównym tematem.",
+    "speciesLabel": "Gatunki drewna — przejdź do materiałów",
+    "worksTitle": "Wybrane prace",
+    "worksView": "Zobacz pracę",
+    "worksPiece": "Praca",
+    "worksOf": "z",
+    "timelineTitle": "Oś czasu",
+    "timelineAll": "Całe portfolio",
+    "aboutHello1": "Cześć,",
+    "aboutHello2": "jestem Matej.",
+    "aboutMore": "Więcej o mnie",
+    "aboutPhotoAlt": "Matej",
+    "contactLine1": "Napisz",
+    "contactLine2": "do mnie.",
+    "contactNote": "W sprawie pytań o prace i materiały.",
+    "contactEmail": "E-mail",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "copyFailed": "Skopiuj ręcznie",
+    "heroScript": "lite drewno",
+    "heroText1": "Meble i przedmioty z litego drewna, wykonane ręcznie przez jedną osobę.",
+    "heroText2": "Każdy egzemplarz pokazany z bliska: rysunek, połączenia i krawędzie.",
+    "cardTitle": "O pracy na zdjęciu",
+    "cardWood": "Drewno",
+    "cardYear": "Rok",
+    "cardSize": "Wymiary",
+    "cardCategory": "Kategoria",
+    "heroView": "Zobacz pracę",
+    "sample": "przykład",
+    "aboutPhotoSampleAlt": "Przykładowy portret (to nie Matej)"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "count": {
+      "one": "{n} praca",
+      "few": "{n} prace",
+      "many": "{n} prac",
+      "other": "{n} pracy"
+    },
+    "filterLabel": "Kategorie",
+    "all": "Wszystko",
+    "nabytok": "Meble",
+    "doplnky": "Dodatki",
+    "objekty": "Obiekty",
+    "material": "Materiał",
+    "empty": "W tej kategorii jeszcze nic nie ma.",
+    "none": "Pierwsze prace pojawią się wkrótce.",
+    "dbDown": "Nie udało się teraz wczytać prac. Spróbuj ponownie później.",
+    "rail": "Lata",
+    "railOther": "Pozostałe"
+  },
+  "work": {
+    "wood": "Drewno",
+    "year": "Rok",
+    "dimensions": "Wymiary",
+    "category": "Kategoria",
+    "cardLabel": "O pracy",
+    "prev": "Poprzednia",
+    "next": "Następna praca",
+    "back": "Całe portfolio",
+    "photoAlt": "{name} — zdjęcie {n}",
+    "dbDown": "Nie udało się teraz wczytać tej pracy. Spróbuj ponownie później."
+  },
+  "materials": {
+    "title": "Materiały",
+    "count": {
+      "one": "{n} gatunek",
+      "few": "{n} gatunki",
+      "many": "{n} gatunków",
+      "other": "{n} gatunku"
+    },
+    "worksFrom": "Prace z tego drewna",
+    "all": "Wszystkie materiały",
+    "dbDown": "Nie udało się teraz wczytać materiałów. Spróbuj ponownie później.",
+    "none": "Materiały pojawią się wkrótce.",
+    "photoAlt": "Rysunek drewna: {name}",
+    "species": {
+      "dub": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "buk": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "ceresna": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "orech": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "orech-americky": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "dub-bahenny": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "suar": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "oliva": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      },
+      "javor": {
+        "character": "",
+        "text": "Opis tego drewna wkrótce uzupełnimy."
+      }
+    },
+    "textPlaceholder": "Opis tego drewna wkrótce uzupełnimy."
+  },
+  "about": {
+    "pageText1": "Tutaj pojawi się dłuższy tekst o BeliWood i autorze prac. Jest w przygotowaniu.",
+    "pageText2": "Do tego czasu portfolio pokazuje gotowe prace.",
+    "howTitle": "Jak pracuję",
+    "how1Title": "Drewno",
+    "how2Title": "Proces",
+    "how3Title": "Detal",
+    "how1Text": "Tekst w przygotowaniu.",
+    "how2Text": "Tekst w przygotowaniu.",
+    "how3Text": "Tekst w przygotowaniu.",
+    "helloNeutral": "witaj.",
+    "photoAltNeutral": "Portret autora prac",
+    "photoSampleAltNeutral": "Przykładowy portret (tylko do rozwoju)"
+  },
+  "meta": {
+    "siteName": "BeliWood",
+    "home": {
+      "title": "BeliWood — prace z litego drewna",
+      "description": "Osobiste portfolio prac z litego drewna: meble, drobne przedmioty i materiały."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "description": "Oś czasu prac z litego drewna według lat."
+    },
+    "materials": {
+      "title": "Materiały",
+      "description": "Gatunki drewna, z których powstają prace, i ich rysunek."
+    },
+    "about": {
+      "title": "O mnie",
+      "description": "Kilka słów o portfolio BeliWood."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "description": "Pytanie o którąś pracę lub o drewno? Napisz e-mail."
+    },
+    "privacy": {
+      "title": "Ochrona danych",
+      "description": "Jak strona BeliWood przetwarza dane osobowe."
+    }
   }
 }

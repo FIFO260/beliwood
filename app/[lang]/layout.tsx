@@ -21,6 +21,7 @@
 
 import type { Metadata } from "next";
 import "../globals.css";
+import { uncutSans, ephesis } from "@/lib/fonts";
 import { getDictionary } from "@/lib/i18n";
 import { locales } from "@/lib/i18n-config";
 import { langOrNotFound } from "@/lib/lang";
@@ -29,8 +30,10 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CartPanel from "@/components/Cart";
 import SmoothScroll from "@/components/fx/SmoothScroll";
-import Preloader from "@/components/fx/Preloader";
-import Cursor from "@/components/fx/Cursor";
+import MotionProvider from "@/components/fx/MotionProvider";
+import DevLinkCheck from "@/components/DevLinkCheck";
+import { HEAD_SCRIPT } from "@/lib/motion";
+import { SITE_URL } from "@/lib/seo";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -46,11 +49,13 @@ export function generateStaticParams() {
 // majú vlastné `dynamicParams = true` (ich ID nie sú vopred známe).
 export const dynamicParams = false;
 
-// Spoločné metadáta pre všetky stránky (kým fáza 6 nedoplní vlastný
-// <title> a description pre každú stránku a jazyk).
+// Spoločné metadáta (záloha). Každá stránka má od fázy 3 vlastný
+// <title>, description, hreflang a Open Graph cez generateMetadata
+// (lib/seo.ts). metadataBase = z neho sa skladajú úplné adresy.
 // Bez slova „predaj" — web nič nepredáva ani neponúka; platí to aj pre
 // text, ktorý vidí Google vo výsledkoch vyhľadávania (SPEC §14).
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "BeliWood — Ručná práca z masívneho dreva",
   description: "BeliWood — ukážky ručnej práce z masívneho dreva: nábytok, drobné predmety a materiály.",
   icons: {
@@ -73,20 +78,38 @@ export default async function LangLayout({
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={lang} className="h-full" data-scroll-behavior="smooth">
-      <body className="min-h-full flex flex-col font-body antialiased">
-        <Preloader />
-        <Cursor />
-        <div className="fx-grain" aria-hidden />
-        <Navbar t={dict.nav} lang={lang} />
-        {/* Košík sa vôbec nevykreslí, kým je predaj vypnutý (lib/features.ts).
-            Nestačí ho skryť cez CSS — jeho texty by ostali v HTML a videli
-            by ich vyhľadávače aj čítačky obrazovky. */}
-        {SALES_ENABLED && <CartPanel t={dict.cart} lang={lang} />}
-        <SmoothScroll>
-          <main className="flex-1">{children}</main>
-          <Footer t={dict.footer} lang={lang} />
-        </SmoothScroll>
+    // uncutSans.variable nastaví CSS premennú --font-uncut (lib/fonts.ts),
+    // ktorú používa globals.css pre celé telo stránky.
+    // suppressHydrationWarning: hlavičkový skript pridá na <html>
+    // data-theme a data-motion ešte pred Reactom; bez tohto by React
+    // hlásil nezhodu medzi HTML zo servera a tým v prehliadači.
+    <html
+      lang={lang}
+      className={`h-full ${uncutSans.variable} ${ephesis.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Téma + profil pohybu PRED prvým vykreslením (lib/motion.ts).
+            Bez JS sa nespustí → tmavá téma, žiadne animácie. */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
+        {/* Preloader, vlastný kurzor a filmové zrno boli odstránené
+            (DESIGN.md: zdržiavali obsah a „špinili" fotky). */}
+        <MotionProvider>
+          <Navbar t={dict.nav} ui={dict.ui} lang={lang} />
+          {/* Košík sa vôbec nevykreslí, kým je predaj vypnutý (lib/features.ts).
+              Nestačí ho skryť cez CSS — jeho texty by ostali v HTML a videli
+              by ich vyhľadávače aj čítačky obrazovky. */}
+          {SALES_ENABLED && <CartPanel t={dict.cart} lang={lang} />}
+          <SmoothScroll>
+            <main className="flex-1">{children}</main>
+            <Footer t={dict.footer} lang={lang} />
+          </SmoothScroll>
+          {/* LEN vývoj: varovanie v konzole, ak by boli odkazy v tmavej téme čierne */}
+          {process.env.NODE_ENV === "development" && <DevLinkCheck />}
+        </MotionProvider>
       </body>
     </html>
   );

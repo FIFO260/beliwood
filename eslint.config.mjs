@@ -16,6 +16,10 @@ const eslintConfig = defineConfig([
     // nie súčasť webu. Lintovať ho nemá zmysel a jeho upozornenia by
     // prekryli tie naše.
     ".claude/**",
+    // Robot Framework (fáza 4c): virtuálne prostredie Pythonu obsahuje
+    // cudzí JavaScript knižnice Browser; výsledky behov sú generované.
+    "robot/.venv/**",
+    "robot/results/**",
   ]),
 ]);
 

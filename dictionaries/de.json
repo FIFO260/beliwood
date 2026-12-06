@@ -1,4 +1,18 @@
 {
+  "_placeholders": [
+    "materials.species.*.character",
+    "materials.species.*.text",
+    "about.pageText1",
+    "about.pageText2",
+    "about.how1Title",
+    "about.how2Title",
+    "about.how3Title",
+    "about.how1Text",
+    "about.how2Text",
+    "about.how3Text",
+    "about.helloNeutral",
+    "materials.textPlaceholder"
+  ],
   "nav": {
     "home": "Startseite",
     "wood": "Materialien",
@@ -8,108 +22,8 @@
     "menuLabel": "Menü",
     "contact": "Kontakt"
   },
-  "hero": {
-    "tagline": "Handarbeit · Massivholz",
-    "line1": "Massiv-",
-    "line2": "holz",
-    "sub": "Beispiele handgefertigter Arbeiten aus Massivholz — Möbel, kleine Objekte und Materialien.",
-    "ctaWood": "Holz ansehen",
-    "ctaFurniture": "Stücke aus Massivholz",
-    "scroll": "Scrollen"
-  },
-  "marquee": [
-    "Massivholz",
-    "Baumkante",
-    "Eiche · Nuss · Buche",
-    "Handarbeit",
-    "Möbel",
-    "Kleine Objekte"
-  ],
   "home": {
-    "woodBadge": "Holz",
-    "woodTitle": "Massivbretter und Balken",
-    "woodSub": "Holzarten und Materialien, aus denen die Stücke von BeliWood entstehen.",
-    "naturalEdge": "Baumkante",
-    "woodCtaTitle": "Materialübersicht",
-    "woodCtaSub": "Nach Art, Stärke und Oberfläche filtern.",
-    "woodCtaBtn": "Zum Holz →",
-    "furnitureTitle": "Stücke aus Massivholz",
-    "hsBadge": "Ausgewählte Arbeiten",
-    "hsTitle1": "Hand-",
-    "hsTitle2": "gefertigt",
-    "hsScroll": "Scrollen →",
-    "aboutBadge": "Über mich",
-    "aboutTitle": "Handarbeit\naus Massivholz",
-    "aboutP1": "BeliWood ist mein persönliches Portfolio — Handarbeit aus Massivholz. Mehr darüber, wie die einzelnen Stücke entstehen, folgt hier in Kürze.",
-    "aboutP2": "Auf dieser Seite finden Sie Beispiele fertiger Arbeiten und Materialien.",
-    "aboutLink": "Arbeiten ansehen →"
-  },
-  "products": {
-    "badge": "Ausgewählte Arbeiten",
-    "title": "Arbeiten",
-    "sub": "Jedes Stück handgefertigt mit Liebe zum Holz und Handwerkskunst.",
-    "all": "Alle",
-    "catFurniture": "Möbel",
-    "catAccessories": "Zubehör",
-    "catKitchen": "Küche",
-    "count1": "Stück",
-    "count2": "Stücke",
-    "count5": "Stücke",
-    "addToCart": ""
-  },
-  "wood": {
-    "badge": "Massivholz",
-    "title": "Materialien",
-    "sub": "Übersicht der Holzarten und Materialien — Bretter, Balken und Baumkante in verschiedenen Maßen.",
-    "filters": "Filter",
-    "clearAll": "Alle Filter löschen",
-    "clearCount": "Filter löschen",
-    "noResults": "Keine Ergebnisse",
-    "noResultsSub": "Versuchen Sie, die Filterkombination zu ändern.",
-    "resetFilters": "Alle Filter löschen",
-    "inStockOnly": "",
-    "filterState": "Holzzustand",
-    "filterSpecies": "Holzart",
-    "filterThickness": "Stärke (mm)",
-    "filterSurface": "Oberfläche",
-    "filterAvailability": "",
-    "stateAll": "Alle",
-    "stateFresh": "Frisch",
-    "stateAirDry": "Luftgetrocknet",
-    "stateKiln": "Kammergetrocknet",
-    "naturalEdge": "Baumkante",
-    "inStock": "",
-    "onOrder": "",
-    "filterCategory": "Typ",
-    "filterPrice": "",
-    "priceFrom": "",
-    "priceTo": "",
-    "availAll": "",
-    "availInStock": "",
-    "availOnOrder": "",
-    "specThickness": "Stärke",
-    "specWidth": "Breite",
-    "specLength": "Länge",
-    "specMoisture": "Feuchte",
-    "specSurface": "Oberfläche",
-    "perPiece": "",
-    "addToCart": "",
-    "inquire": "",
-    "catHodiny": "Uhren",
-    "catStoly": "Esstische",
-    "catKonferencny": "Couchtisch",
-    "catPostele": "Betten",
-    "catKniznice": "Regale",
-    "catDoskaUmyvadlo": "Waschtischplatte",
-    "catForsty": "Bretter / Dielen",
-    "catMonolity": "Monolithen XXL",
-    "catHranoly": "Balken",
-    "catPriecneRezy": "Querschnitte / Scheiben",
-    "catKorene": "Wurzeln",
-    "catAtyp": "Atypisch",
-    "count1": "Eintrag",
-    "count2": "Einträge",
-    "count5": "Einträge"
+    "aboutP1": "BeliWood ist mein persönliches Portfolio — Handarbeit aus Massivholz. Mehr darüber, wie die einzelnen Stücke entstehen, folgt hier in Kürze."
   },
   "detail": {
     "home": "Startseite",
@@ -133,12 +47,6 @@
     "total": "",
     "toCheckout": ""
   },
-  "kolekcia": {
-    "badge": "Portfolio",
-    "title": "Handgefertigt\naus Massivholz",
-    "sub": "Eine Auswahl fertiger Arbeiten aus Massivholz.",
-    "madeFrom": "Hergestellt aus"
-  },
   "checkout": {
     "badge": "",
     "title": ""
@@ -152,7 +60,6 @@
     "home": ""
   },
   "labels": {
-    "view": "Ansehen",
     "species": {
       "Dub": "Eiche",
       "Buk": "Buche",
@@ -164,47 +71,32 @@
       "Oliva": "Olivenholz",
       "Javor": "Ahorn"
     },
-    "states": {
-      "Čerstvé": "Frisch",
-      "Vzduchosuché": "Luftgetrocknet",
-      "Sušené v sušičke": "Kammergetrocknet"
-    },
-    "surfaces": {
-      "Bez povrchovej úpravy": "Unbehandelt",
-      "Zrovnané na CNC": "CNC-geebnet"
-    },
     "productCategories": {
       "nábytok": "Möbel",
       "doplnky": "Accessoires",
       "kuchyňa": "Küche"
-    },
-    "viewDetail": "Detail ansehen"
+    }
   },
   "footer": {
-    "tagline": "Handgefertigte Holzmöbel und Accessoires aus Massivholz.",
-    "navTitle": "Navigation",
     "home": "Startseite",
     "products": "Portfolio",
     "about": "Über mich",
     "order": "",
-    "contactTitle": "Kontakt",
-    "rights": "Alle Rechte vorbehalten.",
-    "bottomTag": "Handarbeit · Massivholz",
     "privacy": "Datenschutz"
   },
   "privacy": {
     "title": "Datenschutzerklärung",
-    "updated": "Letzte Aktualisierung: November 2026",
+    "updated": "Letzte Aktualisierung: Dezember 2026",
     "intro": "Diese Seite beschreibt, wie ich auf meiner persönlichen Website BeliWood (beliwood.sk) personenbezogene Daten gemäß der Verordnung (EU) 2016/679 (DSGVO) und dem slowakischen Gesetz Nr. 18/2018 Slg. über den Schutz personenbezogener Daten verarbeite. Die Website ist ein nichtkommerzielles Portfolio: Sie verkauft nichts, bietet keine Dienstleistungen an und hat keine Bestellungen, Benutzerkonten oder Kontaktformulare.",
     "s1h": "1. Verantwortlicher",
     "s1p": "Filip Kočiš, Privatperson\nE-Mail: info@beliwood.sk",
     "s2h": "2. Welche personenbezogenen Daten ich verarbeite",
     "s2p": "Ich verarbeite personenbezogene Daten nur in diesen Fällen:",
-    "s2list": "Wenn Sie mir eine E-Mail schreiben: Ihre E-Mail-Adresse, Ihr Name (falls angegeben) und der Inhalt Ihrer Nachricht|Beim Besuch der Website: Der Hosting-Anbieter verarbeitet technisch Ihre IP-Adresse und Browserdaten in Serverprotokollen",
+    "s2list": "Wenn Sie mir eine E-Mail schreiben: Ihre E-Mail-Adresse, Ihr Name (falls angegeben) und der Inhalt Ihrer Nachricht|Beim Besuch der Website: Der Hosting-Anbieter verarbeitet technisch Ihre IP-Adresse und Browserdaten in Serverprotokollen|Bei der Anmeldung in der Verwaltung (nur Betreiber und Autor der Werke): Kontoname, ein verschlüsselter Hash des Passworts (das Passwort selbst wird nicht gespeichert), eine Liste der Anmeldungen (gekürzter Browser- und Systemtyp, Zeit der Anmeldung und der letzten Nutzung), ein gekürzter Hash der IP-Adresse zur Begrenzung wiederholter Versuche sowie ein Änderungsverlauf der Verwaltung (wer wann was geändert hat)",
     "s3h": "3. Zweck und Rechtsgrundlage",
-    "s3p": "Daten aus einer E-Mail verwende ich ausschließlich, um Ihre Nachricht zu beantworten. Rechtsgrundlage ist mein berechtigtes Interesse, eine Frage zu beantworten, die Sie mir selbst geschickt haben (Art. 6 Abs. 1 lit. f DSGVO).\n\nServerprotokolle dienen dem sicheren und zuverlässigen Betrieb der Website; Rechtsgrundlage ist das berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO).",
+    "s3p": "Daten aus einer E-Mail verwende ich ausschließlich, um Ihre Nachricht zu beantworten. Rechtsgrundlage ist mein berechtigtes Interesse, eine Frage zu beantworten, die Sie mir selbst geschickt haben (Art. 6 Abs. 1 lit. f DSGVO).\n\nServerprotokolle dienen dem sicheren und zuverlässigen Betrieb der Website; Rechtsgrundlage ist das berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO).\n\nDaten zur Anmeldung in der Verwaltung verarbeite ich, um die Website vor unbefugtem Zugriff zu schützen und Änderungen nachzuvollziehen; Rechtsgrundlage ist das berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO).",
     "s4h": "4. Speicherdauer",
-    "s4p": "Ich speichere die Kommunikation nur so lange, wie es zur Bearbeitung Ihrer Anfrage erforderlich ist, und lösche sie danach. Serverprotokolle speichert der Hosting-Anbieter gemäß seinen eigenen Bedingungen.",
+    "s4p": "Ich speichere die Kommunikation nur so lange, wie es zur Bearbeitung Ihrer Anfrage erforderlich ist, und lösche sie danach. Serverprotokolle speichert der Hosting-Anbieter gemäß seinen eigenen Bedingungen. Anmeldungen in der Verwaltung gelten 30 Tage nach der letzten Nutzung; der IP-Hash für die Versuchsbegrenzung wird innerhalb eines Tages gelöscht; der Änderungsverlauf wird 90 Tage aufbewahrt.",
     "s5h": "5. Empfänger und Übermittlung außerhalb der EU",
     "s5p": "Die Website nutzt folgende Anbieter (Auftragsverarbeiter):",
     "s5list": "Vercel Inc. – Hosting der Website und Bildspeicher (USA)|Neon Inc. – Datenbank für die Inhalte der Website (USA)",
@@ -214,21 +106,191 @@
     "s6list": "Auf Auskunft über Ihre personenbezogenen Daten (Art. 15 DSGVO)|Auf Berichtigung unrichtiger oder unvollständiger Daten (Art. 16 DSGVO)|Auf Löschung (Art. 17 DSGVO)|Auf Einschränkung der Verarbeitung (Art. 18 DSGVO)|Auf Datenübertragbarkeit (Art. 20 DSGVO)|Auf Widerspruch gegen die Verarbeitung (Art. 21 DSGVO)|Eine Beschwerde bei der zuständigen Aufsichtsbehörde einzulegen",
     "s6end": "Zur Ausübung Ihrer Rechte schreiben Sie mir an info@beliwood.sk.",
     "s7h": "7. Cookies und Browserspeicher",
-    "s7p": "Die Website setzt für Besucher keine Cookies — weder Tracking-, Analyse- noch Werbe-Cookies. Im Browserspeicher (sessionStorage) wird nur ein technischer Hinweis gespeichert, dass die Einstiegsanimation bereits abgespielt wurde; er wird beim Schließen des Fensters gelöscht. Das einzige Cookie ist ein technisch notwendiges Login-Cookie für die Verwaltung, die nur ich nutze. Eine Cookie-Einwilligung ist daher nicht erforderlich.",
+    "s7p": "Die Website setzt für Besucher keine Cookies — weder Tracking-, Analyse- noch Werbe-Cookies. Wenn Sie das Thema (dunkel/hell) wechseln oder die Animationen ausschalten, wird Ihre Wahl nur in Ihrem eigenen Browser gespeichert (localStorage, Schlüssel bw-theme und bw-motion), damit sie auch beim nächsten Besuch gilt. Im sessionStorage wird nur ein technischer Hinweis zur Leistung Ihres Geräts gespeichert (bw-fps-lite), nach dem die Website Animationen vereinfacht, sowie ob die Einstiegsanimation bereits abgespielt wurde (bw-intro); er wird beim Schließen des Fensters gelöscht. Nichts davon ist ein Cookie und nichts wird an den Server gesendet — Sie können diese Einstellungen löschen, indem Sie die Websitedaten in Ihrem Browser entfernen. Das einzige Cookie ist ein technisch notwendiges Login-Cookie für die Verwaltung, die nur der Betreiber und der Autor der Werke nutzen. Eine Cookie-Einwilligung ist daher nicht erforderlich.",
     "s8h": "8. Änderungen dieser Erklärung",
-    "s8p": "Ich kann diese Erklärung aktualisieren, wenn sich die Datenverarbeitung oder die Rechtslage ändert. Die aktuelle Version ist immer auf dieser Seite verfügbar."
+    "s8p": "Ich kann diese Erklärung aktualisieren, wenn sich die Datenverarbeitung oder die Rechtslage ändert. Die aktuelle Version ist immer auf dieser Seite verfügbar.",
+    "toc": "Inhalt"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
     "text": "Diese Adresse existiert nicht oder wurde verschoben.",
     "back": "Zur Startseite"
   },
-  "contact": {
-    "badge": "Kontakt",
-    "title": "Schreiben Sie mir",
-    "intro": "Haben Sie eine Frage zu einer Arbeit oder zum Holz? Schreiben Sie mir eine E-Mail.",
-    "emailLabel": "E-Mail",
-    "regionLabel": "Ort",
-    "region": "Slowakei"
+  "ui": {
+    "menu": "Menü",
+    "close": "Schließen",
+    "mainNav": "Hauptnavigation",
+    "home": "BELIWOOD — Startseite",
+    "theme": "Thema",
+    "themeDark": "Dunkel",
+    "themeLight": "Hell",
+    "motion": "Bewegung",
+    "motionOn": "An",
+    "motionOff": "Aus",
+    "language": "Sprache",
+    "soon": "demnächst",
+    "privacy": "Datenschutz",
+    "top": "Nach oben"
+  },
+  "scenes": {
+    "heroPlace": "Slowakei",
+    "heroScroll": "Scrollen",
+    "heroPhotoAlt": "Ausgewähltes Stück aus Massivholz",
+    "intro": "Möbel und Objekte aus Massivholz. Jedes Stück ist Handarbeit eines einzelnen Menschen, und die Maserung des Holzes bleibt das eigentliche Thema.",
+    "speciesLabel": "Holzarten — zu den Materialien",
+    "worksTitle": "Ausgewählte Arbeiten",
+    "worksView": "Stück ansehen",
+    "worksPiece": "Stück",
+    "worksOf": "von",
+    "timelineTitle": "Zeitleiste",
+    "timelineAll": "Ganzes Portfolio",
+    "aboutHello1": "Hallo,",
+    "aboutHello2": "ich bin Matej.",
+    "aboutMore": "Mehr über mich",
+    "aboutPhotoAlt": "Matej",
+    "contactLine1": "Schreib",
+    "contactLine2": "mir.",
+    "contactNote": "Für Fragen zu den Arbeiten und Materialien.",
+    "contactEmail": "E-Mail",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Bitte manuell kopieren",
+    "heroScript": "Massivholz",
+    "heroText1": "Möbel und Objekte aus Massivholz, von einem Menschen von Hand gefertigt.",
+    "heroText2": "Jedes Stück wird aus der Nähe gezeigt: Maserung, Verbindungen und Kanten.",
+    "cardTitle": "Zum Stück auf dem Foto",
+    "cardWood": "Holz",
+    "cardYear": "Jahr",
+    "cardSize": "Maße",
+    "cardCategory": "Kategorie",
+    "heroView": "Stück ansehen",
+    "sample": "Beispiel",
+    "aboutPhotoSampleAlt": "Beispielporträt (nicht Matej)"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "count": {
+      "one": "{n} Werk",
+      "few": "{n} Werke",
+      "many": "{n} Werke",
+      "other": "{n} Werke"
+    },
+    "filterLabel": "Kategorien",
+    "all": "Alle",
+    "nabytok": "Möbel",
+    "doplnky": "Accessoires",
+    "objekty": "Objekte",
+    "material": "Material",
+    "empty": "In dieser Kategorie gibt es noch nichts.",
+    "none": "Die ersten Werke folgen bald.",
+    "dbDown": "Die Werke konnten gerade nicht geladen werden. Bitte später erneut versuchen.",
+    "rail": "Jahre",
+    "railOther": "Weitere"
+  },
+  "work": {
+    "wood": "Holz",
+    "year": "Jahr",
+    "dimensions": "Maße",
+    "category": "Kategorie",
+    "cardLabel": "Über das Werk",
+    "prev": "Vorheriges",
+    "next": "Nächstes Werk",
+    "back": "Ganzes Portfolio",
+    "photoAlt": "{name} — Foto {n}",
+    "dbDown": "Dieses Werk konnte gerade nicht geladen werden. Bitte später erneut versuchen."
+  },
+  "materials": {
+    "title": "Materialien",
+    "count": {
+      "one": "{n} Holzart",
+      "few": "{n} Holzarten",
+      "many": "{n} Holzarten",
+      "other": "{n} Holzarten"
+    },
+    "worksFrom": "Werke aus diesem Holz",
+    "all": "Alle Materialien",
+    "dbDown": "Die Materialien konnten gerade nicht geladen werden. Bitte später erneut versuchen.",
+    "none": "Materialien folgen bald.",
+    "photoAlt": "Holzmaserung: {name}",
+    "species": {
+      "dub": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "buk": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "ceresna": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "orech": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "orech-americky": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "dub-bahenny": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "suar": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "oliva": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      },
+      "javor": {
+        "character": "",
+        "text": "Eine Beschreibung dieses Holzes folgt."
+      }
+    },
+    "textPlaceholder": "Eine Beschreibung dieses Holzes folgt."
+  },
+  "about": {
+    "pageText1": "Hier entsteht ein längerer Text über BeliWood und den Autor der Werke. Er ist in Vorbereitung.",
+    "pageText2": "Bis dahin zeigt das Portfolio fertige Werke.",
+    "howTitle": "Wie ich arbeite",
+    "how1Title": "Holz",
+    "how2Title": "Ablauf",
+    "how3Title": "Detail",
+    "how1Text": "Text in Vorbereitung.",
+    "how2Text": "Text in Vorbereitung.",
+    "how3Text": "Text in Vorbereitung.",
+    "helloNeutral": "willkommen.",
+    "photoAltNeutral": "Porträt des Autors der Werke",
+    "photoSampleAltNeutral": "Beispielporträt (nur Entwicklung)"
+  },
+  "meta": {
+    "siteName": "BeliWood",
+    "home": {
+      "title": "BeliWood — Arbeiten aus Massivholz",
+      "description": "Persönliches Portfolio mit Arbeiten aus Massivholz: Möbel, kleine Objekte und Materialien."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "description": "Eine Zeitleiste der Arbeiten aus Massivholz nach Jahren."
+    },
+    "materials": {
+      "title": "Materialien",
+      "description": "Die Holzarten, aus denen die Werke entstehen, und ihre Maserung."
+    },
+    "about": {
+      "title": "Über mich",
+      "description": "Ein paar Worte zum Portfolio BeliWood."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "description": "Eine Frage zu einem Werk oder zum Holz? Schreib eine E-Mail."
+    },
+    "privacy": {
+      "title": "Datenschutz",
+      "description": "Wie die Website BeliWood personenbezogene Daten verarbeitet."
+    }
   }
 }

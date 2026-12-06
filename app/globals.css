@@ -1,89 +1,249 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-@import "tailwindcss";
+/* ============================================================
+   app/globals.css — DIZAJNOVÉ TOKENY a základné štýly
+   ============================================================
+   Zdroj pravdy pre hodnoty je DESIGN.md (schválený Filipom
+   2026-12-01). Keď sa tu niečo mení, musí sa zmeniť aj DESIGN.md.
 
+   AKO TO FUNGUJE (dve vrstvy):
+   1) Surové CSS premenné na :root (--bg, --fg, …) — menia sa podľa
+      témy. Tmavá téma je predvolená (platí bez JavaScriptu), svetlá
+      sa zapne atribútom <html data-theme="light">, ktorý nastaví
+      prepínač témy (fáza 2, skupina 4).
+   2) @theme inline — Tailwind z nich vyrobí triedy: bg-canvas,
+      text-fg, text-muted, border-line, bg-surface, text-accent,
+      text-accent-text, bg-tone … „inline" znamená, že trieda
+      odkazuje priamo na var(--bg) a nie na skopírovanú hodnotu →
+      pri prepnutí témy sa farby zmenia bez prekreslenia CSS.
+
+   PRAVIDLÁ (DESIGN.md):
+   - Komponenty NIKDY nepoužívajú hex farby, len tieto tokeny.
+   - --accent (tehlová) má na pozadí kontrast len ~4,0 : 1 → iba na
+     čiary, bodky a text ≥ 24 px. Malý text a odkazy → --accent-text.
+   - --tone = vlastná farba diela (vypočítaná z fotky); kým ju dielo
+     nemá, je rovnaká ako --accent.
+   ============================================================ */
+
+/* ── Import Tailwindu: utility triedy MIMO vrstiev (@layer) ─────────
+   PRÍČINA čiernych odkazov (Filip + Claude, overené v Chrome 2026-12-01):
+   rozšírenie prehliadača vkladá do stránky vlastný štýl (cez
+   chrome.scripting.insertCSS) s pravidlom pre <a> a čiernou farbou.
+   Taký štýl nie je v document.styleSheets a je „mimo vrstiev"
+   (unlayered) — v kaskáde CSS preto vyhrá nad VŠETKÝM, čo je v @layer,
+   bez ohľadu na špecificitu. Tailwind v4 dáva do vrstiev všetko:
+   reset „a { color: inherit }" aj triedy text-fg / text-muted → na
+   odkazoch neplatilo nič a ostali čierne.
+   Riešenie:
+   - téma a preflight ostávajú vo vrstvách (theme, base),
+   - UTILITY triedy (text-fg, bg-…, …) sa načítajú MIMO vrstiev → ako
+     triedy (špecificita 0,1,0) prebijú cudzie pravidlo pre „a" (0,0,1),
+   - vlastný reset odkazov nižšie (sekcia 3) je tiež mimo vrstiev.
+   Dôsledok: naše pravidlá v tomto súbore a utility triedy sa teraz
+   porovnávajú bežne (špecificita, poradie) — predtým naše pravidlá
+   vyhrávali vždy. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+/* ── 1. Surové hodnoty: TMAVÁ téma (predvolená) ─────────────────── */
 :root {
-  --ink: #0D1321;
-  --linen: #FFEDDF;
-  --lime: #C5D86D;
-  --rose: #86615C;
-  --nav-h: 4rem;
+  /* pozadie a plochy */
+  --bg: #0C0A09;          /* „Workshop Night" — teplá takmer čierna */
+  --surface: #171412;     /* zástupné obrázky, plochy pod fotkou pri načítaní */
+  /* text */
+  --fg: #F1ECE8;          /* „Shaving Cream" — hlavný text, kontrast 16,8 : 1 */
+  --muted: #A8A29A;       /* „Sawdust" — vedľajší text, metadáta, 7,8 : 1 */
+  /* vlasové čiary: popredie s nízkou priehľadnosťou, aby ladili s témou */
+  --line: rgb(241 236 232 / 0.14);
+  /* akcent — DOČASNÝ, finálny odtieň sa určí z Filipových fotiek
+     (scripts/photo-tone.ts, schvaľuje Filip) */
+  --accent: #A55F2D;      /* „Fired Brick" — len grafika a text ≥ 24 px */
+  --accent-text: #C47A45; /* „Lit Brick" — malý text a odkazy, 5,9 : 1 */
+  --tone: var(--accent);  /* prepisuje sa inline pri konkrétnom diele */
+  /* text NAD FOTKOU (hero, karta, navigácia nad fotkou): vždy svetlý,
+     aj vo svetlej téme — fotka je tmavá a náladová, tmavý text by zanikol */
+  --on-photo: #F1ECE8;
+
+  /* rozmery */
+  --nav-h: 4.5rem; /* výška lišty s pilulkami */
+  --gutter: clamp(1rem, 2.5vw, 2rem);
+  --section: clamp(6rem, 14vw, 14rem);
+  /* „giant" — obrie písmo mimo hero (Napíš mi.); dlhšie slová v iných
+     jazykoch (Schreib, do mnie.) sa musia zmestiť aj na mobile */
+  --giant-size: clamp(4.5rem, 20vw, 16rem);
+
+  /* pohyb — rovnaké krivky používa GSAP (components/fx/gsap.ts) */
+  --curve-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --curve-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-fast: 200ms;
+  --dur-base: 600ms;
+  --dur-slow: 1000ms;
+
+  /* povie prehliadaču, aby aj jeho vlastné prvky (scrollbar, formuláre)
+     boli tmavé */
+  color-scheme: dark;
 }
 
+/* ── 1b. SVETLÁ téma („papier") ────────────────────────────────── */
+:root[data-theme="light"] {
+  --bg: #E9E9E6;          /* „Paper" — studená sivá */
+  --surface: #DFDFDA;
+  --fg: #111111;          /* „Ink" — 15,5 : 1 */
+  --muted: #5C5C56;       /* „Pencil" — 5,5 : 1 */
+  --line: rgb(17 17 17 / 0.2);
+  /* --accent ostáva rovnaký (#A55F2D, 4,0 : 1 → len grafika) */
+  --accent-text: #8A4A20; /* „Deep Brick" — na svetlom treba tmavší, 5,6 : 1 */
+  color-scheme: light;
+}
+
+/* ── 2. Tailwind tokeny ────────────────────────────────────────── */
+@theme inline {
+  /* Predvolenú paletu Tailwindu (red-600…) zatiaľ NEVYPÍNAME: admin a
+     formuláre ňou farbia chybové hlášky a DESIGN.md ešte nemá farbu pre
+     chybu. Token „danger" navrhneme s Filipom vo fáze 4 (admin); potom
+     sa paleta môže vypnúť (--color-*: initial). Nové komponenty smú
+     používať LEN tokeny nižšie. */
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-tone: var(--tone);
+  --color-on-photo: var(--on-photo);
+
+  /* Písmo: jediný font Uncut Sans. Premennú --font-uncut nastavuje
+     next/font (lib/fonts.ts) na <html>. Tailwind trieda font-sans. */
+  --font-sans: var(--font-uncut), Arial, sans-serif;
+  /* ozdobné písmo len pre jedno slovo v hero (lib/fonts.ts → ephesis) */
+  --font-script: var(--font-ephesis), cursive;
+
+  /* Typografická škála (DESIGN.md → Typography). Každá veľkosť má
+     priradené riadkovanie a rozostup písmen, takže stačí jedna trieda,
+     napr. text-display. clamp() = plynulá veľkosť podľa šírky okna. */
+  --text-giant: var(--giant-size);
+  --text-giant--line-height: 0.85;
+  --text-giant--letter-spacing: -0.05em;
+  /* hero: obrie BELIWOOD cez celú šírku fotky */
+  --text-hero: var(--hero-size);
+  --text-hero--line-height: 0.8;
+  --text-hero--letter-spacing: -0.05em;
+  /* display a headline: riadkovanie 1,15 — pri odhaľovaní po riadkoch
+     (maska) by menšie riadkovanie orezalo mäkčene a čiarky (Ľ, Č, Ż). */
+  --text-display: clamp(3rem, 8vw, 8rem);
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.04em;
+  --text-headline: clamp(2rem, 4.5vw, 4rem);
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.03em;
+  --text-lead: clamp(1.25rem, 2.2vw, 2.25rem);
+  --text-lead--line-height: 1.25;
+  --text-lead--letter-spacing: -0.02em;
+  --text-body: clamp(1.0625rem, 1.2vw, 1.25rem);
+  --text-body--line-height: 1.55;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
+  /* ADMIN (fáza 4, Operate mode): PEVNÉ veľkosti, nie plynulé — nástroj
+     sa používa pri jednej hustote a 16 px vstupy zabránia tomu, aby
+     mobil (Android aj iOS) pri ťuknutí do poľa priblížil stránku. */
+  --text-ui-sm: 0.875rem;
+  --text-ui-sm--line-height: 1.4;
+  --text-ui: 1rem;
+  --text-ui--line-height: 1.5;
+  --text-ui-lg: 1.375rem;
+  --text-ui-lg--line-height: 1.25;
+  --text-ui-lg--letter-spacing: -0.01em;
+
+  /* Zaoblené rohy (Filip 2026-12-01: „hranatý dizajn sa mi nepáči").
+     Jednotná škála — komponenty používajú len tieto stupne:
+       rounded-sm   štítky, malé prvky
+       rounded-md   karty (sklenená karta v hero, panely)
+       rounded-lg   fotky
+       rounded-xl   veľké plochy (rám hero)
+       rounded-full „pilulky" (tlačidlá, odkazy v navigácii) a bodky */
+  --radius-*: initial;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-full: 9999px;
+
+  /* pohybové krivky ako Tailwind triedy: ease-out-expo, ease-in-out */
+  --ease-out-expo: var(--curve-out-expo);
+  --ease-in-out: var(--curve-in-out);
+
+  /* šírky a medzery */
+  --spacing-gutter: var(--gutter);
+  --spacing-section: var(--section);
+}
+
+/* ── 3. Základ ─────────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
 }
 
-html, body {
-  overflow-x: hidden;
+/* Odkazy dedia farbu z rodiča. MIMO vrstiev, aby ich nepreplo cudzie
+   pravidlo vložené rozšírením prehliadača (pozri import hore). Odkaz
+   s vlastnou triedou farby (text-fg, text-accent-text…) má vyššiu
+   špecificitu a vyhrá nad týmto resetom. */
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/* Vodorovné pretečenie (Filip 2026-12-01: stránka sa posúvala do boku,
+   keď BELI / WOOD odchádzali za okraj). „clip" — na rozdiel od „hidden"
+   — z prvku nerobí posuvný kontajner, takže sa nedá posunúť ani
+   programovo (fokus, scrollIntoView), ani touchpadom. */
+html,
+body,
+#smooth-content {
+  overflow-x: clip;
 }
 
 body {
-  background-color: var(--ink); /* okraje pri overscrolle splývajú s tmavými sekciami */
-  color: #0D1321;
-  font-family: 'Inter', sans-serif;
+  /* explicitné pozadie aj na body — okraje pri overscrolle (Safari)
+     tak majú farbu témy, nie bielu */
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-uncut), Arial, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* čísla rovnako široké → roky na časovej osi a rozmery sa nehýbu */
+  font-variant-numeric: tabular-nums;
 }
 
 #smooth-content {
-  background-color: var(--ink);
+  background-color: var(--bg);
 }
 
-.font-display {
-  font-family: 'Playfair Display', serif;
-}
-
-.font-body {
-  font-family: 'Inter', sans-serif;
-}
-
-.font-mono {
-  font-family: 'JetBrains Mono', monospace;
-}
-
+/* označený text: tehlové pozadie + text popredia */
 ::selection {
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--fg);
+}
+
+/* viditeľné zameranie klávesnicou (WCAG 2.4.7) — len pri klávesnici,
+   nie po kliknutí myšou (:focus-visible) */
+:focus-visible {
+  /* !important: utility triedy sú od 2026-12-01 mimo vrstiev (pozri import
+     hore), takže „focus:outline-none" na poliach formulárov by inak tento
+     krúžok prebil a používateľ klávesnice by nevidel, kde je (WCAG 2.4.7). */
+  outline: 2px solid var(--accent-text) !important;
+  outline-offset: 3px !important;
 }
 
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--ink);
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--rose);
-  border-radius: 3px;
-}
-
-/* ── Vlastný kurzor ───────────────────────────────────────────── */
-html.fx-cursor,
-html.fx-cursor * {
-  cursor: none !important;
-}
-
-/* ── Filmové zrno cez celú stránku ───────────────────────────── */
-.fx-grain {
-  position: fixed;
-  inset: -5%; /* len malý presah — väčšia vrstva zbytočne žerie GPU pamäť */
-  z-index: 100;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 256px 256px;
-  opacity: 0.05;
-}
-/* animované zrno len na strojoch s GPU akceleráciou (.fx-anim nastavuje
-   SmoothScroll po WebGL probe) — softvérové renderovanie by stálo ~10 ms/frame */
-.fx-anim .fx-grain {
-  will-change: transform;
-  animation: grain-shift 0.9s steps(4) infinite;
-}
-@keyframes grain-shift {
-  0%   { transform: translate(0, 0); }
-  25%  { transform: translate(-1.5%, 1%); }
-  50%  { transform: translate(1%, -1.5%); }
-  75%  { transform: translate(-1%, 1.5%); }
-  100% { transform: translate(0, 0); }
+  background: var(--muted);
 }
 
 /* ── Animované podčiarknutie liniek ──────────────────────────── */
@@ -100,7 +260,7 @@ html.fx-cursor * {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 0.45s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.6s var(--curve-out-expo);
 }
 .link-line:hover::after,
 .link-line.is-active::after {
@@ -108,54 +268,9 @@ html.fx-cursor * {
   transform-origin: left center;
 }
 
-/* ── Tlačidlo s výplňovým sweepom ────────────────────────────── */
-.btn-sweep {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.btn-sweep::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--btn-sweep-bg, var(--ink));
-  transform: translateY(101%);
-  transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
-}
-.btn-sweep:hover::before {
-  transform: translateY(0);
-}
-.btn-sweep > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* posun textu pri hoveri (duplicitný label nad sebou) */
-.btn-label {
-  display: inline-block;
-  position: relative;
-  overflow: hidden;
-}
-.btn-label > span {
-  display: block;
-  transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
-}
-.btn-label > span::after {
-  content: attr(data-text);
-  position: absolute;
-  left: 0;
-  top: 100%;
-}
-.btn-sweep:hover .btn-label > span,
-a:hover > .btn-label > span,
-button:hover > .btn-label > span {
-  transform: translateY(-100%);
-}
-
 /* ── Obrysový text (watermarky) ──────────────────────────────── */
 .text-stroke {
-  -webkit-text-stroke: 1px rgba(255, 237, 223, 0.14);
+  -webkit-text-stroke: 1px var(--line);
   color: transparent;
 }
 
@@ -182,7 +297,7 @@ button:hover > .btn-label > span {
   left: 0;
   width: 50%;
   height: 100%;
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 237, 223, 0.14) 50%, transparent 80%);
+  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--fg) 14%, transparent) 50%, transparent 80%);
   /* transform namiesto left — animácia left spúšťa layout každý frame */
   transform: translateX(-170%) skewX(-18deg);
   transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
@@ -193,16 +308,337 @@ button:hover > .btn-label > span {
   transform: translateX(270%) skewX(-18deg);
 }
 
+/* ── Profil pohybu (lib/motion.ts) ───────────────────────────────
+   Atribút <html data-motion> nastavuje hlavičkový skript. Profil
+   "reduced" platí pri systémovom „obmedziť pohyb" AJ pri vypnutom
+   prepínači Motion — preto pravidlá nestoja len na @media dotaze.
+   Prechody plôch a priehľadnosti ostávajú (nesú význam: hover, fokus),
+   len sa skrátia; pohyb (transform) sa neanimuje.
+   OPRAVENÁ CHYBA (2026-12-01, Filip našiel v Chrome): pravidlo predtým
+   pridávalo „color" do prechodov VŠETKÝCH prvkov. Prechod farby textu na
+   odkazoch (<a>) sa v Chrome zasekol na čiernej → v tmavej téme boli
+   odkazy čierne na čiernom. Farba textu sa preto NIKDE neanimuje
+   (ani tu, ani v triede transition-surface nižšie). */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.15s !important;
+  transition-property: background-color, border-color, opacity, outline-color !important;
+  scroll-behavior: auto !important;
+}
+
+/* Poistka bez JavaScriptu: ak systém hlási „obmedziť pohyb" a
+   hlavičkový skript nebeží, aspoň CSS animácie sa vypnú. */
 @media (prefers-reduced-motion: reduce) {
-  .fx-grain {
-    animation: none;
-  }
-  .marquee-track {
-    animation-duration: 120s;
-  }
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion]) *,
+  html:not([data-motion]) *::before,
+  html:not([data-motion]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Domovská stránka: hero (fotka cez celú obrazovku) ──────────
+   Veľkosť obrieho BELIWOOD tak, aby slovo vyplnilo šírku. */
+:root {
+  --hero-size: clamp(3.75rem, 19.5vw, 26rem);
+}
+
+/* „Napíš mi." na mobile podľa jazyka: najdlhšie slovo daného jazyka
+   ešte vyplní šírku a nepretečie (SK Napíš, EN to me., DE Schreib,
+   PL do mnie.). Jazyk z <html lang>. */
+@media (max-width: 767px) {
+  :root:lang(sk) {
+    --giant-size: 27vw;
+  }
+  :root:lang(en) {
+    --giant-size: 25vw;
+  }
+  :root:lang(de) {
+    --giant-size: 22vw;
+  }
+  :root:lang(pl) {
+    --giant-size: 20vw;
+  }
+}
+
+/* Skladanie písmen: počiatočný (skrytý) stav platí LEN keď hlavičkový
+   skript nastavil profil s pohybom a LEN kým JS animáciu neprevezme
+   (:not(.is-assembled)). Bez JS / v reduced sú písmená hneď na mieste.
+   Poistka: keby JS vôbec nenabehol, CSS animácia ich po 2,5 s vráti.
+   OPRAVENÁ CHYBA (2026-12-01): skrytý stav predtým platil stále — keď
+   GSAP po dobehnutí zmazal svoje inline štýly (clearProps), CSS písmená
+   znova schovalo pod masku a BELIWOOD pri zapnutom Pohybe nikdy
+   neostal viditeľný. */
+html[data-motion="full"] [data-assemble]:not(.is-assembled) .ch,
+html[data-motion="lite"] [data-assemble]:not(.is-assembled) .ch {
+  opacity: 0; /* písmená sa zjavia natiahnuté (JS), dovtedy neviditeľné */
+  animation: assemble-failsafe 0.01s linear 2.5s forwards;
+}
+@keyframes assemble-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Úvod v hero (Dieste): pred prvým vykreslením je fotka orezaná na malý
+   obdĺžnik v strede — inak by sa najprv ukázala celá a potom „skočila".
+   Platí len keď hlavičkový skript nastavil data-intro (profil full,
+   prvá návšteva v session) a len kým JS animáciu neprevezme (.is-intro).
+   Poistka: po 3 s sa fotka ukáže celá aj bez JS. */
+html[data-intro] [data-intro-clip]:not(.is-intro) {
+  clip-path: inset(36% 37.5% 36% 37.5% round 1.25rem);
+  animation: intro-failsafe 0.01s linear 3s forwards;
+}
+@keyframes intro-failsafe {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+
+/* ── Domovská stránka: „Vybrané práce" (components/home/SelectedWorks) ──
+   data-mode="stack" = páry fotka + názov pod sebou (mobil, lite,
+   reduced, bez JS). data-mode="pin" = pripnutá scéna, jedno dielo na
+   obrazovku, diela sa prekrývajú a prepínajú scrollom. */
+
+/* STACK */
+.works[data-mode="stack"] .works-index,
+.works[data-mode="stack"] .works-counter {
+  display: none;
+}
+.works[data-mode="stack"] .works-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3.5rem, 8vw, 7rem);
+  padding-bottom: var(--section);
+}
+/* fotka má pevný pomer strán → názov vedľa nej (počítač) / pod ňou
+   (mobil) je vždy pri SVOJEJ fotke, nič sa neposúva */
+.works[data-mode="stack"] .work-photo {
+  aspect-ratio: 3 / 2;
+}
+@media (min-width: 768px) {
+  /* počítač: názov zarovnaný so spodkom fotky */
+  .works[data-mode="stack"] .work {
+    align-items: end;
+  }
+}
+
+/* PIN */
+.works[data-mode="pin"] .works-stage {
+  height: 100svh;
+}
+/* názov diela: bez delenia spojovníkom; dlhý názov je menší a najdlhšie
+   slovo sa vždy zmestí do stĺpca (--wt-len = počet písmen × 0,6 em) */
+.work-title {
+  font-size: min(
+    calc(var(--text-headline) * var(--wt-scale, 1)),
+    calc((100vw - 2 * var(--gutter)) / var(--wt-len, 10))
+  );
+  hyphens: manual;
+}
+@media (min-width: 768px) {
+  .work-title {
+    /* stĺpec textu = 4/12 šírky */
+    font-size: min(
+      calc(var(--text-headline) * var(--wt-scale, 1)),
+      calc((100vw - 2 * var(--gutter)) * 0.3 / var(--wt-len, 10))
+    );
+  }
+}
+.works[data-mode="pin"] .works-list {
+  flex: 1 1 auto;
+  min-height: 0; /* flex potomok sa smie zmenšiť pod výšku obsahu */
+}
+.works[data-mode="pin"] .work-number {
+  display: none;
+}
+.works[data-mode="pin"] .work {
+  position: absolute;
+  inset: 0;
+  align-items: center; /* názov a fotka zvisle vycentrované */
+  transition:
+    opacity 0.45s var(--curve-out-expo),
+    visibility 0.45s;
+}
+.works[data-mode="pin"] .work[data-active="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+/* fotka vyplní výšku scény (bez pevného pomeru strán) */
+.works[data-mode="pin"] .work > div:last-child,
+.works[data-mode="pin"] .work-photo {
+  height: 100%;
+}
+/* Riadok mriežky diela = PRESNE výška zoznamu (medzi hlavičkou a lištou).
+   Bez toho by bol riadok „auto" → percentuálne výšky by sa nerozlíšili
+   a fotka/text by mohli pretiecť pod lištu (Filip 2026-12-02, zmerané
+   v Chrome). Rám ostáva celá šírka stĺpca, výška = táto výška. */
+.works[data-mode="pin"] .work {
+  grid-template-rows: minmax(0, 1fr);
+}
+/* fotka aktívneho diela sa odhalí zdola nahor (clip-path) */
+.works[data-mode="pin"] .work .work-photo {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.9s var(--curve-out-expo);
+}
+.works[data-mode="pin"] .work[data-active="true"] .work-photo {
+  clip-path: inset(0 0 0 0);
+}
+
+/* ── Domovská stránka: ukážka časovej osi (TimelineTeaser) ───────
+   Neaktuálne roky sa stlmia LEN pri pohybe (data-motion full/lite);
+   bez JS a v reduced sú všetky roky plne viditeľné. */
+html[data-motion="full"] .timeline [data-year-row]:not(.is-current) .tl-year,
+html[data-motion="lite"] .timeline [data-year-row]:not(.is-current) .tl-year {
+  opacity: 0.45; /* stlmenie cez priehľadnosť, nie farbu (pozri chybu vyššie) */
+}
+.timeline .tl-year {
+  transition: opacity 0.4s var(--curve-out-expo);
+}
+/* aktuálny rok ukazuje štítok pri štvorčeku → rok v riadku sa skryje */
+html[data-motion="full"] .timeline [data-year-row].is-current .tl-year {
+  opacity: 0;
+}
+
+/* Hero: ozdobné slovo a sklenená karta — počiatočný (skrytý) stav LEN
+   pri pohybe, s poistkou ako pri skladaní písmen (keby JS zlyhal,
+   po ~3 s sa ukážu samé). JS pridá .is-drawn / .is-entered a prevezme. */
+html[data-motion="full"] [data-script]:not(.is-drawn),
+html[data-motion="lite"] [data-script]:not(.is-drawn) {
+  clip-path: inset(-20% 100% -20% 0%);
+  animation: script-failsafe 0.01s linear 2.8s forwards;
+}
+@keyframes script-failsafe {
+  to {
+    clip-path: inset(-20% 0% -20% 0%);
+  }
+}
+html[data-motion="full"] [data-enter]:not(.is-entered),
+html[data-motion="lite"] [data-enter]:not(.is-entered) {
+  opacity: 0;
+  animation: enter-failsafe 0.01s linear 3s forwards;
+}
+@keyframes enter-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Prechod plôch BEZ farby textu ─────────────────────────────────
+   Náhrada za Tailwind „transition-colors" (ten animuje aj color).
+   Animuje pozadie, okraje a priehľadnosť; farba textu sa pri hoveri
+   zmení okamžite. Dôvod: zaseknutý prechod farby na odkazoch v Chrome
+   (pozri „Profil pohybu" vyššie). */
+@utility transition-surface {
+  transition-property: background-color, border-color, outline-color, opacity, fill, stroke;
+  transition-duration: 200ms;
+  transition-timing-function: var(--curve-out-expo);
+}
+
+
+/* ── Časová os: hover ako Dieste (len full + myš) ───────────────────
+   Ostatné fotky stmavnú, hovernutá sa jemne zmenší a jej názov sa
+   ukáže VEDĽA nej (cez linku, v sklenenej pilulke). Bez JS, v lite /
+   reduced a na dotyku je názov obyčajne pod fotkou. Len opacity a
+   transform → plynulé. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  html[data-motion="full"] .timeline .tl-figure {
+    transition:
+      opacity 0.45s var(--curve-out-expo),
+      transform 0.6s var(--curve-out-expo);
+  }
+  html[data-motion="full"] .timeline:has(.tl-item:hover) .tl-item:not(:hover) .tl-figure {
+    opacity: 0.35;
+  }
+  html[data-motion="full"] .timeline .tl-item:hover .tl-figure {
+    transform: scale(0.97);
+  }
+  html[data-motion="full"] .timeline .tl-caption {
+    position: absolute;
+    top: 1rem;
+    z-index: 2;
+    margin: 0;
+    width: max-content;
+    max-width: 16rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    border-radius: 9999px;
+    padding: 0.4rem 0.9rem;
+    background: rgb(0 0 0 / 0.45);
+    color: var(--on-photo);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s var(--curve-out-expo);
+  }
+  html[data-motion="full"] .timeline .tl-caption .text-muted {
+    color: color-mix(in srgb, var(--on-photo) 70%, transparent);
+  }
+  /* ľavá fotka → názov vpravo cez linku; pravá → vľavo */
+  html[data-motion="full"] .timeline .tl-caption[data-side="left"] {
+    left: calc(100% + 1.25rem);
+  }
+  html[data-motion="full"] .timeline .tl-caption[data-side="right"] {
+    right: calc(100% + 1.25rem);
+    text-align: right;
+  }
+  html[data-motion="full"] .timeline .tl-item:hover .tl-caption {
+    opacity: 1;
+  }
+}
+
+/* Kontakt: tlačidlo Kopírovať pri hoveri jemne „pulzuje" (len full +
+   myš). Len transform a okraj; v reduced ho vypne globálne pravidlo. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="full"] .copy-btn:hover {
+    animation: copy-pulse 1.6s var(--curve-in-out) infinite;
+  }
+}
+@keyframes copy-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Materiály: pri hoveri sa kresba dreva jemne priblíži (len full + myš).
+   Len transform obrázka vnútri rámu (rám má overflow: hidden). */
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="full"] .swatch [data-photo] img {
+    transition: transform 0.8s var(--curve-out-expo);
+  }
+  html[data-motion="full"] .swatch:hover [data-photo] img {
+    transform: scale(1.06);
+  }
+}
+
+/* ── Admin: spodná lišta editora (components/admin/ui.tsx → StickyBar) ──
+   --admin-bar-h = skutočná výška lišty (meria JS). Na mobile je lišta
+   nad navigáciou (4rem + bezpečná zóna). scroll-padding-bottom: prvok,
+   na ktorý sa skočí (Tab, kotva, scrollIntoView), skončí NAD lištou. */
+html:has([data-admin-bar]) {
+  scroll-padding-bottom: calc(var(--admin-bar-h, 0px) + 4rem + env(safe-area-inset-bottom) + 1rem);
+}
+@media (min-width: 768px) {
+  html:has([data-admin-bar]) {
+    scroll-padding-bottom: calc(var(--admin-bar-h, 0px) + 1rem);
+  }
+}
+/* voľné miesto pod editorom = výška lišty (+ navigácia a bezpečná zóna na
+   mobile), aby sa koniec obsahu dal vysunúť nad lištu */
+html:has([data-admin-bar]) main {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom) + var(--admin-bar-h, 0px));
+}
+@media (min-width: 768px) {
+  html:has([data-admin-bar]) main {
+    padding-bottom: calc(3rem + var(--admin-bar-h, 0px));
   }
 }

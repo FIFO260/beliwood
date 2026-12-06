@@ -11,6 +11,7 @@
 // Pre "tvrdú" ochranu by bolo treba Redis/Upstash alebo Vercel WAF.
 
 import type { NextRequest } from "next/server";
+import { clientIp } from "@/lib/auth/clientIp";
 
 interface Bucket {
   count: number;
@@ -21,13 +22,13 @@ interface Bucket {
 // má vlastný nezávislý counter, aj keď zdieľajú tú istú Map.
 const buckets = new Map<string, Bucket>();
 
-/** Vytiahne IP adresu klienta z headerov (funguje za Vercel/proxy). */
+/**
+ * IP adresa klienta — rovnaké pravidlá ako prihlásenie (lib/auth/clientIp.ts):
+ * v produkcii len hlavičky od Vercelu, nikdy x-forwarded-for od klienta
+ * (predtým sa brala ako prvá → limit sa dal obísť inou „IP" pri každom pokuse).
+ */
 export function getClientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown"
-  );
+  return clientIp(req.headers);
 }
 
 /**

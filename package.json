@@ -6,7 +6,21 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:dict": "tsx scripts/check-dict.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "db:which": "node --env-file=.env.local node_modules/.bin/tsx scripts/db-which.ts",
+    "db:baseline": "node --env-file=.env.local node_modules/.bin/tsx scripts/db-baseline.ts",
+    "admin:user": "node --env-file=.env.local node_modules/.bin/tsx scripts/admin-user.ts",
+    "db:migrate-works": "node --env-file=.env.local node_modules/.bin/tsx scripts/migrate-works.ts",
+    "db:backfill-blur": "node --env-file=.env.local node_modules/.bin/tsx scripts/backfill-blur.ts",
+    "db:clean-sales": "node --env-file=.env.local node_modules/.bin/tsx scripts/clean-sales.ts",
+    "test:unit": "tsx --test 'lib/**/*.test.ts'",
+    "test:robot:unit": "robot/.venv/bin/python -m unittest discover -s robot/libraries -p \"test_*.py\"",
+    "test:robot": "npm run test:robot:unit && robot/.venv/bin/robot --name \"BeliWood acceptance\" --pythonpath robot/libraries --exclude prod --outputdir robot/results robot/tests",
+    "test:robot:prod": "npm run test:robot:unit && robot/run-prod.sh"
   },
   "dependencies": {
     "@vercel/blob": "^2.4.0",
@@ -18,7 +32,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "resend": "^6.12.4",
-    "three": "^0.184.0",
+    "sharp": "^0.35.6",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -26,7 +40,6 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.184.1",
     "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",

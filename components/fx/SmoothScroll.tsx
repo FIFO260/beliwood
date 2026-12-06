@@ -2,7 +2,8 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { setupGsap, ScrollTrigger, ScrollSmoother, prefersReducedMotion } from "./gsap";
+import { setupGsap, ScrollTrigger, ScrollSmoother } from "./gsap";
+import { useMotion } from "./MotionProvider";
 
 declare global {
   interface Window {
@@ -15,24 +16,24 @@ export const getSmoother = () =>
   (typeof window !== "undefined" && window.__smoother) || null;
 
 /**
- * ScrollSmoother obal celej stránky. Fixné prvky (navbar, košík,
- * kurzor, preloader) musia žiť MIMO tohto wrappera.
+ * ScrollSmoother obal celej stránky. Fixné prvky (navbar, prepínače)
+ * musia žiť MIMO tohto wrappera.
  * data-speed / data-lag na prvkoch vo vnútri fungujú automaticky.
+ *
+ * Plynulý scroll beží LEN v profile "full" (počítač s myšou, dosť
+ * výkonu, Motion zapnutý). Na dotyku a slabých zariadeniach by
+ * prekážal natívnemu scrollu a míňal výkon. Obal (div) sa vykreslí
+ * vždy, aby sa pri prepnutí profilu nemenila štruktúra stránky.
  */
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const { profile } = useMotion();
 
   useLayoutEffect(() => {
     setupGsap();
-    if (prefersReducedMotion()) return;
-
-    // GPU akcelerácia? Bez nej nechávame dekoratívne animácie (zrno) statické
-    const probe = document.createElement("canvas");
-    if (probe.getContext("webgl2") || probe.getContext("webgl")) {
-      document.documentElement.classList.add("fx-anim");
-    }
+    if (profile !== "full") return;
 
     const isDesktop = window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches;
     const smoother = ScrollSmoother.create({
@@ -49,7 +50,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       smoother.kill();
       window.__smoother = null;
     };
-  }, []);
+    // profil v závislostiach: prepnutie Motion smoother vytvorí / zruší
+  }, [profile]);
 
   // Po navigácii hore + prepočet trigger pozícií pre novú výšku obsahu
   useLayoutEffect(() => {

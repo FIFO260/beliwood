@@ -1,19 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getHomepageSettings, saveHomepageSettings } from "@/lib/db";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+// VYRADENÉ (fáza 4, Filip 2026-12-02): nahradil ho nový admin
+// (app/api/admin/works, materials, settings, photos). Vracia 410.
+import { gone } from "@/lib/admin/gone";
 
-export async function GET() {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  return NextResponse.json(await getHomepageSettings());
-}
-
-export async function PUT(req: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  const body = await req.json();
-  await saveHomepageSettings(body);
-  return NextResponse.json(body);
-}
+export const GET = gone;
+export const POST = gone;
+export const PUT = gone;
+export const PATCH = gone;
+export const DELETE = gone;

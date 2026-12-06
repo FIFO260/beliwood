@@ -6,7 +6,7 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 
 ## 1. Kontext a obmedzenia
 
-- BELIWOOD je **osobné (hobby) portfólio** Filipa — práca s masívnym drevom, ručne vyrobené predmety a nábytok. Filip je **fyzická osoba bez živnosti a bez IČO**. Pôvodne to bol e-shop (ceny, košík, checkout, objednávky).
+- BELIWOOD je **hobby portfólio** prác z masívneho dreva. **Autorom diel je Matej** (ručne vyrobené predmety a nábytok); **Filip** web vyvíja a prevádzkuje ako **fyzická osoba bez živnosti a bez IČO** (zmena 2026-12-01: pôvodne sa predpokladalo, že autorom je Filip). Pôvodne to bol e-shop (ceny, košík, checkout, objednávky).
 - **Bez živnosti web nesmie nič predávať ani ponúkať služby.** Môže len **ukazovať tvorbu** (portfólio) a dať kontakt na všeobecné otázky. Nesmie obsahovať ceny, „do košíka", „skladom", „predávame", objednávkový proces, formuláre tváriace sa ako objednávka, ani **ponuku zákaziek** („nábytok na mieru", „výroba na objednávku", „cenová ponuka", „objednajte si"). Web nesmie pôsobiť ako firma (žiadne „naša firma", „zákazníci", obchodné meno).
 - Stack (ostáva): Next.js 16 (App Router, `proxy.ts` namiesto middleware), React 19, TypeScript, Tailwind v4, GSAP, Neon Postgres + Drizzle, Vercel Blob, Resend (len ak sa použije), hosting zatiaľ Vercel.
 - Pred písaním Next.js kódu čítaj `node_modules/next/dist/docs/` (pozri `AGENTS.md`).
@@ -62,6 +62,11 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
   - Základ: takmer čierna (navrhnúť odtieň, napr. okolo `#0B0B0B`), tehlová ako hlavný akcent (napr. okolo `#9C4A32`), jemne teplá svetlá neutrálna na text a svetlé plochy (napr. okolo `#EDE6DD`).
   - Uvedené hodnoty sú **len východisko**; presné tokeny určí `DESIGN.md` po prečítaní screenshotov a Impeccable `colorize`, vrátane kontroly kontrastu (WCAG AA).
   - Tokeny nahradia staré v `app/globals.css` a všade, kde sa používajú pevné farby (`#0D1321`, `#FFEDDF`, `#C5D86D`, `#86615C`).
+- **Fotky tvoria väčšinu webu (rozhodnuté 2026-11-30).** Ako pri Dieste: veľké fotky cez celú šírku alebo vo veľkých blokoch, text len doplnok. Fotky diel a dreva sú hlavný obsah, rozloženie sa im prispôsobuje (nie naopak).
+- **Hnedá farba vychádza z fotiek.** Filipovi sa páči teplá hnedá/tehlová z Dieste fotiek. Návrh na rozhodnutie vo fáze 2:
+  - globálny akcent = teplá hnedá blízko tehly (východisko ~`#A55F2D`, presný odtieň podľa Filipových fotiek),
+  - **farba z fotky:** pri nahratí fotky v admine sa z nej automaticky vypočíta dominantná teplá farba (napr. `sharp`), uloží sa k dielu a použije sa ako jemný akcent pri danom diele (pozadie pod fotkou, bodka na časovej osi, hover). Fotka sa tým nemení.
+- **Konzistentné fotky:** aby web pôsobil zladene, Filip dostane krátky **návod na fotenie** (teplé svetlo, tmavé/neutrálne pozadie, rovnaké uhly, detail kresby dreva) a voliteľne jednotnú jemnú úpravu (teplota, kontrast) — len úprava farieb, nie zmena obsahu fotky; pri výraznej úprave AI ponechať poznámku.
 - **Inšpirácia:** `docs/ref/odkazy.md` (Dieste: vrstvený hero, časová os diel, štítok „čoskoro"; Vandana: abstraktný hero reagujúci na kurzor, viditeľný vypínač animácií, číslovaný zoznam diel).
 - Fonty: dnes Playfair Display (nadpisy), Inter (text), JetBrains Mono. Zachovať, kým Impeccable `typeset` nenavrhne lepšie zdôvodnenú zmenu; pri maskovaných SplitText nadpisoch držať `leading` ≥ 1.15 (orezávanie písmen).
 - **Vzor štýlu:** Filip dodá screenshoty z Pinterestu (priložia sa do `docs/ref/`). Pred návrhom ich prečítať a zhrnúť do `DESIGN.md` (rytmus, mriežka, typografia, pomery fotka/text).
@@ -88,7 +93,10 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
   - Najnavštevovanejšie stránky a diela (top N).
   - (Nie je požadované zariadenie, krajina, referrer — nepridávať bez schválenia.)
 - Objednávky: záložka zmizne; tabuľka `orders` ostáva v DB len na čítanie/export, API vypnuté.
-- **Prihlásenie:** len heslo, ale opravené — session s expiráciou uložená v DB (náhodný token, nie konštantný HMAC), odhlásenie, rate limit uložený v DB (nie v pamäti), bezpečné cookie (`httpOnly`, `sameSite=strict`, `secure`), CSRF-odolné mutácie (kontrola `Origin`).
+- **Prihlásenie (fáza 4, Filip 2026-12-02):** **dva účty** (Filip, Matej) — meno + heslo (scrypt), účty vytvára Filip lokálne skriptom `npm run admin:user`, pri prvom prihlásení povinná zmena hesla (min. 12 znakov). Session uložená v DB (náhodný token, v DB len SHA-256), platnosť **30 dní posuvne**, odhlásenie, „Odhlásiť všade", rate limit (10 pokusov / 15 min na IP aj meno) v DB, bezpečné cookie (`httpOnly`, `sameSite=strict`, `secure`, v produkcii `__Host-`), kontrola `Origin` pri zápisoch. História zmien 90 dní. Starý spoločný `ADMIN_PASSWORD` login ostáva prechodne, kým Filip nepotvrdí nový na produkcii; potom sa zmaže.
+- **Admin pre mobil (Matej, Android):** spodná lišta Diela / Materiály / Domov / Účet; nové dielo „najprv fotky" (viac fotiek naraz, 3 paralelne, priebeh a opakovanie pre každú, max 20), koncept → zverejniť → archív → natrvalo zmazať len z archívu; tón z palety hlavnej fotky; výrez pre hero (priehľadné PNG, poloha ťahaním/pinchom v % fotky).
+- **Texty:** SK povinné, EN/DE/PL voliteľné (prázdne = web ukáže slovenský text s `lang="sk"`). Texty admina sú len po slovensky (`dictionaries/admin.sk.json`).
+- **Oddelené prostredia:** zmeny databázy najprv na Neon dev vetve; uploady z `next dev` pod predponou Blob `dev/`.
 - Upload fotiek: ponechať kompresiu a HEIC→JPEG v prehliadači, limit ~4 MB; riešiť osirotené súbory; stav Blob store je nejasný (pozri wiki `beliwood-admin-a-upload`).
 
 ## 8. Návštevnosť — návrh dát
@@ -159,8 +167,9 @@ Filip je fyzická osoba bez živnosti a IČO; web je nekomerčné hobby portfól
 - Kontakt je na všeobecné otázky, nie na objednávky.
 
 **GDPR / ochrana údajov** (`/ochrana-udajov`, 4 jazyky)
-- Prevádzkovateľ: Filip Kočiš, fyzická osoba, info@beliwood.sk.
-- Uviesť len spracúvania, ktoré **naozaj** prebiehajú: e-mailová komunikácia (ak niekto napíše), anonymné štatistiky návštev (fáza 5: bez cookies, IP sa neukladá, len denný hash), technické logy hostingu, prihlásenie do adminu (len Filip).
+- Prevádzkovateľ: Filip Kočiš, fyzická osoba, info@beliwood.sk (prevádzkuje web; autorom diel je Matej).
+- **Matej je na webe uvedený menom (a neskôr fotkou) → treba jeho súhlas** so zverejnením mena, fotky a textu „O mne"; ideálne písomne (stačí e-mail). Texty o ňom len od neho.
+- Uviesť len spracúvania, ktoré **naozaj** prebiehajú: e-mailová komunikácia (ak niekto napíše), anonymné štatistiky návštev (fáza 5: bez cookies, IP sa neukladá, len denný hash), technické logy hostingu, prihlásenie do adminu (Filip a Matej: meno účtu, hash hesla, zoznam prihlásení, hash IP pre limit pokusov, história zmien 90 dní).
 - Právny základ, doba uchovávania, práva dotknutej osoby, ÚOOÚ SR, sprostredkovatelia, ktorí sa reálne používajú (Vercel, Neon; Resend len ak sa ešte používa) a prenos mimo EÚ.
 - **Cookies:** len nevyhnutné (admin session). Žiadne analytické/marketingové cookies → cookie lišta netreba. Ak by pribudli, najprv súhlas.
 - **Žiadne požiadavky na tretie strany s IP návštevníka bez dôvodu:** fonty hostovať lokálne (`next/font`), žiadne Google Fonts CDN, žiadne embedy (YouTube, mapy, sociálne siete) bez súhlasu.

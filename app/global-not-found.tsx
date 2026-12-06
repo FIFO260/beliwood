@@ -10,8 +10,7 @@
 //
 // Jazyk tu nepoznáme (adresa nepatrí žiadnej route) → slovenčina
 // (predvolený jazyk). Odkaz vedie na „/", kde proxy.ts vyberie jazyk
-// podľa prehliadača. Vzhľad je dočasný — 404 stránka sa navrhne
-// spolu s Filipom vo fáze 6 (SPEC: dizajn plánujeme spolu).
+// podľa prehliadača. Vzhľad: Filip 2026-12-01 (fáza 3).
 //
 // Next.js sem automaticky pridá <meta name="robots" content="noindex">
 // a odpoveď má stav 404.
@@ -19,8 +18,10 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
-import Link from "next/link";
+import { uncutSans } from "@/lib/fonts";
 import sk from "@/dictionaries/sk.json";
+import en from "@/dictionaries/en.json";
+import NotFoundView from "@/components/notfound/NotFoundView";
 
 const t = sk.notFound;
 
@@ -28,18 +29,16 @@ export const metadata: Metadata = {
   title: `${t.title} — BeliWood`,
 };
 
+// Vzhľad rovnaký ako 404 vo vnútri webu (components/notfound/NotFoundView),
+// len bez navigácie a pohybu. Jazyk nepoznáme → slovenčina + jedna veta
+// po anglicky pre zahraničných návštevníkov.
 export default function GlobalNotFound() {
   return (
-    <html lang="sk" className="h-full">
-      <body className="min-h-full flex flex-col font-body antialiased">
-        <main className="flex flex-1 flex-col items-center justify-center bg-[#0D1321] px-6 text-center text-[#FFEDDF]">
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-[#FFEDDF]/40">404</p>
-          <h1 className="mb-4 font-display text-4xl font-bold md:text-5xl">{t.title}</h1>
-          <p className="mb-10 text-sm text-[#FFEDDF]/70">{t.text}</p>
-          {/* "/" → proxy.ts presmeruje na jazyk podľa prehliadača. */}
-          <Link href="/" className="text-sm underline underline-offset-4">
-            {t.back}
-          </Link>
+    <html lang="sk" className={`h-full ${uncutSans.variable}`}>
+      <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
+        <main className="flex-1">
+          {/* "/" → proxy.ts presmeruje na jazyk podľa prehliadača */}
+          <NotFoundView t={t} homeHref="/" extra={en.notFound} />
         </main>
       </body>
     </html>

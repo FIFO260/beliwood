@@ -1,13 +1,32 @@
 "use client";
 
+// ============================================================
+// components/Navbar.tsx — hlavná navigácia (štýl TERRA)
+// ============================================================
+// Podľa Filipovej spätnej väzby (2026-12-01, Pinterest „TERRA"):
+//  - VĽAVO zaoblené „pilulky" s odkazmi (Portfólio, Materiály, O mne,
+//    Kontakt); aktuálna stránka je plná,
+//  - V STREDE logo BELIWOOD,
+//  - VPRAVO jazyk, téma a Pohyb (tiež pilulky).
+//
+// FARBA: na domovskej stránke leží navigácia priehľadne NAD fotkou
+// (hero) → svetlý text (--on-photo) v oboch témach. Keď fotka odíde
+// (alebo na iných stránkach), farby sa vrátia k téme a pilulky dostanú
+// matné sklenené pozadie, aby boli čitateľné nad čímkoľvek. Okraje
+// a ikonky idú cez currentColor → stačí zmeniť farbu textu hlavičky.
+//
+// Pri scrolle DOLE sa navigácia schová, pri scrolle HORE vráti.
+// Mobil/tablet: logo + pilulka „Menu" → menu cez celú obrazovku na
+// <details>/<summary> (funguje aj BEZ JavaScriptu).
+// ============================================================
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
 import { SALES_ENABLED } from "@/lib/features";
-import { gsap, setupGsap } from "@/components/fx/gsap";
-import { getSmoother } from "@/components/fx/SmoothScroll";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { MotionToggle, ThemeToggle } from "@/components/nav/Toggles";
 
 interface NavT {
   home: string;
@@ -18,246 +37,188 @@ interface NavT {
   cartLabel: string;
   menuLabel: string;
 }
+interface UiT {
+  menu: string;
+  close: string;
+  mainNav: string;
+  home: string;
+  theme: string;
+  themeDark: string;
+  themeLight: string;
+  motion: string;
+  motionOn: string;
+  motionOff: string;
+  language: string;
+}
 
-export default function Navbar({ t, lang }: { t: NavT; lang: string }) {
-  const { count, openCart } = useCartStore();
+export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string }) {
   const pathname = usePathname();
-  const navRef = useRef<HTMLElement>(null);
-  const badgeRef = useRef<HTMLSpanElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuTl = useRef<gsap.core.Timeline | null>(null);
-  const lastScrollY = useRef(0);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
+  // stránky, ktoré začínajú fotkou cez celú obrazovku: domov a detail
+  // diela (/portfolio/12). Slúži len ako prvý odhad pred meraním.
+  const photoPage = isHome || /\/portfolio\/[^/]+\/?$/.test(pathname);
+  const [hidden, setHidden] = useState(false);
+  // je navigácia práve nad fotkou v hero? (domov, detail diela)
+  const [overPhoto, setOverPhoto] = useState(photoPage);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  // košík je vypnutý (lib/features.ts); hook voláme vždy kvôli pravidlám Reactu
+  const { count, openCart } = useCartStore();
 
-  const isActive = (path: string) =>
-    path === `/${lang}` || path === `/${lang}/`
-      ? pathname === `/${lang}` || pathname === `/${lang}/`
-      : pathname.startsWith(path);
+  const links = [
+    { href: `/${lang}/portfolio`, label: t.kolekcia },
+    { href: `/${lang}/materialy`, label: t.wood },
+    { href: `/${lang}/o-mne`, label: t.about },
+    { href: `/${lang}/kontakt`, label: t.contact },
+  ];
+  const isActive = (href: string) => pathname.startsWith(href);
 
-  const navClass = (path: string) =>
-    `link-line text-sm font-medium transition-colors ${
-      isActive(path) ? "is-active text-[#C5D86D]" : "text-[#FFEDDF]/70 hover:text-[#FFEDDF]"
-    }`;
-
-  // skry pri scrolle dole, ukáž pri scrolle hore + scrolled pozadie
+  // ── scroll: schovanie pri scrolle dole + „sme ešte nad fotkou?" ──
+  // rAF: maximálne jedna kontrola na snímok (scroll event chodí častejšie)
   useEffect(() => {
-    setupGsap();
-    const nav = navRef.current;
-    if (!nav) return;
-
-    const updateNavH = () => {
-      const pct = (gsap.getProperty(nav, "yPercent") as number) || 0;
-      const h = Math.max(0, 64 * (1 + pct / 100));
-      document.documentElement.style.setProperty("--nav-h", `${h}px`);
-    };
-
-    // rAF throttle + tween len pri zmene stavu — pôvodne sa pri každom
-    // scroll evente vytváral nový (stohujúci sa) tween
-    let hidden = false;
+    let lastY = window.scrollY;
     let ticking = false;
-    const handleScroll = () => {
+    const update = () => {
+      const y = window.scrollY;
+      if (y < 80) setHidden(false);
+      else if (Math.abs(y - lastY) > 6) setHidden(y > lastY);
+      // navigácia je „nad fotkou", kým fotka (prvok s data-hero-photo)
+      // ešte siaha pod jej spodný okraj. Meriame skutočnú polohu —
+      // funguje aj s plynulým scrollom a s menšou fotkou na mobile.
+      const hero = document.querySelector("[data-hero-photo]");
+      setOverPhoto(!!hero && hero.getBoundingClientRect().bottom > 90);
+      lastY = y;
+      ticking = false;
+    };
+    const onScroll = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        const currentY = window.scrollY;
-        setScrolled(currentY > 40);
-        const shouldHide = currentY > lastScrollY.current && currentY > 120;
-        if (shouldHide !== hidden) {
-          hidden = shouldHide;
-          gsap.to(nav, {
-            yPercent: hidden ? -100 : 0,
-            duration: 0.4,
-            ease: "beli",
-            overwrite: true,
-            onUpdate: updateNavH,
-          });
-        }
-        lastScrollY.current = currentY;
-      });
+      requestAnimationFrame(update);
     };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // pop badge-u pri zmene počtu kusov
-  const itemCount = count();
-  useEffect(() => {
-    if (itemCount > 0 && badgeRef.current) {
-      gsap.fromTo(
-        badgeRef.current,
-        { scale: 0.3 },
-        { scale: 1, duration: 0.6, ease: "elastic.out(1.2, 0.5)" },
-      );
-    }
-  }, [itemCount]);
-
-  // fullscreen mobilné menu
-  useEffect(() => {
-    const menu = menuRef.current;
-    if (!menu) return;
-    setupGsap();
-    const links = menu.querySelectorAll(".m-link");
-    const meta = menu.querySelectorAll(".m-meta");
-    menuTl.current = gsap
-      .timeline({ paused: true })
-      .set(menu, { pointerEvents: "auto" })
-      .to(menu, { clipPath: "inset(0% 0 0 0)", duration: 0.7, ease: "beli" })
-      .from(links, { yPercent: 120, duration: 0.7, ease: "beli", stagger: 0.07 }, "-=0.3")
-      .from(meta, { autoAlpha: 0, y: 12, duration: 0.5, stagger: 0.08 }, "-=0.4");
-    return () => {
-      menuTl.current?.kill();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!menuTl.current) return;
-    if (menuOpen) {
-      menuTl.current.timeScale(1).play();
-      getSmoother()?.paused(true);
-    } else {
-      menuTl.current.timeScale(1.6).reverse();
-      getSmoother()?.paused(false);
-    }
-  }, [menuOpen]);
-
-  // zavri menu pri navigácii
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setMenuOpen(false));
-    return () => cancelAnimationFrame(id);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    requestAnimationFrame(update);
+    return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  // Nová informačná architektúra (SPEC §4). „O mne" je samostatná stránka
-  // (predtým skok na sekciu #about na domovskej stránke) a „Produkty"
-  // zanikli — výrobky sú súčasťou portfólia.
-  const links = [
-    { href: `/${lang}/`, label: t.home, path: `/${lang}` },
-    { href: `/${lang}/portfolio`, label: t.kolekcia, path: `/${lang}/portfolio` },
-    { href: `/${lang}/materialy`, label: t.wood, path: `/${lang}/materialy` },
-    { href: `/${lang}/o-mne`, label: t.about, path: `/${lang}/o-mne` },
-    { href: `/${lang}/kontakt`, label: t.contact, path: `/${lang}/kontakt` },
-  ];
+  // ── mobilné menu: zavrieť pri navigácii a klávesom Esc ───────
+  useEffect(() => {
+    if (detailsRef.current) detailsRef.current.open = false;
+  }, [pathname]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && detailsRef.current?.open) {
+        detailsRef.current.open = false;
+        detailsRef.current.querySelector("summary")?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-  // priehľadný navbar len tam, kde stránka začína tmavou sekciou
-  const normalized = pathname.replace(/\/+$/, "");
-  const darkTop = [
-    `/${lang}`,
-    `/${lang}/materialy`,
-    `/${lang}/portfolio`,
-  ].includes(normalized);
+  // Pilulka = matné sklo, aby bola čitateľná nad AKOUKOĽVEK fotkou:
+  //  - nad fotkou: tmavé priesvitné sklo + svetlý text (--on-photo);
+  //    svetlá fotka by inak „zjedla" svetlé písmo (Filip 2026-12-01)
+  //  - inde: sklo z farby pozadia témy
+  const glass = overPhoto ? "bg-black/35 backdrop-blur-md" : "bg-canvas/70 backdrop-blur-md";
+  const pill = `rounded-full border px-4 py-2 text-label transition-surface ${glass}`;
+  const pillIdle = overPhoto
+    ? "border-on-photo/25 hover:border-on-photo/60"
+    : "border-current/30 hover:border-current/70";
+  // aktuálna stránka = plná pilulka (nad fotkou svetlá s tmavým textom)
+  const pillActive = overPhoto ? "border-on-photo bg-on-photo text-black" : "border-fg bg-fg text-canvas";
 
   return (
-    <>
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out-expo ${
+        hidden ? "-translate-y-full" : "translate-y-0"
+      } ${overPhoto ? "text-on-photo" : "text-fg"}`}
+    >
       <nav
-        ref={navRef}
-        className={`fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-          scrolled || menuOpen || !darkTop
-            ? "border-b border-[#FFEDDF]/10 bg-[#0D1321]/95 backdrop-blur-sm"
-            : "border-b border-transparent bg-transparent"
-        }`}
+        aria-label={ui.mainNav}
+        className="relative flex h-[var(--nav-h)] items-center justify-between gap-4 px-5 md:px-8"
       >
-        <div className="mx-auto flex h-16 max-w-[96rem] items-center justify-between px-6">
-          <Link href={`/${lang}/`} className="relative z-50 flex items-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="BeliWood" style={{ height: 36, width: 120 }} />
-          </Link>
-
-          {/* Desktop */}
-          <div className="hidden items-center gap-9 md:flex">
-            {links.map((l) => (
-              <Link key={l.path} href={l.href} className={navClass(l.path)}>
-                {l.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="relative z-50 flex items-center gap-4">
-            <LanguageSwitcher currentLang={lang} />
-
-            {/* Ikona košíka len pri zapnutom predaji (lib/features.ts). */}
-            {SALES_ENABLED && (
-            <button
-              onClick={openCart}
-              className="relative p-2 text-[#FFEDDF] transition-colors hover:text-[#C5D86D]"
-              aria-label={t.cartLabel}
-            >
-              <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"
-                />
-              </svg>
-              {itemCount > 0 && (
-                <span
-                  ref={badgeRef}
-                  className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#C5D86D] text-xs font-bold leading-none text-[#0D1321]"
+        {/* ── vľavo: pilulky s odkazmi (počítač) ── */}
+        <ul className="hidden items-center gap-2 lg:flex">
+          {links.map((l) => {
+            const active = isActive(l.href);
+            return (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`${pill} inline-block ${active ? pillActive : pillIdle}`}
                 >
-                  {itemCount}
-                </span>
-              )}
-            </button>
-            )}
+                  {l.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
-            {/* Hamburger */}
-            <button
-              className="group flex h-10 w-10 flex-col items-center justify-center gap-[5px] md:hidden"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={t.menuLabel}
-              aria-expanded={menuOpen}
-            >
-              <span
-                className={`h-px w-6 bg-[#FFEDDF] transition-transform duration-300 ${
-                  menuOpen ? "translate-y-[3px] rotate-45" : ""
-                }`}
-              />
-              <span
-                className={`h-px w-6 bg-[#FFEDDF] transition-transform duration-300 ${
-                  menuOpen ? "-translate-y-[3px] -rotate-45" : ""
-                }`}
-              />
-            </button>
+        {/* ── stred: logo ── */}
+        {/* logo tiež ako sklenená pilulka (aj na mobile) — čitateľné nad fotkou */}
+        <Link
+          href={`/${lang}`}
+          aria-label={ui.home}
+          className={`rounded-full px-4 py-2 text-label font-medium tracking-[0.08em] lg:absolute lg:left-1/2 lg:-translate-x-1/2 ${glass}`}
+        >
+          BELIWOOD
+        </Link>
+
+        {/* ── vpravo: jazyk, téma, pohyb (počítač) ── */}
+        <div className="hidden items-center gap-2 lg:flex">
+          <div className={`rounded-full ${glass}`}>
+            <LanguageSwitcher currentLang={lang} label={ui.language} />
           </div>
+          <ThemeToggle t={ui} className={glass} />
+          <MotionToggle t={ui} className={glass} />
+          {SALES_ENABLED && (
+            <button type="button" onClick={openCart} className={`${pill} ${pillIdle}`}>
+              {t.cartLabel} ({count()})
+            </button>
+          )}
         </div>
-      </nav>
 
-      {/* Fullscreen mobilné menu */}
-      <div
-        ref={menuRef}
-        className="pointer-events-none fixed inset-0 z-40 flex flex-col justify-between bg-[#0D1321] px-8 pb-10 pt-28 md:hidden"
-        style={{ clipPath: "inset(0 0 100% 0)" }}
-      >
-        <nav className="flex flex-col gap-2">
-          {links.map((l) => (
-            <div key={l.path} className="overflow-hidden py-1">
-              <Link
-                href={l.href}
-                onClick={() => setMenuOpen(false)}
-                className={`m-link block font-display text-5xl font-bold leading-tight ${
-                  isActive(l.path) ? "text-[#C5D86D]" : "text-[#FFEDDF]"
-                }`}
-              >
-                {l.label}
-              </Link>
-            </div>
-          ))}
-        </nav>
-
-        <div className="flex items-end justify-between">
-          <span className="m-meta font-mono text-[10px] uppercase tracking-[0.25em] text-[#FFEDDF]/35">
-            Beliwood — Slovensko
-          </span>
-          <a
-            href="mailto:info@beliwood.sk"
-            className="m-meta text-sm text-[#C5D86D]"
+        {/* ── mobil / tablet: pilulka „Menu" → menu cez celú obrazovku ── */}
+        <details ref={detailsRef} className="group lg:hidden">
+          <summary
+            className={`relative z-50 flex cursor-pointer list-none items-center gap-2 ${pill} ${pillIdle} group-open:text-fg [&::-webkit-details-marker]:hidden`}
           >
-            info@beliwood.sk
-          </a>
-        </div>
-      </div>
-    </>
+            <span className="group-open:hidden">{ui.menu}</span>
+            <span className="hidden group-open:inline">{ui.close}</span>
+            <span aria-hidden className="relative block h-2 w-4">
+              <span className="absolute inset-x-0 top-0 h-px bg-current transition-transform duration-300 group-open:translate-y-1 group-open:rotate-45" />
+              <span className="absolute inset-x-0 bottom-0 h-px bg-current transition-transform duration-300 group-open:-translate-y-[3px] group-open:-rotate-45" />
+            </span>
+          </summary>
+          <div className="fixed inset-0 z-40 flex flex-col justify-between bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8">
+            <ul className="flex flex-col items-start gap-3">
+              <li>
+                <Link href={`/${lang}`} className="inline-block rounded-full border border-line px-6 py-3 text-headline">
+                  {t.home}
+                </Link>
+              </li>
+              {links.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    aria-current={isActive(l.href) ? "page" : undefined}
+                    className={`inline-block rounded-full border px-6 py-3 text-headline ${
+                      isActive(l.href) ? "border-fg bg-fg text-canvas" : "border-line"
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
+              <LanguageSwitcher currentLang={lang} label={ui.language} />
+              <ThemeToggle t={ui} />
+              <MotionToggle t={ui} />
+            </div>
+          </div>
+        </details>
+      </nav>
+    </header>
   );
 }

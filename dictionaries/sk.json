@@ -1,4 +1,18 @@
 {
+  "_placeholders": [
+    "materials.species.*.character",
+    "materials.species.*.text",
+    "about.pageText1",
+    "about.pageText2",
+    "about.how1Title",
+    "about.how2Title",
+    "about.how3Title",
+    "about.how1Text",
+    "about.how2Text",
+    "about.how3Text",
+    "about.helloNeutral",
+    "materials.textPlaceholder"
+  ],
   "nav": {
     "home": "Domov",
     "wood": "Materiály",
@@ -8,108 +22,8 @@
     "menuLabel": "Menu",
     "contact": "Kontakt"
   },
-  "hero": {
-    "tagline": "Ručná práca · Masívne drevo",
-    "line1": "Masívne",
-    "line2": "drevo",
-    "sub": "Ukážky ručnej práce z masívneho dreva — nábytok, drobné predmety a materiály.",
-    "ctaWood": "Zobraziť drevo",
-    "ctaFurniture": "Výrobky z masívu",
-    "scroll": "Scroll"
-  },
-  "marquee": [
-    "Masívne drevo",
-    "Živá hrana",
-    "Dub · Orech · Buk",
-    "Ručná práca",
-    "Nábytok",
-    "Drobné predmety"
-  ],
   "home": {
-    "woodBadge": "Drevo",
-    "woodTitle": "Masívne dosky a hranoly",
-    "woodSub": "Druhy dreva a materiály, z ktorých vznikajú výrobky BeliWood.",
-    "naturalEdge": "Živá hrana",
-    "woodCtaTitle": "Prehľad materiálov",
-    "woodCtaSub": "Filtrujte podľa druhu, hrúbky a povrchu.",
-    "woodCtaBtn": "Prejsť na drevo →",
-    "furnitureTitle": "Výrobky z masívu",
-    "hsBadge": "Výber prác",
-    "hsTitle1": "Ručne",
-    "hsTitle2": "vyrobené",
-    "hsScroll": "Scrollujte →",
-    "aboutBadge": "O mne",
-    "aboutTitle": "Ručná práca\nz masívneho dreva",
-    "aboutP1": "BeliWood je moje osobné portfólio — ručná práca z masívneho dreva. Viac o tom, ako vznikajú jednotlivé kusy, tu čoskoro doplním.",
-    "aboutP2": "Na tejto stránke nájdete ukážky hotových prác a materiálov.",
-    "aboutLink": "Pozrieť práce →"
-  },
-  "products": {
-    "badge": "Výber prác",
-    "title": "Výrobky",
-    "sub": "Každý kus ručne vyrobený s láskou k drevu a remeselnej dokonalosti.",
-    "all": "Všetko",
-    "catFurniture": "Nábytok",
-    "catAccessories": "Doplnky",
-    "catKitchen": "Kuchyňa",
-    "count1": "kus",
-    "count2": "kusy",
-    "count5": "kusov",
-    "addToCart": ""
-  },
-  "wood": {
-    "badge": "Masívne drevo",
-    "title": "Materiály",
-    "sub": "Prehľad druhov dreva a materiálov — dosky, hranoly a živá hrana v rôznych rozmeroch.",
-    "filters": "Filtre",
-    "clearAll": "Zrušiť všetky filtre",
-    "clearCount": "Zrušiť filtre",
-    "noResults": "Žiadne výsledky",
-    "noResultsSub": "Skúste zmeniť kombináciu filtrov.",
-    "resetFilters": "Zrušiť všetky filtre",
-    "inStockOnly": "",
-    "filterState": "Stav dreva",
-    "filterSpecies": "Drevina",
-    "filterThickness": "Hrúbka (mm)",
-    "filterSurface": "Povrchová úprava",
-    "filterAvailability": "",
-    "stateAll": "Všetko",
-    "stateFresh": "Čerstvé",
-    "stateAirDry": "Vzduchosuché",
-    "stateKiln": "Sušené v sušičke",
-    "naturalEdge": "Živá hrana",
-    "inStock": "",
-    "onOrder": "",
-    "filterCategory": "Typ",
-    "filterPrice": "",
-    "priceFrom": "",
-    "priceTo": "",
-    "availAll": "",
-    "availInStock": "",
-    "availOnOrder": "",
-    "specThickness": "Hrúbka",
-    "specWidth": "Šírka",
-    "specLength": "Dĺžka",
-    "specMoisture": "Vlhkosť",
-    "specSurface": "Povrch",
-    "perPiece": "",
-    "addToCart": "",
-    "inquire": "",
-    "catHodiny": "Hodiny",
-    "catStoly": "Jedálenské stoly",
-    "catKonferencny": "Konferenčný stôl",
-    "catPostele": "Postele",
-    "catKniznice": "Knižnice",
-    "catDoskaUmyvadlo": "Doska pod umývadlo",
-    "catForsty": "Foršty / dosky",
-    "catMonolity": "Monolity XXL",
-    "catHranoly": "Hranoly",
-    "catPriecneRezy": "Priečne rezy / koláče",
-    "catKorene": "Korene",
-    "catAtyp": "Atyp",
-    "count1": "kus",
-    "count2": "kusy",
-    "count5": "kusov"
+    "aboutP1": "BeliWood je moje osobné portfólio — ručná práca z masívneho dreva. Viac o tom, ako vznikajú jednotlivé kusy, tu čoskoro doplním."
   },
   "detail": {
     "home": "Domov",
@@ -133,12 +47,6 @@
     "total": "",
     "toCheckout": ""
   },
-  "kolekcia": {
-    "badge": "Portfolio",
-    "title": "Ručne vyrobené\nz masívneho dreva",
-    "sub": "Výber hotových prác z masívneho dreva.",
-    "madeFrom": "Vyrobené z"
-  },
   "checkout": {
     "badge": "",
     "title": ""
@@ -152,7 +60,6 @@
     "home": ""
   },
   "labels": {
-    "view": "Pozrieť",
     "species": {
       "Dub": "Dub",
       "Buk": "Buk",
@@ -164,47 +71,32 @@
       "Oliva": "Oliva",
       "Javor": "Javor"
     },
-    "states": {
-      "Čerstvé": "Čerstvé",
-      "Vzduchosuché": "Vzduchosuché",
-      "Sušené v sušičke": "Sušené v sušičke"
-    },
-    "surfaces": {
-      "Bez povrchovej úpravy": "Bez povrchovej úpravy",
-      "Zrovnané na CNC": "Zrovnané na CNC"
-    },
     "productCategories": {
       "nábytok": "Nábytok",
       "doplnky": "Doplnky",
       "kuchyňa": "Kuchyňa"
-    },
-    "viewDetail": "Zobraziť detail"
+    }
   },
   "footer": {
-    "tagline": "Ručne vyrábaný drevený nábytok a doplnky z masívneho dreva.",
-    "navTitle": "Navigácia",
     "home": "Domov",
     "products": "Portfólio",
     "about": "O mne",
     "order": "",
-    "contactTitle": "Kontakt",
-    "rights": "Všetky práva vyhradené.",
-    "bottomTag": "Ručná výroba · Masívne drevo",
     "privacy": "Ochrana osobných údajov"
   },
   "privacy": {
     "title": "Zásady ochrany osobných údajov",
-    "updated": "Posledná aktualizácia: november 2026",
+    "updated": "Posledná aktualizácia: december 2026",
     "intro": "Táto stránka opisuje, ako na svojom osobnom webe BeliWood (beliwood.sk) spracúvam osobné údaje v súlade s Nariadením (EÚ) 2016/679 (GDPR) a zákonom č. 18/2018 Z. z. o ochrane osobných údajov. Web je nekomerčné portfólio: nič nepredáva, neponúka služby a nemá objednávky, používateľské účty ani kontaktný formulár.",
     "s1h": "1. Prevádzkovateľ",
     "s1p": "Filip Kočiš, fyzická osoba\nE-mail: info@beliwood.sk",
     "s2h": "2. Aké osobné údaje spracúvam",
     "s2p": "Osobné údaje spracúvam len v týchto prípadoch:",
-    "s2list": "Ak mi napíšete e-mail: vašu e-mailovú adresu, meno (ak ho uvediete) a obsah správy|Pri návšteve webu: poskytovateľ hostingu technicky spracúva IP adresu a údaje o prehliadači v serverových záznamoch",
+    "s2list": "Ak mi napíšete e-mail: vašu e-mailovú adresu, meno (ak ho uvediete) a obsah správy|Pri návšteve webu: poskytovateľ hostingu technicky spracúva IP adresu a údaje o prehliadači v serverových záznamoch|Pri prihlásení do administrácie (len prevádzkovateľ a autor diel): meno účtu, zašifrovaný odtlačok hesla (heslo samotné neukladám), zoznam prihlásení (skrátený typ prehliadača a systému, čas prihlásenia a posledného použitia), skrátený odtlačok IP adresy na obmedzenie opakovaných pokusov a história zmien v administrácii (kto a kedy čo upravil)",
     "s3h": "3. Účel a právny základ",
-    "s3p": "Údaje z e-mailu používam výlučne na odpoveď na vašu správu. Právnym základom je môj oprávnený záujem odpovedať na otázku, ktorú ste mi sami poslali (čl. 6 ods. 1 písm. f) GDPR).\n\nServerové záznamy slúžia na bezpečnú a spoľahlivú prevádzku webu; právnym základom je oprávnený záujem (čl. 6 ods. 1 písm. f) GDPR).",
+    "s3p": "Údaje z e-mailu používam výlučne na odpoveď na vašu správu. Právnym základom je môj oprávnený záujem odpovedať na otázku, ktorú ste mi sami poslali (čl. 6 ods. 1 písm. f) GDPR).\n\nServerové záznamy slúžia na bezpečnú a spoľahlivú prevádzku webu; právnym základom je oprávnený záujem (čl. 6 ods. 1 písm. f) GDPR).\n\nÚdaje o prihlásení do administrácie spracúvam na zabezpečenie webu pred neoprávneným prístupom a na evidenciu zmien; právnym základom je oprávnený záujem (čl. 6 ods. 1 písm. f) GDPR).",
     "s4h": "4. Doba uchovávania",
-    "s4p": "Komunikáciu uchovávam len po dobu nevyhnutnú na vybavenie vašej otázky a potom ju vymažem. Serverové záznamy uchováva poskytovateľ hostingu podľa svojich podmienok.",
+    "s4p": "Komunikáciu uchovávam len po dobu nevyhnutnú na vybavenie vašej otázky a potom ju vymažem. Serverové záznamy uchováva poskytovateľ hostingu podľa svojich podmienok. Prihlásenia v administrácii platia 30 dní od posledného použitia; odtlačok IP adresy pre limit pokusov sa maže do jedného dňa; história zmien sa uchováva 90 dní.",
     "s5h": "5. Príjemcovia a prenos mimo EÚ",
     "s5p": "Web využíva týchto poskytovateľov (sprostredkovateľov):",
     "s5list": "Vercel Inc. – hosting webu a úložisko obrázkov (USA)|Neon Inc. – databáza obsahu webu (USA)",
@@ -214,21 +106,191 @@
     "s6list": "Na prístup k vašim osobným údajom (čl. 15 GDPR)|Na opravu nepresných alebo neúplných údajov (čl. 16 GDPR)|Na vymazanie údajov (čl. 17 GDPR)|Na obmedzenie spracovania (čl. 18 GDPR)|Na prenosnosť údajov (čl. 20 GDPR)|Namietať voči spracovaniu (čl. 21 GDPR)|Podať sťažnosť na Úrad na ochranu osobných údajov SR (www.dataprotection.gov.sk)",
     "s6end": "Na uplatnenie svojich práv mi napíšte na info@beliwood.sk.",
     "s7h": "7. Cookies a úložisko prehliadača",
-    "s7p": "Web návštevníkom neukladá žiadne cookies — ani sledovacie, analytické či reklamné. Do úložiska prehliadača (sessionStorage) si ukladá len technickú informáciu, že úvodná animácia už prebehla; po zatvorení okna sa vymaže. Jediné cookie je nevyhnutné cookie prihlásenia do administrácie, ktorú používam len ja. Súhlas s cookies preto nie je potrebný.",
+    "s7p": "Web návštevníkom neukladá žiadne cookies — ani sledovacie, analytické či reklamné. Ak si prepnete tému (tmavá/svetlá) alebo vypnete pohyb animácií, vaša voľba sa uloží len vo vašom prehliadači (localStorage, kľúče bw-theme a bw-motion), aby platila aj pri ďalšej návšteve. Do sessionStorage sa ukladá len technický údaj o výkone zariadenia (bw-fps-lite), podľa ktorého web zjednoduší animácie, a či už prebehla úvodná animácia (bw-intro); po zatvorení okna sa vymaže. Nič z toho nie je cookie a nič sa neposiela na server — voľby zmažete vymazaním údajov stránky v prehliadači. Jediné cookie je nevyhnutné cookie prihlásenia do administrácie, ktorú používa len prevádzkovateľ a autor diel. Súhlas s cookies preto nie je potrebný.",
     "s8h": "8. Zmeny zásad",
-    "s8p": "Tieto zásady môžem aktualizovať, ak sa zmení spôsob spracovania údajov alebo legislatíva. Aktuálna verzia je vždy na tejto stránke."
+    "s8p": "Tieto zásady môžem aktualizovať, ak sa zmení spôsob spracovania údajov alebo legislatíva. Aktuálna verzia je vždy na tejto stránke.",
+    "toc": "Obsah"
   },
   "notFound": {
     "title": "Stránka sa nenašla",
     "text": "Táto adresa neexistuje alebo bola presunutá.",
     "back": "Späť na úvod"
   },
-  "contact": {
-    "badge": "Kontakt",
-    "title": "Napíšte mi",
-    "intro": "Máte otázku k niektorej práci alebo k drevu? Napíšte mi e-mail.",
-    "emailLabel": "E-mail",
-    "regionLabel": "Odkiaľ",
-    "region": "Slovensko"
+  "ui": {
+    "menu": "Menu",
+    "close": "Zavrieť",
+    "mainNav": "Hlavná navigácia",
+    "home": "BELIWOOD — úvod",
+    "theme": "Téma",
+    "themeDark": "Tmavá",
+    "themeLight": "Svetlá",
+    "motion": "Pohyb",
+    "motionOn": "Zapnutý",
+    "motionOff": "Vypnutý",
+    "language": "Jazyk",
+    "soon": "čoskoro",
+    "privacy": "Ochrana údajov",
+    "top": "Hore"
+  },
+  "scenes": {
+    "heroPlace": "Slovensko",
+    "heroScroll": "Scroll",
+    "heroPhotoAlt": "Vybrané dielo z masívneho dreva",
+    "intro": "Nábytok a predmety z masívneho dreva. Každý kus je ručná práca jedného človeka a kresba dreva v ňom zostáva hlavnou témou.",
+    "speciesLabel": "Druhy dreva — prejsť na materiály",
+    "worksTitle": "Vybrané práce",
+    "worksView": "Pozrieť dielo",
+    "worksPiece": "Dielo",
+    "worksOf": "z",
+    "timelineTitle": "Časová os",
+    "timelineAll": "Celé portfólio",
+    "aboutHello1": "Ahoj,",
+    "aboutHello2": "som Matej.",
+    "aboutMore": "Viac o mne",
+    "aboutPhotoAlt": "Matej",
+    "contactLine1": "Napíš",
+    "contactLine2": "mi.",
+    "contactNote": "Na otázky k tvorbe a materiálom.",
+    "contactEmail": "E-mail",
+    "copy": "Kopírovať",
+    "copied": "Skopírované",
+    "copyFailed": "Skopíruj ručne",
+    "heroScript": "masív",
+    "heroText1": "Nábytok a predmety z masívneho dreva, vyrobené ručne jedným človekom.",
+    "heroText2": "Každý kus je ukázaný zblízka: kresba, spoje a hrany.",
+    "cardTitle": "O diele na fotke",
+    "cardWood": "Drevo",
+    "cardYear": "Rok",
+    "cardSize": "Rozmery",
+    "cardCategory": "Kategória",
+    "heroView": "Zobraziť prácu",
+    "sample": "ukážka",
+    "aboutPhotoSampleAlt": "Ukážkový portrét (nie je to Matej)"
+  },
+  "portfolio": {
+    "title": "Portfólio",
+    "count": {
+      "one": "{n} dielo",
+      "few": "{n} diela",
+      "many": "{n} diela",
+      "other": "{n} diel"
+    },
+    "filterLabel": "Kategórie",
+    "all": "Všetko",
+    "nabytok": "Nábytok",
+    "doplnky": "Doplnky",
+    "objekty": "Objekty",
+    "material": "Materiál",
+    "empty": "V tejto kategórii zatiaľ nič nie je.",
+    "none": "Prvé diela pribudnú čoskoro.",
+    "dbDown": "Diela sa teraz nepodarilo načítať. Skús to prosím neskôr.",
+    "rail": "Roky",
+    "railOther": "Ďalšie"
+  },
+  "work": {
+    "wood": "Drevo",
+    "year": "Rok",
+    "dimensions": "Rozmery",
+    "category": "Kategória",
+    "cardLabel": "O diele",
+    "prev": "Predošlé",
+    "next": "Ďalšie dielo",
+    "back": "Celé portfólio",
+    "photoAlt": "{name} — fotka {n}",
+    "dbDown": "Dielo sa teraz nepodarilo načítať. Skús to prosím neskôr."
+  },
+  "materials": {
+    "title": "Materiály",
+    "count": {
+      "one": "{n} druh",
+      "few": "{n} druhy",
+      "many": "{n} druhu",
+      "other": "{n} druhov"
+    },
+    "worksFrom": "Diela z tohto dreva",
+    "all": "Všetky materiály",
+    "dbDown": "Materiály sa teraz nepodarilo načítať. Skús to prosím neskôr.",
+    "none": "Materiály pribudnú čoskoro.",
+    "photoAlt": "Kresba dreva: {name}",
+    "species": {
+      "dub": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "buk": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "ceresna": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "orech": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "orech-americky": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "dub-bahenny": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "suar": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "oliva": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      },
+      "javor": {
+        "character": "",
+        "text": "Popis tohto dreva doplníme."
+      }
+    },
+    "textPlaceholder": "Popis tohto dreva doplníme."
+  },
+  "about": {
+    "pageText1": "Tu bude dlhší text o BeliWood a o autorovi diel. Pripravujeme ho.",
+    "pageText2": "Dovtedy sú v portfóliu ukážky hotových prác.",
+    "howTitle": "Ako pracujem",
+    "how1Title": "Drevo",
+    "how2Title": "Postup",
+    "how3Title": "Detail",
+    "how1Text": "Text pripravujeme.",
+    "how2Text": "Text pripravujeme.",
+    "how3Text": "Text pripravujeme.",
+    "helloNeutral": "vitaj.",
+    "photoAltNeutral": "Portrét autora diel",
+    "photoSampleAltNeutral": "Ukážkový portrét (len na vývoj)"
+  },
+  "meta": {
+    "siteName": "BeliWood",
+    "home": {
+      "title": "BeliWood — práce z masívneho dreva",
+      "description": "Osobné portfólio prác z masívneho dreva: nábytok, drobné predmety a materiály."
+    },
+    "portfolio": {
+      "title": "Portfólio",
+      "description": "Časová os prác z masívneho dreva podľa rokov."
+    },
+    "materials": {
+      "title": "Materiály",
+      "description": "Druhy dreva, z ktorých diela vznikajú, a ich kresba."
+    },
+    "about": {
+      "title": "O mne",
+      "description": "Pár slov o portfóliu BeliWood."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "description": "Otázka k niektorej práci alebo k drevu? Napíš e-mail."
+    },
+    "privacy": {
+      "title": "Ochrana osobných údajov",
+      "description": "Ako web BeliWood spracúva osobné údaje."
+    }
   }
 }

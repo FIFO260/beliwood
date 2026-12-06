@@ -1,4 +1,18 @@
 {
+  "_placeholders": [
+    "materials.species.*.character",
+    "materials.species.*.text",
+    "about.pageText1",
+    "about.pageText2",
+    "about.how1Title",
+    "about.how2Title",
+    "about.how3Title",
+    "about.how1Text",
+    "about.how2Text",
+    "about.how3Text",
+    "about.helloNeutral",
+    "materials.textPlaceholder"
+  ],
   "nav": {
     "home": "Home",
     "wood": "Materials",
@@ -8,108 +22,8 @@
     "menuLabel": "Menu",
     "contact": "Contact"
   },
-  "hero": {
-    "tagline": "Handmade · Solid wood",
-    "line1": "Solid",
-    "line2": "wood",
-    "sub": "Examples of handmade work in solid wood — furniture, small objects and materials.",
-    "ctaWood": "Browse wood",
-    "ctaFurniture": "Solid wood pieces",
-    "scroll": "Scroll"
-  },
-  "marquee": [
-    "Solid wood",
-    "Live edge",
-    "Oak · Walnut · Beech",
-    "Handmade",
-    "Furniture",
-    "Small objects"
-  ],
   "home": {
-    "woodBadge": "Wood",
-    "woodTitle": "Solid boards and beams",
-    "woodSub": "Wood species and materials that BeliWood pieces are made from.",
-    "naturalEdge": "Live edge",
-    "woodCtaTitle": "Materials overview",
-    "woodCtaSub": "Filter by species, thickness and finish.",
-    "woodCtaBtn": "Go to wood →",
-    "furnitureTitle": "Solid wood pieces",
-    "hsBadge": "Selected work",
-    "hsTitle1": "Hand-",
-    "hsTitle2": "crafted",
-    "hsScroll": "Scroll →",
-    "aboutBadge": "About me",
-    "aboutTitle": "Handmade\nin solid wood",
-    "aboutP1": "BeliWood is my personal portfolio — handmade work in solid wood. More about how each piece is made will be added here soon.",
-    "aboutP2": "On this site you will find examples of finished work and materials.",
-    "aboutLink": "See the work →"
-  },
-  "products": {
-    "badge": "Selected work",
-    "title": "Pieces",
-    "sub": "Every piece handcrafted with love for wood and craftsmanship.",
-    "all": "All",
-    "catFurniture": "Furniture",
-    "catAccessories": "Accessories",
-    "catKitchen": "Kitchen",
-    "count1": "piece",
-    "count2": "pieces",
-    "count5": "pieces",
-    "addToCart": ""
-  },
-  "wood": {
-    "badge": "Solid wood",
-    "title": "Materials",
-    "sub": "An overview of wood species and materials — boards, beams and live edge in various sizes.",
-    "filters": "Filters",
-    "clearAll": "Clear all filters",
-    "clearCount": "Clear filters",
-    "noResults": "No results",
-    "noResultsSub": "Try changing the filter combination.",
-    "resetFilters": "Clear all filters",
-    "inStockOnly": "",
-    "filterState": "Wood state",
-    "filterSpecies": "Species",
-    "filterThickness": "Thickness (mm)",
-    "filterSurface": "Surface finish",
-    "filterAvailability": "",
-    "stateAll": "All",
-    "stateFresh": "Fresh",
-    "stateAirDry": "Air dried",
-    "stateKiln": "Kiln dried",
-    "naturalEdge": "Live edge",
-    "inStock": "",
-    "onOrder": "",
-    "filterCategory": "Type",
-    "filterPrice": "",
-    "priceFrom": "",
-    "priceTo": "",
-    "availAll": "",
-    "availInStock": "",
-    "availOnOrder": "",
-    "specThickness": "Thickness",
-    "specWidth": "Width",
-    "specLength": "Length",
-    "specMoisture": "Moisture",
-    "specSurface": "Surface",
-    "perPiece": "",
-    "addToCart": "",
-    "inquire": "",
-    "catHodiny": "Clocks",
-    "catStoly": "Dining tables",
-    "catKonferencny": "Coffee table",
-    "catPostele": "Beds",
-    "catKniznice": "Bookcases",
-    "catDoskaUmyvadlo": "Vanity top",
-    "catForsty": "Planks / boards",
-    "catMonolity": "Monoliths XXL",
-    "catHranoly": "Beams",
-    "catPriecneRezy": "Cross cuts / slices",
-    "catKorene": "Roots",
-    "catAtyp": "Atypical",
-    "count1": "item",
-    "count2": "items",
-    "count5": "items"
+    "aboutP1": "BeliWood is my personal portfolio — handmade work in solid wood. More about how each piece is made will be added here soon."
   },
   "detail": {
     "home": "Home",
@@ -133,12 +47,6 @@
     "total": "",
     "toCheckout": ""
   },
-  "kolekcia": {
-    "badge": "Portfolio",
-    "title": "Handcrafted\nfrom solid wood",
-    "sub": "A selection of finished work in solid wood.",
-    "madeFrom": "Made from"
-  },
   "checkout": {
     "badge": "",
     "title": ""
@@ -152,7 +60,6 @@
     "home": ""
   },
   "labels": {
-    "view": "View",
     "species": {
       "Dub": "Oak",
       "Buk": "Beech",
@@ -164,47 +71,32 @@
       "Oliva": "Olive",
       "Javor": "Maple"
     },
-    "states": {
-      "Čerstvé": "Fresh",
-      "Vzduchosuché": "Air dried",
-      "Sušené v sušičke": "Kiln dried"
-    },
-    "surfaces": {
-      "Bez povrchovej úpravy": "Unfinished",
-      "Zrovnané na CNC": "CNC flattened"
-    },
     "productCategories": {
       "nábytok": "Furniture",
       "doplnky": "Accessories",
       "kuchyňa": "Kitchen"
-    },
-    "viewDetail": "View detail"
+    }
   },
   "footer": {
-    "tagline": "Handmade wooden furniture and accessories in solid wood.",
-    "navTitle": "Navigation",
     "home": "Home",
     "products": "Portfolio",
     "about": "About me",
     "order": "",
-    "contactTitle": "Contact",
-    "rights": "All rights reserved.",
-    "bottomTag": "Handmade · Solid wood",
     "privacy": "Privacy Policy"
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: November 2026",
+    "updated": "Last updated: December 2026",
     "intro": "This page describes how I process personal data on my personal website BeliWood (beliwood.sk) in accordance with Regulation (EU) 2016/679 (GDPR) and Slovak Act No. 18/2018 Coll. on personal data protection. The website is a non-commercial portfolio: it sells nothing, offers no services and has no orders, user accounts or contact form.",
     "s1h": "1. Controller",
     "s1p": "Filip Kočiš, private individual\nE-mail: info@beliwood.sk",
     "s2h": "2. What personal data I process",
     "s2p": "I only process personal data in these cases:",
-    "s2list": "If you e-mail me: your e-mail address, your name (if you provide it) and the content of your message|When you visit the website: the hosting provider technically processes your IP address and browser information in server logs",
+    "s2list": "If you e-mail me: your e-mail address, your name (if you provide it) and the content of your message|When you visit the website: the hosting provider technically processes your IP address and browser information in server logs|When signing in to the administration (only the operator and the author of the works): account name, an encrypted hash of the password (the password itself is not stored), a list of sign-ins (shortened browser and system type, time of sign-in and last use), a shortened hash of the IP address to limit repeated attempts, and a history of changes in the administration (who changed what and when)",
     "s3h": "3. Purpose and legal basis",
-    "s3p": "I use data from an e-mail solely to reply to your message. The legal basis is my legitimate interest in answering a question you sent me yourself (Art. 6(1)(f) GDPR).\n\nServer logs are used for the secure and reliable operation of the website; the legal basis is legitimate interest (Art. 6(1)(f) GDPR).",
+    "s3p": "I use data from an e-mail solely to reply to your message. The legal basis is my legitimate interest in answering a question you sent me yourself (Art. 6(1)(f) GDPR).\n\nServer logs are used for the secure and reliable operation of the website; the legal basis is legitimate interest (Art. 6(1)(f) GDPR).\n\nData about signing in to the administration is processed to protect the website against unauthorised access and to keep a record of changes; the legal basis is legitimate interest (Art. 6(1)(f) GDPR).",
     "s4h": "4. Retention period",
-    "s4p": "I keep the communication only for as long as necessary to handle your enquiry and then delete it. Server logs are kept by the hosting provider according to its own terms.",
+    "s4p": "I keep the communication only for as long as necessary to handle your enquiry and then delete it. Server logs are kept by the hosting provider according to its own terms. Sign-ins to the administration are valid for 30 days after last use; the IP hash used for the attempt limit is deleted within one day; the history of changes is kept for 90 days.",
     "s5h": "5. Recipients and transfers outside the EU",
     "s5p": "The website uses the following providers (processors):",
     "s5list": "Vercel Inc. – website hosting and image storage (USA)|Neon Inc. – database for the website content (USA)",
@@ -214,21 +106,191 @@
     "s6list": "To access your personal data (Art. 15 GDPR)|To rectification of inaccurate or incomplete data (Art. 16 GDPR)|To erasure (Art. 17 GDPR)|To restriction of processing (Art. 18 GDPR)|To data portability (Art. 20 GDPR)|To object to processing (Art. 21 GDPR)|To lodge a complaint with the relevant supervisory authority",
     "s6end": "To exercise your rights, write to me at info@beliwood.sk.",
     "s7h": "7. Cookies and browser storage",
-    "s7p": "The website does not set any cookies for visitors — no tracking, analytics or advertising cookies. It only stores a technical note in browser storage (sessionStorage) that the intro animation has already played; it is deleted when you close the window. The only cookie is a strictly necessary login cookie for the administration, which only I use. Cookie consent is therefore not required.",
+    "s7p": "The website does not set any cookies for visitors — no tracking, analytics or advertising cookies. If you switch the theme (dark/light) or turn off animation, your choice is stored only in your own browser (localStorage, keys bw-theme and bw-motion) so it still applies on your next visit. sessionStorage holds only a technical note about your device's performance (bw-fps-lite), used to simplify animations, and whether the intro animation has already played (bw-intro); it is deleted when you close the window. None of this is a cookie and nothing is sent to the server — you can remove these choices by clearing the site data in your browser. The only cookie is a strictly necessary login cookie for the administration, which only the operator and the author of the works use. Cookie consent is therefore not required.",
     "s8h": "8. Changes to this policy",
-    "s8p": "I may update this policy if the way data is processed or the law changes. The current version is always available on this page."
+    "s8p": "I may update this policy if the way data is processed or the law changes. The current version is always available on this page.",
+    "toc": "Contents"
   },
   "notFound": {
     "title": "Page not found",
     "text": "This address does not exist or has been moved.",
     "back": "Back to home"
   },
-  "contact": {
-    "badge": "Contact",
-    "title": "Write to me",
-    "intro": "Do you have a question about a piece or about wood? Send me an e-mail.",
-    "emailLabel": "E-mail",
-    "regionLabel": "Based in",
-    "region": "Slovakia"
+  "ui": {
+    "menu": "Menu",
+    "close": "Close",
+    "mainNav": "Main navigation",
+    "home": "BELIWOOD — home",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "motion": "Motion",
+    "motionOn": "On",
+    "motionOff": "Off",
+    "language": "Language",
+    "soon": "soon",
+    "privacy": "Privacy",
+    "top": "Back to top"
+  },
+  "scenes": {
+    "heroPlace": "Slovakia",
+    "heroScroll": "Scroll",
+    "heroPhotoAlt": "Selected piece in solid wood",
+    "intro": "Furniture and objects in solid wood. Every piece is made by hand by one person, and the grain of the wood stays the main subject.",
+    "speciesLabel": "Wood species — go to materials",
+    "worksTitle": "Selected work",
+    "worksView": "View piece",
+    "worksPiece": "Piece",
+    "worksOf": "of",
+    "timelineTitle": "Timeline",
+    "timelineAll": "Full portfolio",
+    "aboutHello1": "Hi,",
+    "aboutHello2": "I'm Matej.",
+    "aboutMore": "More about me",
+    "aboutPhotoAlt": "Matej",
+    "contactLine1": "Write",
+    "contactLine2": "to me.",
+    "contactNote": "For questions about the work and materials.",
+    "contactEmail": "E-mail",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy it manually",
+    "heroScript": "solid wood",
+    "heroText1": "Furniture and objects in solid wood, made by hand by one person.",
+    "heroText2": "Every piece is shown up close: grain, joints and edges.",
+    "cardTitle": "About the piece in the photo",
+    "cardWood": "Wood",
+    "cardYear": "Year",
+    "cardSize": "Dimensions",
+    "cardCategory": "Category",
+    "heroView": "View piece",
+    "sample": "sample",
+    "aboutPhotoSampleAlt": "Sample portrait (not Matej)"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "count": {
+      "one": "{n} piece",
+      "few": "{n} pieces",
+      "many": "{n} pieces",
+      "other": "{n} pieces"
+    },
+    "filterLabel": "Categories",
+    "all": "All",
+    "nabytok": "Furniture",
+    "doplnky": "Accessories",
+    "objekty": "Objects",
+    "material": "Material",
+    "empty": "Nothing in this category yet.",
+    "none": "The first pieces will be added soon.",
+    "dbDown": "The pieces couldn't be loaded right now. Please try again later.",
+    "rail": "Years",
+    "railOther": "Other"
+  },
+  "work": {
+    "wood": "Wood",
+    "year": "Year",
+    "dimensions": "Dimensions",
+    "category": "Category",
+    "cardLabel": "About the piece",
+    "prev": "Previous",
+    "next": "Next piece",
+    "back": "Whole portfolio",
+    "photoAlt": "{name} — photo {n}",
+    "dbDown": "This piece couldn't be loaded right now. Please try again later."
+  },
+  "materials": {
+    "title": "Materials",
+    "count": {
+      "one": "{n} species",
+      "few": "{n} species",
+      "many": "{n} species",
+      "other": "{n} species"
+    },
+    "worksFrom": "Pieces in this wood",
+    "all": "All materials",
+    "dbDown": "The materials couldn't be loaded right now. Please try again later.",
+    "none": "Materials will be added soon.",
+    "photoAlt": "Wood grain: {name}",
+    "species": {
+      "dub": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "buk": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "ceresna": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "orech": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "orech-americky": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "dub-bahenny": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "suar": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "oliva": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      },
+      "javor": {
+        "character": "",
+        "text": "A description of this wood will be added."
+      }
+    },
+    "textPlaceholder": "A description of this wood will be added."
+  },
+  "about": {
+    "pageText1": "A longer text about BeliWood and the author of the pieces will be here. It is being prepared.",
+    "pageText2": "Until then, the portfolio shows finished pieces.",
+    "howTitle": "How I work",
+    "how1Title": "Wood",
+    "how2Title": "Process",
+    "how3Title": "Detail",
+    "how1Text": "Text in preparation.",
+    "how2Text": "Text in preparation.",
+    "how3Text": "Text in preparation.",
+    "helloNeutral": "welcome.",
+    "photoAltNeutral": "Portrait of the author of the pieces",
+    "photoSampleAltNeutral": "Sample portrait (development only)"
+  },
+  "meta": {
+    "siteName": "BeliWood",
+    "home": {
+      "title": "BeliWood — solid wood work",
+      "description": "Personal portfolio of solid wood work: furniture, small objects and materials."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "description": "A timeline of solid wood pieces by year."
+    },
+    "materials": {
+      "title": "Materials",
+      "description": "The wood species the pieces are made from, and their grain."
+    },
+    "about": {
+      "title": "About",
+      "description": "A few words about the BeliWood portfolio."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "A question about a piece or the wood? Send an e-mail."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How the BeliWood website processes personal data."
+    }
   }
 }

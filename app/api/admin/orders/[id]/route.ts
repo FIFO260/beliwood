@@ -1,29 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getOrders, saveOrders } from "@/lib/db";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+// VYRADENÉ (fáza 4, Filip 2026-12-02): nahradil ho nový admin
+// (app/api/admin/works, materials, settings, photos). Vracia 410.
+import { gone } from "@/lib/admin/gone";
 
-export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  const { id } = await params;
-  const { status } = await req.json();
-  const orders = await getOrders();
-  const idx = orders.findIndex((o) => o.id === parseInt(id));
-  if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  orders[idx] = { ...orders[idx], status };
-  await saveOrders(orders);
-  return NextResponse.json(orders[idx]);
-}
-
-export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  const { id } = await params;
-  const orders = await getOrders();
-  const filtered = orders.filter((o) => o.id !== parseInt(id));
-  if (filtered.length === orders.length) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  await saveOrders(filtered);
-  return NextResponse.json({ ok: true });
-}
+export const GET = gone;
+export const POST = gone;
+export const PUT = gone;
+export const PATCH = gone;
+export const DELETE = gone;

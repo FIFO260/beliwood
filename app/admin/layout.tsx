@@ -9,6 +9,7 @@
 
 import type { Metadata } from "next";
 import "../globals.css";
+import { uncutSans } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "Admin — BeliWood",
@@ -19,8 +20,10 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="sk" className="h-full">
-      <body className="min-h-full flex flex-col font-body antialiased">{children}</body>
+    // Admin má rovnaké písmo ako verejný web. Témy neprepína — ostáva
+    // v predvolenej tmavej (bez data-theme), Filip ho používa len sám.
+    <html lang="sk" className={`h-full ${uncutSans.variable}`}>
+      <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">{children}</body>
     </html>
   );
 }

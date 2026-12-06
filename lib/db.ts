@@ -93,6 +93,18 @@ export async function getProducts(): Promise<Product[]> {
   }
 }
 
+/**
+ * Produkty BEZ statickej zálohy — pre verejné stránky portfólia.
+ * PREČO: záloha v getProducts() vracia ukážkové produkty z products.ts
+ * (vymyslené názvy a popisy). Tie sa na verejnom webe nesmú objaviť ako
+ * Matejova práca (CLAUDE.md: nevymýšľať). Pri výpadku DB táto funkcia
+ * vyhodí chybu a stránka cez lib/safe.ts ukáže pokojnú poznámku.
+ */
+export async function getProductRows(): Promise<Product[]> {
+  const rows = await db.select().from(productsTable).orderBy(productsTable.id);
+  return rows as Product[];
+}
+
 /** Nájde jeden produkt podľa id — používa sa napr. pri UPDATE, aby sme vedeli starý obrázok. */
 export async function getProductById(id: number): Promise<Product | null> {
   const [row] = await db.select().from(productsTable).where(eq(productsTable.id, id));

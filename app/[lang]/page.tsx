@@ -1,31 +1,98 @@
-import { getDictionary } from "@/lib/i18n";
-import { getProducts, getWoodProducts, getHomepageSettings } from "@/lib/db";
-import HomeClient from "@/components/HomeClient";
-import { langOrNotFound } from "@/lib/lang";
-import { publicProducts, publicWoodList } from "@/lib/publicData";
+// ============================================================
+// app/[lang]/page.tsx — DOMOVSKÁ STRÁNKA (prototyp redizajnu)
+// ============================================================
+// Sedem scén podľa Filipovho konceptu (docs/ref/koncept-redizajn.md):
+//   1. Hero „BELI / WOOD"        — components/home/HomeHero
+//   2. Úvodný odsek              — HomeIntro
+//   3. Pás druhov dreva          — SpeciesMarquee
+//   4. Vybrané práce 01 / 05     — SelectedWorks
+//   5. Ukážka časovej osi        — TimelineTeaser
+//   6. „Ahoj, som …" / „Ahoj, vitaj." — HomeAbout (meno len so súhlasom, lib/author.ts)
+//   7. „Napíš mi."               — HomeContact
+//
+// Server komponent: dáta sa načítajú na serveri (lib/homeData.ts),
+// celý obsah je v HTML aj bez JavaScriptu. Klientske komponenty
+// dostávajú len malé objekty — žiadne ceny ani sklad (SPEC §14).
+//
+// ============================================================
 
-export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
+import { getDictionary } from "@/lib/i18n";
+import type { Metadata } from "next";
+import { langOrNotFound } from "@/lib/lang";
+import { pageMetadata, jsonLd, SITE_URL, SITE_NAME } from "@/lib/seo";
+import { getHomeData } from "@/lib/homeData";
+import HomeHero from "@/components/home/HomeHero";
+import HomeIntro from "@/components/home/HomeIntro";
+import SpeciesMarquee from "@/components/home/SpeciesMarquee";
+import SelectedWorks from "@/components/home/SelectedWorks";
+import TimelineTeaser from "@/components/home/TimelineTeaser";
+import HomeAbout from "@/components/home/HomeAbout";
+import HomeContact from "@/components/home/HomeContact";
+import { DEV_SAMPLES } from "@/lib/devSamples";
+import { authorName } from "@/lib/author";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = langOrNotFound((await params).lang);
+  const m = (await getDictionary(lang)).meta;
+  return pageMetadata({ lang, path: "", title: m.home.title, description: m.home.description, fullTitle: true });
+}
+
+export default async function HomePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { lang: rawLang } = await params;
   // neznámy jazyk → 404 (pozri lib/lang.ts, prečo nie fallback na sk)
   const lang = langOrNotFound(rawLang);
-  const [products, woodProducts, dict, settings] = await Promise.all([
-    getProducts(),
-    getWoodProducts(),
-    getDictionary(lang),
-    getHomepageSettings(),
-  ]);
-  // Klientovi posielame len to, čo smie byť v HTML (props sa do neho zapisujú):
-  //  - produkty a drevo bez ceny/SKU/skladu (lib/publicData.ts),
-  //  - nastavenia bez `stats` — vymyslené počítadlá (10+/5/100 %/200+) sa
-  //    už nezobrazujú a nemajú byť ani v zdrojovom kóde stránky.
-  //    Stĺpec v DB ostáva (SPEC: stĺpce zatiaľ nemazať).
+  const dict = await getDictionary(lang);
+  // ?hero=pen (len vývoj) = náhradná ukážková fotka v hero. searchParams
+  // čítame LEN v dev: v produkcii by čítanie spravilo stránku dynamickou.
+  const heroVariant = DEV_SAMPLES ? (await searchParams).hero : undefined;
+  const { hero, works, timeline, species, portrait, intro, aboutText } = await getHomeData(
+    lang,
+    dict.scenes.worksPiece,
+    typeof heroVariant === "string" ? heroVariant : undefined,
+    dict.labels.species,
+  );
+  // SÚHLAS S MENOM (lib/author.ts, Filip 2026-12-02): kým Matej
+  // nepotvrdí súhlas, domov pozdraví neutrálne („Ahoj, vitaj.") a meno
+  // nesmie byť ani v HTML. Texty scén idú ako props do viacerých
+  // klientskych komponentov (Next.js ich zapíše do stránky), preto
+  // prepíšeme všetky tri texty s menom priamo v tomto objekte.
+  const named = authorName() !== null;
+  const s = named
+    ? dict.scenes
+    : {
+        ...dict.scenes,
+        aboutHello2: dict.about.helloNeutral,
+        aboutPhotoAlt: dict.about.photoAltNeutral,
+        aboutPhotoSampleAlt: dict.about.photoSampleAltNeutral,
+      };
+  // Druhy dreva v pási: názvy už v jazyku stránky (lib/species.ts; v dev
+  // pri malej DB doplnené zo slovníka, aby bolo vidieť, ako pás pôsobí).
+  const speciesNames = species;
+  const soon = dict.ui.soon;
+  // Kategória v karte hero: preložená skupina diela ([Doplnky]), nie surová hodnota
+  const heroWork = hero.id !== null ? { ...hero, category: dict.portfolio[hero.group] } : hero;
+
+  // Štruktúrované dáta: len WebSite. ŽIADNE „Person" ani meno autora,
+  // kým nie je potvrdený súhlas (lib/author.ts, Filip 2026-12-01).
+  const ld = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE_URL}/${lang}`, inLanguage: lang };
+
   return (
-    <HomeClient
-      products={publicProducts(products)}
-      woodProducts={publicWoodList(woodProducts)}
-      dict={dict}
-      lang={lang}
-      settings={{ ...settings, stats: [] }}
-    />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+      <HomeHero t={s} work={heroWork} soonLabel={soon} nextId="uvod" lang={lang} />
+      <HomeIntro id="uvod" text={intro ?? s.intro} />
+      <SpeciesMarquee species={speciesNames} href={`/${lang}/materialy`} label={s.speciesLabel} />
+      <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />
+      <TimelineTeaser groups={timeline} lang={lang} t={s} soonLabel={soon} />
+      <HomeAbout t={s} text={aboutText ?? dict.home.aboutP1} lang={lang} soonLabel={soon} portrait={portrait} />
+      <HomeContact t={s} id="kontakt" />
+    </>
   );
 }

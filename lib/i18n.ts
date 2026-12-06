@@ -12,8 +12,8 @@ const dictionaries = {
 // PREČO toto vôbec treba, keď sa košík/ceny nevykresľujú:
 // Klientske komponenty ("use client") dostávajú props zo servera
 // a Next.js ich celé zapíše do HTML stránky (tzv. RSC payload),
-// aby ich prehliadač mohol „oživiť". HomeClient dostáva CELÝ slovník,
-// takže texty „Do košíka", „Skladom", „Objednať teraz"… by boli
+// aby ich prehliadač mohol „oživiť". Keby klientsky komponent dostal
+// CELÝ slovník (tak to robila pôvodná domovská stránka), texty „Do košíka", „Skladom", „Objednať teraz"… by boli
 // v zdrojovom kóde stránky — aj keď ich návštevník nevidí.
 // Videl by ich Google aj kontrola (SPEC §12: žiadne ceny/košík v HTML).
 //
