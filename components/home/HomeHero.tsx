@@ -277,28 +277,41 @@ export default function HomeHero({
               // vnútri rámu umiestnená podľa ohniska (predvolene stred) a výrez
               // sa meria od jej okrajov.
               // cqw / cqh = 1 % šírky / výšky rámu (rám je „container", pozri vyššie).
-              // eslint-disable-next-line @next/next/no-img-element -- presná poloha s priehľadnosťou
-              <img
-                src={work.cutout}
-                alt=""
-                aria-hidden
-                className="absolute max-w-none brightness-[0.7]"
-                style={(() => {
-                  const ar = work.photoSize.width / work.photoSize.height;
-                  const dw = `max(100cqw, calc(100cqh * ${ar}))`;
-                  const dh = `calc(${dw} / ${ar})`;
-                  // ohnisko fotky (object-position): prebytok fotky sa orezáva
-                  // v pomere fx : (1 − fx); pri strede (50 %) je to staré „/ 2"
-                  const fx = (work.frames[0]?.focalX ?? 50) / 100;
-                  const fy = (work.frames[0]?.focalY ?? 50) / 100;
-                  return {
-                    left: `calc((100cqw - ${dw}) * ${fx} + ${dw} * ${work.cutoutPos.x / 100})`,
-                    top: `calc((100cqh - ${dh}) * ${fy} + ${dh} * ${work.cutoutPos.y / 100})`,
-                    width: `calc(${dw} * ${work.cutoutPos.scale / 100})`,
-                    transform: "translate(-50%, -50%)",
-                  };
-                })()}
-              />
+              //
+              // OBAL cez celý rám (Filip 2026-12-06, chyba na produkcii): úvodná
+              // animácia zväčšuje „[data-intro-clip] > *" (1,25 → 1) a na konci
+              // zmaže inline `transform` (clearProps). Keď bol priamym potomkom
+              // samotný <img>, GSAP mu prepísal a potom zmazal translate(-50%,-50%)
+              // → výrez sedel o polovicu svojej veľkosti vpravo a dole.
+              // Teraz animácia zväčšuje tento obal okolo stredu rámu — presne ako
+              // fotku — a <img> sa centruje vlastnosťou `translate` (nie
+              // `transform`), na ktorú GSAP nesiaha.
+              <div className="absolute inset-0">
+                {/* eslint-disable-next-line @next/next/no-img-element -- presná poloha s priehľadnosťou */}
+                <img
+                  src={work.cutout}
+                  alt=""
+                  aria-hidden
+                  data-hero-cutout
+                  className="absolute max-w-none brightness-[0.7]"
+                  style={(() => {
+                    const ar = work.photoSize.width / work.photoSize.height;
+                    const dw = `max(100cqw, calc(100cqh * ${ar}))`;
+                    const dh = `calc(${dw} / ${ar})`;
+                    // ohnisko fotky (object-position): prebytok fotky sa orezáva
+                    // v pomere fx : (1 − fx); pri strede (50 %) je to staré „/ 2"
+                    const fx = (work.frames[0]?.focalX ?? 50) / 100;
+                    const fy = (work.frames[0]?.focalY ?? 50) / 100;
+                    return {
+                      left: `calc((100cqw - ${dw}) * ${fx} + ${dw} * ${work.cutoutPos.x / 100})`,
+                      top: `calc((100cqh - ${dh}) * ${fy} + ${dh} * ${work.cutoutPos.y / 100})`,
+                      width: `calc(${dw} * ${work.cutoutPos.scale / 100})`,
+                      // stred výrezu = (left, top); `translate`, nie `transform` (pozri vyššie)
+                      translate: "-50% -50%",
+                    };
+                  })()}
+                />
+              </div>
             ) : (
               // ukážka na vývoj: výrez má rovnaké rozmery ako fotka → presne sedí
               // eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover)

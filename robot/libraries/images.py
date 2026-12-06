@@ -42,6 +42,26 @@ def png_bytes(width: int, height: int, rgb: tuple[int, int, int]) -> bytes:
     return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", header) + _chunk(b"IDAT", zlib.compress(bytes(rows), 9)) + _chunk(b"IEND", b"")
 
 
+def cutout_png_bytes(width: int, height: int, rgb: tuple[int, int, int]) -> bytes:
+    """Priehľadné PNG (RGBA) s nepriehľadným „predmetom" v strede — rovnaký rozmer ako testovacia fotka.
+
+    Predmet = zvislý pás uprostred (ako pero na fotke): admin vyžaduje, aby bolo aspoň 5 % bodov priehľadných
+    (lib/admin/image.ts → processCutout), tu je priehľadných ~80 %.
+    """
+    r, g, b = rgb
+    rows = bytearray()
+    x0, x1 = int(width * 0.4), int(width * 0.6)
+    y0, y1 = int(height * 0.1), int(height * 0.9)
+    for y in range(height):
+        rows.append(0)
+        line = bytearray()
+        for x in range(width):
+            line += bytes((r, g, b, 255)) if x0 <= x < x1 and y0 <= y < y1 else b"\x00\x00\x00\x00"
+        rows += line
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)  # 8 bit, RGBA
+    return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", header) + _chunk(b"IDAT", zlib.compress(bytes(rows), 9)) + _chunk(b"IEND", b"")
+
+
 class images:  # noqa: N801
     ROBOT_LIBRARY_SCOPE = "GLOBAL"
 
@@ -52,4 +72,13 @@ class images:  # noqa: N801
         path = RESULTS_DIR / f"rf-{colour}-{width}x{height}.png"
         if not path.exists():
             path.write_bytes(png_bytes(width, height, COLOURS[colour]))
+        return str(path)
+
+    def a_test_cutout(self, width: int, height: int, colour: str = "ochre") -> str:
+        """Priehľadný výrez (PNG RGBA) s rozmerom fotky; vráti absolútnu cestu."""
+        width, height = int(width), int(height)
+        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        path = RESULTS_DIR / f"rf-cutout-{colour}-{width}x{height}.png"
+        if not path.exists():
+            path.write_bytes(cutout_png_bytes(width, height, COLOURS[colour]))
         return str(path)

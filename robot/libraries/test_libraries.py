@@ -20,7 +20,7 @@ from guards import (
     fingerprint,
     is_test_account,
 )
-from images import png_bytes
+from images import cutout_png_bytes, png_bytes
 from public_site import public_site
 
 
@@ -151,6 +151,17 @@ class GeneratedPhotos(unittest.TestCase):
         self.assertEqual((width, height), (30, 60))
         crc = struct.unpack(">I", data[16 + length : 20 + length])[0]
         self.assertEqual(crc, zlib.crc32(data[12 : 16 + length]) & 0xFFFFFFFF)
+
+
+    def test_cutout_is_rgba_with_mostly_transparent_pixels(self):
+        data = cutout_png_bytes(20, 10, (1, 2, 3))
+        width, height, depth, colour_type = struct.unpack(">IIBB", data[16:26])
+        self.assertEqual((width, height, depth, colour_type), (20, 10, 8, 6))
+        length = struct.unpack(">I", data[33:37])[0]
+        raw = zlib.decompress(data[41 : 41 + length])
+        alphas = [raw[row * (1 + 20 * 4) + 1 + x * 4 + 3] for row in range(10) for x in range(20)]
+        self.assertGreater(alphas.count(0) / len(alphas), 0.5)
+        self.assertIn(255, alphas)
 
 
 if __name__ == "__main__":
