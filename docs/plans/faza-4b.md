@@ -1,5 +1,19 @@
 # Phase 4b: photo framing and editor preview (branch `faza-4-admin`)
 
+> **Status (2026-12-06): implemented on `faza-4-admin`, not pushed.** Filip approved Vybrané práce, the `DESIGN.md` diff and the admin editor (tested logged in on desktop; phone test pending, by Filip at 192.168.1.19:3000). Migration `0002` and the blur backfill ran on the Neon **dev** branch only; production steps are in `docs/nasadenie-faza-4.md`.
+
+## What changed after the plan (Filip's decisions during the Chrome rounds)
+| Topic | Final decision |
+|---|---|
+| Background under "whole photo" | Site-wide **blurred copy** (`FRAME_BACKGROUND = "blur"`), shown in every motion profile (it is a static ~32 px image). No per-photo choice. |
+| Frame shape | **Follows the photo** on timeline, /portfolio, detail gallery, next-work card and a portrait first detail photo (3:4 / 4:5 / 1:1 / 4:3 / 3:2, clamped 3:5–16:9). These frames **always crop** around the focal point — never side bars, even for a 1:2 pen. |
+| Fixed frames | Hero (always cover), Vybrané práce (big frame filling the right column; height = space between header row and bottom bar), landscape first detail photo. "Whole photo" only for extreme ratios (threshold 2.5 Vybrané práce, 2.4 detail). The portrait-frame experiment on Vybrané práce was reverted. |
+| Timeline | Size by **area** (√ratio), every frame ≤ 70svh; size rhythm + alternating sides kept. Caption `[year]` → `[wood]` → nothing; line label for a yearless group = shared wood or nothing; year rail entry "Ďalšie" (4 languages). |
+| Detail page | Portrait first photo: portrait frame ≤ 85svh, card beside it on desktop (`GlassCard beside`). |
+| Titles (Vybrané práce) | No hyphenation, balanced wrap, > 18 characters → 20 % smaller, longest word always fits. |
+| Admin | "Ako sa fotka ukáže": Auto / Výrez / Celá fotka + focal point (tap/drag/arrows) + preview grid (phone/desktop) via the same `Photo` + `lib/photoFrame.ts`. "Ako fotiť" guide inside the admin; sticky bar measures its height (`--admin-bar-h`) for scroll padding. Admin list plural "1 fotka / 2 fotky / 5 fotiek". |
+| Dev only | `/dev/framing` comparison page — returns 404 unless `NODE_ENV === "development"`. |
+
 ## Context
 Pens are tall and thin; every public place uses `components/ui/Photo.tsx` with `object-cover` in a fixed ratio, so they get cut off. The admin has no preview of what visitors see (only square thumbnails and the hero `CutoutEditor`). Goal: each photo is framed correctly everywhere by default, Matej can adjust it, and the editor preview and public pages use the same calculation.
 Constraints: no video; no push/merge/deploy; production DB untouched (dev Neon branch + `dev/` Blob prefix only, never touch connection strings); nothing visual goes into `DESIGN.md` until Filip approves the Chrome examples; the plan is saved as `docs/plans/faza-4b.md` (same format as `faza-4.md`, English).
