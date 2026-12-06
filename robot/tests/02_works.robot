@@ -78,8 +78,9 @@ the public page shows the new main photo first
     ${urls}=    The photo URLs of the work
     ${file}=    Evaluate    $urls[0].rsplit("/", 1)[1]
     ${page}=    Raw Request    GET    ${BASE_URL}/sk/portfolio/${WORK_ID}
-    # the first photo on the detail page = the first <figure data-photo> (next/image encodes the URL)
-    ${first}=    Evaluate    re.search(r'<figure[^>]*data-photo[^>]*>.*?<img[^>]*src="([^"]+)"', $page["body"], re.S).group(1)    re
+    # the first photo on the detail page = the first <img> in a <figure data-photo> that is not the blurred
+    # background copy (aria-hidden, a data: URI); next/image encodes the photo URL into its src
+    ${first}=    Evaluate    re.search(r'<figure[^>]*data-photo[^>]*>.*?<img(?![^>]*aria-hidden)[^>]*src="([^"]+)"', $page["body"], re.S).group(1)    re
     Should Contain    ${first}    ${file}
 
 the list of works shows "${count}" for the work
@@ -97,7 +98,7 @@ I open the work again and archive it
 
 I delete it permanently
     Handle Future Dialogs    action=accept
-    ${deleted}=    Promise To    Wait For Response    matcher=/api/admin/works/${WORK_ID}
+    ${deleted}=    Promise To    Wait For Response    matcher=(r) => r.url().endsWith("/api/admin/works/${WORK_ID}") && r.request().method() === "DELETE"
     Click    role=button[name="Zmazať natrvalo"]
     ${response}=    Wait For    ${deleted}
     Should Be Equal As Integers    ${response}[status]    200

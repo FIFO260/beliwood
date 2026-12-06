@@ -69,7 +69,7 @@ I move the focal point ${right} steps right and ${up} steps up
     END
 
 I press "${key}" and wait for the save
-    ${saved}=    Promise To    Wait For Response    matcher=/api/admin/works/${WORK_ID}/photos/
+    ${saved}=    Promise To    Wait For Response    matcher=(r) => r.url().includes("/api/admin/works/${WORK_ID}/photos/") && r.request().method() === "PATCH"
     Keyboard Key    press    ${key}
     ${response}=    Wait For    ${saved}
     Should Be Equal As Integers    ${response}[status]    200
@@ -80,9 +80,9 @@ the admin shows "${text}"
 the public detail page crops it around
     [Arguments]    ${x}    ${y}
     New Page    ${BASE_URL}/sk/portfolio/${WORK_ID}
-    # desktop width: the first detail photo of a 16:9 work is the wide fixed frame, cropped (object-fit: cover)
-    ${position}=    Get Style    css=figure[data-photo] img >> nth=0    object-position
+    # the photo itself, not the blurred copy behind it (aria-hidden); desktop width: the first detail photo of a 16:9 work is the wide fixed frame, cropped (object-fit: cover)
+    ${position}=    Get Style    css=figure[data-photo] img:not([aria-hidden]) >> nth=0    object-position
     Should Be Equal    ${position}    ${x} ${y}
-    ${fit}=    Get Style    css=figure[data-photo] img >> nth=0    object-fit
+    ${fit}=    Get Style    css=figure[data-photo] img:not([aria-hidden]) >> nth=0    object-fit
     Should Be Equal    ${fit}    cover
     Close Page

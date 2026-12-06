@@ -19,8 +19,8 @@ Start Signed In With A Clean Slate
 
 I start a new work
     I am on    /admin/diela
-    Click    role=button[name="Nové dielo"]
-    Wait For Condition    Url    matches    /admin/diela/\\d+$
+    Click    role=button[name=/Nové dielo$/]
+    Wait For Condition    Url    matches    /admin/diela/[0-9]+$
     Wait Until React Has Hydrated
     ${url}=    Get Url
     ${id}=    Evaluate    $url.rstrip("/").rsplit("/", 1)[1]
@@ -72,7 +72,7 @@ I name it
     Set Test Variable    ${WORK_NAME}    ${name}
 
 I publish it
-    ${saved}=    Promise To    Wait For Response    matcher=/api/admin/works/${WORK_ID}
+    ${saved}=    Promise To    Wait For Response    matcher=(r) => r.url().includes("/api/admin/works/${WORK_ID}") && r.request().method() !== "GET"
     Click    role=button[name="Zverejniť"]
     ${response}=    Wait For    ${saved}
     Should Be Equal As Integers    ${response}[status]    200
@@ -81,7 +81,7 @@ I publish it
 I click "${button}" and wait for the save
     [Documentation]    The editor saves at once through the admin API; moving on before the answer would race it.
     [Arguments]    ${selector}=role=button[name="${button}"]
-    ${saved}=    Promise To    Wait For Response    matcher=/api/admin/works/${WORK_ID}
+    ${saved}=    Promise To    Wait For Response    matcher=(r) => r.url().includes("/api/admin/works/${WORK_ID}") && r.request().method() !== "GET"
     Click    ${selector}
     ${response}=    Wait For    ${saved}
     Should Be True    ${response}[status] < 300    msg=${button}: ${response}[status]

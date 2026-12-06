@@ -5,7 +5,7 @@ Documentation       Signing in to the admin with a name and a password. A wrong 
 ...                 "Odhlásiť všade" signs out every other device, not this one.
 Test Tags           admin    auth    security
 Resource            ../resources/common.resource
-Suite Setup         Start The Suite
+Suite Setup         Start The Admin Suite
 Suite Teardown      Run Keywords    Clear The Sign In Attempts    AND    Close Browser
 Test Setup          Open A Fresh Session
 Test Teardown       Close Context    ALL
@@ -132,7 +132,7 @@ I signed in on the second device
 on the second device I sign out everywhere else
     Switch Context    ${SECOND}
     I am on    /admin/ucet
-    ${done}=    Promise To    Wait For Response    matcher=/api/admin/account/sessions
+    ${done}=    Promise To    Wait For Response    matcher=(r) => r.url().endsWith("/api/admin/account/sessions") && r.request().method() === "DELETE"
     Click    role=button[name="Odhlásiť všade okrem tohto"]
     Wait For    ${done}
 

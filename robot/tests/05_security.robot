@@ -6,7 +6,7 @@ Documentation       The protection around the admin, from the outside: without a
 ...                 documentation range 203.0.113.x, so the test account and localhost are never locked.
 Test Tags           admin    security
 Resource            ../resources/common.resource
-Suite Setup         Start The Suite
+Suite Setup         Start The Admin Suite
 Suite Teardown      Close Browser
 
 

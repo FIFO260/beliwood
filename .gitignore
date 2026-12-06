@@ -75,3 +75,4 @@ public/dev-ukazky/
 # Robot Framework sada (fáza 4c): virtuálne prostredie a výsledky behov (report, log, screenshoty)
 /robot/.venv/
 /robot/results/
+__pycache__/

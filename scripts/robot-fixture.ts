@@ -7,6 +7,8 @@
 // Robí veci, ktoré cez web (admin API) urobiť nejde:
 //   check                    – len overí poistky a vypíše odtlačok DB
 //   arm-password-change      – testovací účet si musí znova zmeniť heslo
+//   restore-password         – heslo testovacieho účtu späť na RF_PASSWORD
+//                              z .env.local (po prerušenom teste zmeny hesla)
 //   clear-attempts <meno>    – vynuluje limit pokusov o prihlásenie
 //                              (testovací účet, jednorazové meno, test. IP)
 //   leftovers                – ID diel, ktoré po sebe nechal test (aj
@@ -83,6 +85,21 @@ async function main() {
     case "arm-password-change": {
       // LEN riadok testovacieho účtu (where id = …)
       await db.update(schema.adminUsersTable).set({ mustChangePassword: true }).where(eq(schema.adminUsersTable.id, user.id));
+      return { ok: true };
+    }
+
+    case "restore-password": {
+      // Test povinnej zmeny mení heslo RF_PASSWORD → dočasné → späť. Ak sa
+      // beh preruší uprostred, účet ostane s dočasným heslom, ktoré už nikto
+      // nepozná. Tu sa vráti na RF_PASSWORD (do DB ide len scrypt hash, nič sa
+      // nevypisuje). LEN riadok testovacieho účtu; povinnú zmenu nemení.
+      const password = process.env.RF_PASSWORD ?? "";
+      const { MIN_PASSWORD_LENGTH, hashPassword } = await import("../lib/auth/password");
+      if (password.length < MIN_PASSWORD_LENGTH) throw new Refused("RF_PASSWORD chýba alebo je kratšie ako minimum.");
+      await db
+        .update(schema.adminUsersTable)
+        .set({ passwordHash: await hashPassword(password) })
+        .where(eq(schema.adminUsersTable.id, user.id));
       return { ok: true };
     }
 

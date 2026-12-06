@@ -26,6 +26,13 @@ Start The Suite
     Check The Run Is Safe    ${BASE_URL}
     New Browser    chromium    headless=${HEADLESS}
 
+Start The Admin Suite
+    [Documentation]    The guards, then a known state for the test account: its password is RF_PASSWORD again (a run
+    ...                cut short in the forced-change test leaves a temporary one) and no sign-in limit is pending.
+    Start The Suite
+    Restore The Test Account Password
+    Clear The Sign In Attempts
+
 Start The Read-Only Suite
     [Documentation]    Public pages only (also the production build, where /api/dev/… is 404).
     Check The Read Only Run Is Safe    ${BASE_URL}
@@ -57,7 +64,7 @@ I sign in with the test account's password
 
 Start Signed In
     [Documentation]    Suite setup for everything behind the sign-in: guards, browser, a session in a fresh context.
-    Start The Suite
+    Start The Admin Suite
     I Am Signed In In A Fresh Context
 
 I Am Signed In In A Fresh Context
@@ -86,7 +93,7 @@ I change the password from "${current}" to "${next}"
     Fill Secret    css=input[name=current]    %${current}
     Fill Secret    css=input[name=next]    %${next}
     Fill Secret    css=input[name=repeat]    %${next}
-    ${saved}=    Promise To    Wait For Response    matcher=/api/admin/account/password
+    ${saved}=    Promise To    Wait For Response    matcher=(r) => r.url().endsWith("/api/admin/account/password")
     Click    role=button[name="Uložiť heslo"]
     ${response}=    Wait For    ${saved}
     Should Be Equal As Integers    ${response}[status]    200

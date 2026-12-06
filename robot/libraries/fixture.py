@@ -36,6 +36,10 @@ class fixture:  # noqa: N801
     def the_test_account_must_change_its_password(self) -> None:
         run_fixture("arm-password-change")
 
+    def restore_the_test_account_password(self) -> None:
+        """Heslo RF_USER späť na RF_PASSWORD (po prerušenom teste povinnej zmeny hesla)."""
+        run_fixture("restore-password")
+
     def clear_the_sign_in_attempts(self, *names_and_ips: str) -> int:
         return run_fixture("clear-attempts", *names_and_ips)["cleared"]
 

@@ -28,7 +28,7 @@ doesn't come from a signed-in person on this site.
 
 ## What it covers
 
-![Report of a full run](docs/report.png)
+![Report of a full run on next dev (6 Dec 2026): 33 tests in 5 suites, all passed](docs/report.png)
 
 | Suite | Journey |
 |---|---|
@@ -74,7 +74,8 @@ Uploads go to the `dev/` Blob prefix, or to local `public/uploads/` when `.env.l
 photo URL is checked.
 
 Things the web UI can't do go through `scripts/robot-fixture.ts`, which repeats the same guards: turning the forced
-password change back on, clearing sign-in attempts, finding leftovers, checking photo files. It changes only
+password change back on, restoring the test account's password, clearing sign-in attempts, finding leftovers,
+checking photo files. It changes only
 `RF_USER` and throwaway `rf-…` names. Cleanup only touches works named `RF …` and untitled drafts that `RF_USER`
 created (found through the activity log). They are deleted through the admin API, so their photo files go too. This
 happens at the start of each admin suite (in case an earlier run was cut short) and again at the end.
@@ -100,8 +101,13 @@ npm run test:robot:prod # next build → next start :3100 → public + productio
 Open `robot/results/report.html` (production run: `robot/results/prod/`). To watch the browser:
 `robot/.venv/bin/robot --pythonpath robot/libraries --variable HEADLESS:False --outputdir robot/results robot/tests`.
 
-If a run is cut short in the middle of the forced password change, signing in may fail. Reset the account with
-`npm run admin:user -- --reset` (same password as `RF_PASSWORD`), and the next run takes the forced change itself.
+A run that is cut short leaves nothing broken. The next admin suite deletes its leftover works and photo files,
+which was tested by killing a run right after the first upload. It also sets the test account's password back to
+`RF_PASSWORD` (`robot-fixture.ts restore-password`, for a run cut short inside the forced-change test) and clears
+pending sign-in limits.
+
+The `next dev` log must not be written inside the project (e.g. `npm run dev > robot/results/dev.log`). Every request
+appends to the file, the watcher rebuilds, the page reloads, and the admin never settles.
 
 ## Layout
 
