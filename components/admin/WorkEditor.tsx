@@ -15,7 +15,7 @@
 // navigáciou). Pri neuložených zmenách varuje pred odchodom.
 // ============================================================
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
@@ -57,6 +57,8 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
   const [saved, setSaved] = useState<Fields>(() => fieldsOf(initial));
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: "info" | "error"; text: string } | null>(null);
+  // tlačidlo „Pokračovať na názov ↓" (len telefón, po prvej fotke)
+  const [nameHint, setNameHint] = useState(false);
 
   const dirty = useMemo(() => JSON.stringify(fields) !== JSON.stringify(saved), [fields, saved]);
 
@@ -127,6 +129,12 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
   // klientsku cache stránok → zoznam diel ukáže správny počet a náhľad
   // (Filip 2026-12-06: zoznam ukazoval „1 fotka" pri 3 fotkách).
   const setPhotos = (photos: AdminWork["photos"]) => {
+    // Prvá fotka nahratá na dotykovom zariadení → ponúkni skok na názov
+    // (na telefóne sa pole názvu automaticky nefokusuje, aby klávesnica
+    // neodsunula fotky — Filip 2026-12-06).
+    if (work.photos.length === 0 && photos.length > 0 && window.matchMedia("(pointer: coarse)").matches) {
+      setNameHint(true);
+    }
     setWork((w) => ({ ...w, photos }));
     router.refresh();
   };
@@ -134,6 +142,16 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
   // a aspoň jednou fotkou.
   const canPublish = !!fields.name?.sk?.trim() && work.photos.length > 0;
   const isNew = !initial.name;
+  // obal poľa „Názov" — cieľ tlačidla „Pokračovať na názov"
+  const nameRef = useRef<HTMLDivElement>(null);
+  const goToName = () => {
+    const input = nameRef.current?.querySelector("input");
+    // najprv plynulý posun (scroll-padding rešpektuje spodnú lištu),
+    // potom fokus bez ďalšieho skoku → otvorí sa klávesnica
+    nameRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    input?.focus({ preventScroll: true });
+    setNameHint(false);
+  };
   const cover = work.photos[0] ?? null;
 
   return (
@@ -177,6 +195,11 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
           {t.editor.photosTitle}
         </h2>
         <PhotoManager photos={work.photos} onChange={setPhotos} baseUrl={`/api/admin/works/${work.id}/photos`} />
+        {nameHint && !fields.name?.sk?.trim() && (
+          <Button variant="secondary" onClick={goToName} className="mt-4">
+            {t.editor.goToName}
+          </Button>
+        )}
       </section>
 
       {/* 1b) rámovanie fotiek (fáza 4b): režim, ohnisko, náhľad všetkých miest */}
@@ -200,7 +223,9 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
           {t.editor.fieldsTitle}
         </h2>
         <div className="flex flex-col gap-6">
-          <I18nField label={t.editor.name} value={fields.name} onChange={(v) => set("name", v)} maxLength={200} required autoFocus={isNew} />
+          <div ref={nameRef}>
+            <I18nField label={t.editor.name} value={fields.name} onChange={(v) => set("name", v)} maxLength={200} required autoFocus={isNew} />
+          </div>
           <I18nField label={t.editor.description} value={fields.description} onChange={(v) => set("description", v)} maxLength={4000} multiline />
           <div className="grid gap-6 sm:grid-cols-2">
             <SelectField label={t.editor.group} value={fields.group} onChange={(v) => set("group", v as Fields["group"])}>

@@ -9,7 +9,7 @@
 // zaberali miesto). Bodka pri záložke = jazyk je vyplnený.
 // ============================================================
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import t from "@/dictionaries/admin.sk.json";
 import type { I18nText } from "@/lib/db/schema";
 import { inputClass } from "./ui";
@@ -32,11 +32,12 @@ export default function I18nField({
   multiline?: boolean;
   maxLength: number;
   required?: boolean;
-  /** kurzor hneď do poľa (nové dielo bez názvu) */
+  /** kurzor hneď do poľa (nové dielo bez názvu) — len pri myši, nie na dotyku */
   autoFocus?: boolean;
 }) {
   const [lang, setLang] = useState<Lang>("sk");
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const current = (value?.[lang] as string | null | undefined) ?? "";
 
   const set = (text: string) => {
@@ -45,6 +46,17 @@ export default function I18nField({
     const empty = LANGS.every((l) => !(next[l] ?? "").trim());
     onChange(empty ? null : (next as I18nText));
   };
+
+  // Fokus po načítaní, ale NIE na dotykovom zariadení (pointer: coarse):
+  // na telefóne by sa otvorila klávesnica a stránka by preskočila fotky,
+  // hoci postup je „najprv fotky" (Filip 2026-12-06). Preto nie atribút
+  // autoFocus (ten nevie o zariadení), ale efekt po pripojení v prehliadači.
+  useEffect(() => {
+    if (!autoFocus || window.matchMedia("(pointer: coarse)").matches) return;
+    inputRef.current?.focus();
+    // len raz pri pripojení — nechceme kradnúť fokus pri ďalších zmenách
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div>
@@ -92,8 +104,7 @@ export default function I18nField({
           value={current}
           maxLength={maxLength}
           lang={lang}
-          // autoFocus len pri novom diele bez názvu — prvé, čo treba vyplniť
-          autoFocus={autoFocus}
+          ref={inputRef}
           onChange={(e) => set(e.target.value)}
           className={inputClass}
         />
