@@ -21,19 +21,9 @@ const WINDOW_MINUTES = 15;
 // soľ: bez nej by sa odtlačok IP dal spätne dohľadať skúšaním všetkých IP
 const SALT = "beliwood-login-v1";
 
-/**
- * IP klienta. Na Verceli je spoľahlivá hlavička x-vercel-forwarded-for
- * (nastavuje ju Vercel, klient ju neprepíše); lokálne x-real-ip /
- * x-forwarded-for.
- */
-export function clientIp(headers: Headers): string {
-  return (
-    headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() ||
-    headers.get("x-real-ip")?.trim() ||
-    headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    "unknown"
-  );
-}
+// IP klienta: lib/auth/clientIp.ts (komu veríme — v produkcii nikdy
+// x-forwarded-for od klienta). Znovu exportované kvôli volajúcim.
+export { clientIp } from "./clientIp";
 
 export const attemptKeys = (ip: string, username: string) => [
   sha256(`${SALT}:ip:${ip}`),
