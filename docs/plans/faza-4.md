@@ -1,5 +1,7 @@
 # Phase 4: admin (branch `faza-4-admin` from `faza-3-stranky`)
 
+> **Status (2026-12-06): DONE on `faza-4-admin` — not pushed, not deployed.** Filip tested the admin on desktop and on his Android phone over the home network (login, new work, photos, "Pokračovať na názov", Zverejniť, "Zobraziť na webe", photo count in the list). `tsc`, `lint`, `build` clean. DB changes ran on the Neon **dev** branch only. What is left is deployment by Filip — `docs/nasadenie-faza-4.md`; afterwards removal of the old `ADMIN_PASSWORD` login (code by Claude, Vercel env by Filip).
+
 > Approved by Filip on 2026-12-02 (4 rounds of questions + his addition: Neon dev branch and Blob `dev/` prefix).
 > **No DB writes until Filip confirms the `pg_dump` backup.**
 

@@ -1,6 +1,6 @@
 # Phase 4b: photo framing and editor preview (branch `faza-4-admin`)
 
-> **Status (2026-12-06): implemented on `faza-4-admin`, not pushed.** Filip approved Vybrané práce, the `DESIGN.md` diff and the admin editor (tested logged in on desktop; phone test pending, by Filip at 192.168.1.19:3000). Migration `0002` and the blur backfill ran on the Neon **dev** branch only; production steps are in `docs/nasadenie-faza-4.md`.
+> **Status (2026-12-06): DONE on `faza-4-admin` — not pushed, not deployed.** Filip approved Vybrané práce, the `DESIGN.md` diff and the admin editor; the phone test passed (Android, home network). `tsc`, `lint`, `build` clean. Migration `0002` and the blur backfill ran on the Neon **dev** branch only; production steps are in `docs/nasadenie-faza-4.md`.
 
 ## What changed after the plan (Filip's decisions during the Chrome rounds)
 | Topic | Final decision |
