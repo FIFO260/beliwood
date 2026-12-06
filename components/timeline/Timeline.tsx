@@ -68,8 +68,11 @@ function Item({
   alt,
   side,
   sampleLabel,
+  priority = false,
 }: {
   work: Work;
+  /** prvá fotka osi na /portfolio = LCP → načítať hneď (next/image priority) */
+  priority?: boolean;
   shape: (typeof SHAPES)[number];
   lang: string;
   soonLabel: string;
@@ -92,6 +95,7 @@ function Item({
         place="timeline"
         frame={work.frames[0] ?? null}
         sizes="(min-width: 768px) 40vw, 90vw"
+        priority={priority}
         imgClassName="tl-img"
         className="tl-figure"
       />
@@ -143,6 +147,7 @@ export default function Timeline({
   t,
   soonLabel,
   rail,
+  priorityFirst = false,
   railOtherLabel,
 }: {
   groups: YearGroup[];
@@ -151,6 +156,9 @@ export default function Timeline({
   soonLabel: string;
   /** ročný panel vľavo (len /portfolio); hodnota = aria-label panelu */
   rail?: string;
+  /** prvá fotka je nad zlomom (/portfolio) → priority; na domove je os
+   *  pod zlomom, tam nie (LCP je hero) */
+  priorityFirst?: boolean;
   /** položka ročného panelu pre diela bez roku („Ďalšie" — Filip 2026-12-02,
    *  namiesto „[bez roku]", ktoré pôsobilo ako chyba); predvolene soonLabel */
   railOtherLabel?: string;
@@ -304,7 +312,8 @@ export default function Timeline({
                 {row.map((w, wi) => {
                   // striedanie strán podľa skupiny aj riadku
                   const left = (gi + ri + wi) % 2 === 0;
-                  const shape = SHAPES[k++ % SHAPES.length];
+                  const n = k++;
+                  const shape = SHAPES[n % SHAPES.length];
                   return (
                     <div
                       key={w.id ?? `${gi}-${ri}-${wi}`}
@@ -324,6 +333,8 @@ export default function Timeline({
                         alt={t.heroPhotoAlt}
                         side={left ? "left" : "right"}
                         sampleLabel={t.sample}
+                        // LEN úplne prvá fotka osi
+                        priority={priorityFirst && n === 0}
                       />
                     </div>
                   );

@@ -78,6 +78,8 @@ export default async function PortfolioPage({
             soonLabel={dict.ui.soon}
             railOtherLabel={t.railOther}
             rail={t.rail}
+            // prvá fotka osi je nad zlomom = LCP (varovanie next dev)
+            priorityFirst
           />
         )}
       </section>
