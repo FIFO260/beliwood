@@ -6,7 +6,7 @@ Pravidlo (Filip 2026-12-02): databáza sa mení **najprv na dev vetve** (hotové
 1. Overiť na dev vetve: prihlásenie, nahrávanie fotiek, výrez, verejné stránky (hotovo / ide sa overiť v prehliadači).
 2. Čerstvá záloha **produkcie** (zašifrovaná, s dátumom vymazania, mimo repozitára):
    `pg_dump "<produkčná adresa z Neon>" -Fc -f beliwood-prod-YYYY-MM-DD.dump`
-3. Vo Verceli skontrolovať premenné (názvy v `.env.example`): `DATABASE_URL` produkcie, `BLOB_READ_WRITE_TOKEN`, `ADMIN_PASSWORD` (zatiaľ ostáva). Preview nasadenia **nesmú** mieriť na produkčnú databázu, ak sa majú testovať migrácie.
+3. Vo Verceli skontrolovať premenné (názvy v `.env.example`): `DATABASE_URL` produkcie, Blob store pripojený k Production aj Preview (bez `BLOB_READ_WRITE_TOKEN` — pozri krok 5 nižšie), `ADMIN_PASSWORD` (zatiaľ ostáva). Preview nasadenia **nesmú** mieriť na produkčnú databázu, ak sa majú testovať migrácie.
 
 ## Migrácia produkčnej databázy (jednorazovo, lokálne)
 V termináli dočasne nasmeruj `.env.local` na **produkciu** (alebo spusti s exportovanou `DATABASE_URL` a `--allow-exported-env`) a skontroluj odtlačok `npm run db:which` = **`0331b4f6b1`** (produkcia).
@@ -34,14 +34,17 @@ Preview musí bežať na **Neon dev vetve** (odtlačok `311bd0b757`), nikdy na p
 1. Vercel → projekt BELIWOOD → **Settings → Environment Variables**.
 2. Nájsť existujúcu `DATABASE_URL`. Ak má zaškrtnuté viac prostredí (Production + Preview + Development), cez **⋯ → Edit** nechať zaškrtnuté **len Production** a uložiť.
 3. **Add New**: kľúč `DATABASE_URL`, hodnota = connection string **dev vetvy** z Neon konzoly (Branches → dev → Connect, pooled), Environments: **len Preview**. Voliteľne „Git Branch" = `faza-4-admin`, ak má platiť len pre túto vetvu.
-4. Ak je pripojená **Neon integrácia** (Settings → Integrations), skontrolovať, či sama nenastavuje `DATABASE_URL` pre Preview (vytvára vlastné vetvy) — vtedy ju pre preview vypnúť alebo použiť jej vetvu namiesto ručnej hodnoty, nie obe naraz.
-5. `BLOB_READ_WRITE_TOKEN` musí mať zaškrtnuté aj **Preview** (fotky na preview idú do `preview/uploads/…`, nie do koreňa produkcie — `lib/uploads.ts`).
+4. Neon integrácia: **nie je nainštalovaná** (kontrola 2026-12-06, Settings → Integrations je prázdne) → `DATABASE_URL` nastavuje len ručná hodnota z krokov 2–3. Ak by sa integrácia niekedy pridala, nesmie sama nastavovať `DATABASE_URL` pre Preview popri ručnej hodnote.
+5. **Blob: žiadny token sa nepridáva.** Store `beliwood-blob` je k projektu **pripojený** (Storage → beliwood-blob → Production + Preview) a `BLOB_READ_WRITE_TOKEN` v projekte **nie je** (kontrola 2026-12-06). Pripojený store dáva aplikácii `BLOB_STORE_ID` a krátkodobý OIDC token (`VERCEL_OIDC_TOKEN` / hlavička `x-vercel-oidc-token`); `@vercel/blob` 2.4 ich pri `put` / `del` / `list` / `head` použije sám (`resolveBlobAuth`), keď token chýba. Aplikácia zapína Blob podmienkou `BLOB_READ_WRITE_TOKEN || BLOB_STORE_ID` (`lib/admin/image.ts`, `app/api/admin/maintenance/orphans/route.ts`), takže funguje aj bez tokenu.
+   - Skontrolovať: v Environment Variables je **`BLOB_STORE_ID`** zaškrtnuté pre **Production aj Preview**. Ak by chýbalo, aplikácia by fotku skúsila uložiť na disk funkcie (na Verceli len na čítanie) → nahrávanie zlyhá s „Niečo sa pokazilo".
+   - Token **nepridávať** — dva spôsoby prístupu naraz len mätú (pri oboch má prednosť OIDC).
+   - Predpona podľa prostredia ostáva: preview → `preview/uploads/…`, produkcia → `uploads/` (`lib/uploads.ts`).
 6. `git push origin faza-4-admin` (robí Filip) → Vercel vytvorí preview. Ak sa premenné menili po poslednom builde: Deployments → posledný preview → **Redeploy**.
 7. Na preview: prihlásiť sa (účty sú v dev databáze), nahrať testovaciu fotku a v jej adrese overiť `/preview/uploads/`; prejsť editor rámovania a verejné stránky na mobile aj počítači.
 
 Predpony v Blobe (jeden store pre všetko): `next dev` → `dev/uploads/`, preview → `preview/uploads/`, produkcia (`VERCEL_ENV=production`) → `uploads/`. Neznáme prostredie ide do `dev/` (poistka). Mazanie aj „Vyčistiť nepoužité súbory" pracujú len v rámci predpony aktuálneho prostredia. Preview a `next dev` zdieľajú dev databázu: súbor nahraný na preview a zmazaný v `next dev` ostane v `preview/` ako nepoužitý — vyčistí ho tlačidlo na preview.
 
-**Pozor lokálne:** `.env.local` (stiahnutý cez `vercel env pull`) obsahuje `VERCEL_ENV="production"`. Lokálny `next start` (nie `next dev`) by s Blob tokenom písal do **produkčného** koreňa. Tieto dva riadky (`VERCEL`, `VERCEL_ENV`) z `.env.local` radšej zmaž, alebo lokálny `next start` spúšťaj bez Blob tokenu (fotky idú do `public/uploads`).
+**Pozor lokálne:** `.env.local` (stiahnutý cez `vercel env pull`) obsahuje `VERCEL_ENV="production"`. Lokálny `next start` (nie `next dev`) by s prístupom k Blobu (`BLOB_STORE_ID` + `VERCEL_OIDC_TOKEN` z `vercel env pull`, alebo token) písal do **produkčného** koreňa. Tieto dva riadky (`VERCEL`, `VERCEL_ENV`) z `.env.local` radšej zmaž, alebo lokálny `next start` spúšťaj bez prístupu k Blobu (`BLOB_STORE_ID` zakomentované, ako teraz → fotky idú do `public/uploads`). Lokálny OIDC token z `vercel env pull` po pár hodinách vyprší — pre `next dev` s Blobom ho treba stiahnuť znova.
 
 ## Nasadenie kódu
 - **Poradie je dôležité: najprv migrácia (0001 + 0002), potom kód.** Nový kód číta stĺpce `fit`, `focal_x`, `focal_y`, `blur_data`; bez `0002` by verejné stránky ukázali len poznámku „databáza nedostupná". Opačne je to bezpečné: starý kód na produkcii nové stĺpce ignoruje.
