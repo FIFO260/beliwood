@@ -1,0 +1,125 @@
+# BeliWood — Robot Framework acceptance suite
+
+Readable, behaviour-level acceptance tests for BeliWood, a hobby portfolio of solid-wood works with a small admin
+(Next.js 16, Neon Postgres, Vercel Blob). The site and the admin are in Slovak; the scenarios are written in English
+Given / When / Then, with the Slovak UI texts inside the steps.
+
+```robot
+A new work goes from photos to the public portfolio and back out
+    Given I start a new work
+    When I add the photos    1200×900 red    1200×900 green    1200×900 blue
+    Then every photo was stored for the dev environment only
+    And the first photo is marked "Hlavná fotka"
+    When I name it    RF Stolík
+    And I publish it
+    Then the work is listed on /sk/portfolio
+    ...
+    When I delete it permanently
+    Then the work is gone from the list
+    And its photo files are gone
+```
+
+## Why
+
+Until phase 4c every admin journey was checked by hand in the browser. This suite turns those checks into
+acceptance criteria a non-developer can read, and adds the rules that are easy to break without noticing: nothing on
+the site may sell anything, the author's name stays off the site until he agrees, and the admin refuses anything that
+doesn't come from a signed-in person on this site.
+
+## What it covers
+
+![Report of a full run](docs/report.png)
+
+| Suite | Journey |
+|---|---|
+| `01_sign_in` | Name + password; a wrong password gets "Nesprávne meno alebo heslo." (the same for an unknown name); an account from `npm run admin:user` must change its password first; signing out makes the old cookie worthless; "Odhlásiť všade" signs out the other device, not this one |
+| `02_works` | "Nové dielo" → photos first → name → Zverejniť → on `/sk/portfolio` → photo order and "Hlavná fotka" carry over to the public page → the list says "3 fotky" → Archivovať hides it (404) → "Zmazať natrvalo" removes it **and its photo files**; on a phone, "Pokračovať na názov ↓" after the first photo |
+| `03_framing` | Data-driven table: photo shape × place × mode → crop or whole photo, and the frame (from the real `lib/photoFrame.ts`); end to end: arrow keys move the focal point in the admin, and the public detail page's `object-position` follows |
+| `04_public` | SK/EN/DE/PL: every page loads in its language; **no sales words** anywhere in the HTML; the author's name appears 0× while `AUTHOR_NAME_CONFIRMED` is false; old addresses → 308 |
+| `05_security` | Without a session: admin pages → sign-in, API → 401; a write from a foreign Origin → 403 even with a valid session; the 11th wrong sign-in in 15 minutes → 429 |
+| `10_production_build` | Only in `npm run test:robot:prod`: `/dev/framing` and `/api/dev/db-fingerprint` are 404; a visitor's browser makes **no requests to other sites** |
+
+The framing table reads like the specification it is:
+
+```robot
+*** Test Cases ***                                      PHOTO        PLACE            MODE (SET)    PHONE         DESKTOP       FRAME
+A pen in Vybrané práce is shown whole                   600×1200     Vybrané práce    Auto          celá fotka    celá fotka    pevný
+On the timeline even "Celá fotka" crops                 600×1200     Časová os        Celá fotka    výrez         výrez         3:5
+A panorama on a phone detail is shown whole             1800×600     Detail           Auto          celá fotka    výrez         pevný
+```
+
+The expected values were written from the rules in `docs/plans/faza-4b.md`; every row asks the site's real framing
+code (`robot/support/frame.ts` → `lib/photoFrame.ts`). There is no copy of the rules in Python.
+
+### How the "no sales words" check works
+
+Every public page in all four languages is fetched as a search engine gets it: the whole HTML, including React's data
+and JSON-LD. The SK words come from the real `SALES_PATTERN` in `lib/salesPhrases.ts`. `robot/support/sales.ts` adds
+EN/DE/PL words (price, cart, Warenkorb, bestellen, koszyk, zamów…) plus "košík". The only text left out is the exact
+privacy-notice sentence saying the site sells nothing (`privacy.intro`, read from `dictionaries/*.json`).
+
+## Safety: it can only ever touch test data
+
+The suite creates and deletes data, so `libraries/guards.py` refuses to run before a browser opens unless:
+
+- `DATABASE_URL` in `.env.local` is the **Neon dev branch** (fingerprint `311bd0b757`; production `0331b4f6b1` is
+  refused by name), and no different `DATABASE_URL` is exported in the shell;
+- the **running server** says the same: `GET /api/dev/db-fingerprint` (exists only in `next dev`) returns that
+  fingerprint and the `dev/` upload prefix. This checks what the app actually uses, not just the file;
+- `BASE_URL` is `http://localhost:<port>`;
+- it signs in as the **dedicated test account** `RF_USER` / `RF_PASSWORD`, whose name starts with `rf`. `filip`,
+  `matej` and any other name are refused.
+
+Uploads go to the `dev/` Blob prefix, or to local `public/uploads/` when `.env.local` has no Blob token. Each uploaded
+photo URL is checked.
+
+Things the web UI can't do go through `scripts/robot-fixture.ts`, which repeats the same guards: turning the forced
+password change back on, clearing sign-in attempts, finding leftovers, checking photo files. It changes only
+`RF_USER` and throwaway `rf-…` names. Cleanup only touches works named `RF …` and untitled drafts that `RF_USER`
+created (found through the activity log). They are deleted through the admin API, so their photo files go too. This
+happens at the start of each admin suite (in case an earlier run was cut short) and again at the end.
+
+Secrets never reach the report. Names and passwords are typed with `Fill Secret`, which reads the environment variable
+itself. The temporary password for the forced-change test is generated with `secrets` straight into the environment.
+The session cookie is read with the log level at `NONE`. The rate-limit test uses a throwaway name and an address from
+the documentation range `203.0.113.x`, so neither the test account nor localhost gets locked. In production that
+header is ignored (`lib/auth/clientIp.ts`, unit-tested in `npm run test:unit`).
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/), Node, a `.env.local` pointing at the Neon dev branch, and the test account:
+
+```bash
+npm run admin:user      # once: name e.g. rf-robot; then add RF_USER=… and RF_PASSWORD=… to .env.local
+robot/setup.sh          # once: .venv with the locked dependencies + Chromium for the Browser library
+npm run dev             # the app, in another terminal
+npm run test:robot      # unit tests of the suite's Python, then everything except the production build
+npm run test:robot:prod # next build → next start :3100 → public + production checks → server stopped
+```
+
+Open `robot/results/report.html` (production run: `robot/results/prod/`). To watch the browser:
+`robot/.venv/bin/robot --pythonpath robot/libraries --variable HEADLESS:False --outputdir robot/results robot/tests`.
+
+If a run is cut short in the middle of the forced password change, signing in may fail. Reset the account with
+`npm run admin:user -- --reset` (same password as `RF_PASSWORD`), and the next run takes the forced change itself.
+
+## Layout
+
+```
+robot/
+  requirements.in       direct dependencies, exact versions
+  requirements.txt      full lock with hashes (uv pip compile --exclude-newer 2026-11-22: nothing newer than 14 days)
+  setup.sh              one-time setup
+  run-prod.sh           build + start + production checks + stop
+  libraries/            guards.py, fixture.py, api.py, images.py, framing.py, public_site.py (+ test_libraries.py)
+  support/              frame.ts, sales.ts: the site's own TypeScript, called from Python
+  resources/            common (guards, browser, sign-in, cleanup), works, public keywords
+  tests/                one .robot file per journey
+  docs/report.png       the screenshot above
+  results/              report.html, log.html, failure screenshots, generated test photos (git-ignored)
+```
+
+Dependencies: Robot Framework 7.5.1 and Browser library 21.0.0 (Playwright under the hood). They are the same versions
+as the Muro2 suite. Every package, direct and transitive, was at least 14 days old when pinned. Test photos are small
+PNGs generated with the standard library (`libraries/images.py`), so the suite has no real or stock photos and no
+image dependency.
