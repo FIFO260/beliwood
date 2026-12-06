@@ -6,9 +6,12 @@
 //          wood_products — tie ešte existujú).
 // DELETE → { urls: [...] } zmaže LEN súbory z posledného zoznamu
 //          (každá adresa sa znova overí, že je nepoužitá a patrí do
-//          priečinka tohto prostredia — dev/ alebo produkcia).
+//          priečinka tohto prostredia — dev/, preview/ alebo produkcia).
 // Prostredia sa nemiešajú: v `next dev` sa vidí a maže len dev/uploads/,
-// v produkcii len uploads/ (lib/uploads.ts).
+// na Vercel preview len preview/uploads/, v produkcii len uploads/
+// (lib/uploads.ts). Preview a `next dev` zdieľajú dev databázu: súbor
+// nahraný na preview a zmazaný v `next dev` ostane v preview/ ako
+// nepoužitý — vyčistí ho až toto tlačidlo na preview.
 // ============================================================
 
 import { NextResponse } from "next/server";

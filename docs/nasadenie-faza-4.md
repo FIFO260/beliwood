@@ -29,6 +29,20 @@ Každý skript na začiatku vypíše odtlačok databázy — musí byť **`0331b
 
 Potom vrátiť `.env.local` na dev vetvu.
 
+## Kontrola na Vercel preview (pred zlúčením do `main`)
+Preview musí bežať na **Neon dev vetve** (odtlačok `311bd0b757`), nikdy na produkčnej databáze. Nastaví Filip:
+1. Vercel → projekt BELIWOOD → **Settings → Environment Variables**.
+2. Nájsť existujúcu `DATABASE_URL`. Ak má zaškrtnuté viac prostredí (Production + Preview + Development), cez **⋯ → Edit** nechať zaškrtnuté **len Production** a uložiť.
+3. **Add New**: kľúč `DATABASE_URL`, hodnota = connection string **dev vetvy** z Neon konzoly (Branches → dev → Connect, pooled), Environments: **len Preview**. Voliteľne „Git Branch" = `faza-4-admin`, ak má platiť len pre túto vetvu.
+4. Ak je pripojená **Neon integrácia** (Settings → Integrations), skontrolovať, či sama nenastavuje `DATABASE_URL` pre Preview (vytvára vlastné vetvy) — vtedy ju pre preview vypnúť alebo použiť jej vetvu namiesto ručnej hodnoty, nie obe naraz.
+5. `BLOB_READ_WRITE_TOKEN` musí mať zaškrtnuté aj **Preview** (fotky na preview idú do `preview/uploads/…`, nie do koreňa produkcie — `lib/uploads.ts`).
+6. `git push origin faza-4-admin` (robí Filip) → Vercel vytvorí preview. Ak sa premenné menili po poslednom builde: Deployments → posledný preview → **Redeploy**.
+7. Na preview: prihlásiť sa (účty sú v dev databáze), nahrať testovaciu fotku a v jej adrese overiť `/preview/uploads/`; prejsť editor rámovania a verejné stránky na mobile aj počítači.
+
+Predpony v Blobe (jeden store pre všetko): `next dev` → `dev/uploads/`, preview → `preview/uploads/`, produkcia (`VERCEL_ENV=production`) → `uploads/`. Neznáme prostredie ide do `dev/` (poistka). Mazanie aj „Vyčistiť nepoužité súbory" pracujú len v rámci predpony aktuálneho prostredia. Preview a `next dev` zdieľajú dev databázu: súbor nahraný na preview a zmazaný v `next dev` ostane v `preview/` ako nepoužitý — vyčistí ho tlačidlo na preview.
+
+**Pozor lokálne:** `.env.local` (stiahnutý cez `vercel env pull`) obsahuje `VERCEL_ENV="production"`. Lokálny `next start` (nie `next dev`) by s Blob tokenom písal do **produkčného** koreňa. Tieto dva riadky (`VERCEL`, `VERCEL_ENV`) z `.env.local` radšej zmaž, alebo lokálny `next start` spúšťaj bez Blob tokenu (fotky idú do `public/uploads`).
+
 ## Nasadenie kódu
 - **Poradie je dôležité: najprv migrácia (0001 + 0002), potom kód.** Nový kód číta stĺpce `fit`, `focal_x`, `focal_y`, `blur_data`; bez `0002` by verejné stránky ukázali len poznámku „databáza nedostupná". Opačne je to bezpečné: starý kód na produkcii nové stĺpce ignoruje.
 - Nasadiť vetvu (zlúčenie → Vercel). Verejný web má zálohu: kým `works` neexistuje, číta staré tabuľky; po migrácii číta nové.

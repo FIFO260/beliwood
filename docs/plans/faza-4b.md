@@ -13,6 +13,7 @@
 | Titles (Vybrané práce) | No hyphenation, balanced wrap, > 18 characters → 20 % smaller, longest word always fits. |
 | Admin | "Ako sa fotka ukáže": Auto / Výrez / Celá fotka + focal point (tap/drag/arrows) + preview grid (phone/desktop) via the same `Photo` + `lib/photoFrame.ts`. "Ako fotiť" guide inside the admin; sticky bar measures its height (`--admin-bar-h`) for scroll padding. Admin list plural "1 fotka / 2 fotky / 5 fotiek". |
 | Dev only | `/dev/framing` comparison page — returns 404 unless `NODE_ENV === "development"`. |
+| Preview uploads (2026-12-06) | Blob prefix per environment: `next dev` → `dev/`, Vercel preview → `preview/`, production (`VERCEL_ENV=production` only) → root; unknown → `dev/`. Deletion and orphan cleanup stay within the current prefix. Preview uses the Neon dev branch (`DATABASE_URL` for Preview only — `docs/nasadenie-faza-4.md`). |
 
 ## Context
 Pens are tall and thin; every public place uses `components/ui/Photo.tsx` with `object-cover` in a fixed ratio, so they get cut off. The admin has no preview of what visitors see (only square thumbnails and the hero `CutoutEditor`). Goal: each photo is framed correctly everywhere by default, Matej can adjust it, and the editor preview and public pages use the same calculation.
