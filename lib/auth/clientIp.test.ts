@@ -41,3 +41,12 @@ test("vo vývoji sa x-forwarded-for použije (Robot test limitu na tom stavia)",
   assert.equal(clientIp(h({ "x-forwarded-for": "203.0.113.5, 10.0.0.1" }), DEV), "203.0.113.5");
   assert.equal(clientIp(h({}), DEV), "unknown");
 });
+
+test("VERCEL=1 z `vercel env pull` v .env.local nezmení vývoj na produkčné pravidlo", () => {
+  const headers = h({ "x-forwarded-for": "203.0.113.5" });
+  assert.equal(clientIp(headers, { NODE_ENV: "development", VERCEL: "1" }), "203.0.113.5");
+});
+
+test("produkcia, kde VERCEL nie je \"1\", neverí žiadnej hlavičke od klienta", () => {
+  assert.equal(clientIp(h({ "x-forwarded-for": "203.0.113.5" }), { NODE_ENV: "production", VERCEL: "0" }), "unknown");
+});
