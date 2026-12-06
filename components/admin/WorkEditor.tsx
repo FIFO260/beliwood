@@ -113,7 +113,7 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
   };
 
   const remove = async () => {
-    const q = t.editor.deleteConfirm.replace("{name}", work.name.sk).replace("{n}", String(work.photos.length));
+    const q = t.editor.deleteConfirm.replace("{name}", work.name?.sk ?? t.works.untitled).replace("{n}", String(work.photos.length));
     if (!window.confirm(q)) return;
     setBusy(true);
     const r = await api(`/api/admin/works/${work.id}`, { method: "DELETE" });
@@ -123,7 +123,17 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
     router.refresh();
   };
 
-  const setPhotos = (photos: AdminWork["photos"]) => setWork((w) => ({ ...w, photos }));
+  // Po nahratí / zmazaní / zmene poradia fotiek: router.refresh() zahodí
+  // klientsku cache stránok → zoznam diel ukáže správny počet a náhľad
+  // (Filip 2026-12-06: zoznam ukazoval „1 fotka" pri 3 fotkách).
+  const setPhotos = (photos: AdminWork["photos"]) => {
+    setWork((w) => ({ ...w, photos }));
+    router.refresh();
+  };
+  // Zverejniť sa dá až s názvom (aj neuloženým — Zverejniť ukladá aj polia)
+  // a aspoň jednou fotkou.
+  const canPublish = !!fields.name?.sk?.trim() && work.photos.length > 0;
+  const isNew = !initial.name;
   const cover = work.photos[0] ?? null;
 
   return (
@@ -141,6 +151,25 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
         <h1 className="text-ui-lg font-medium">{fields.name?.sk || t.works.new}</h1>
         <span className="rounded-full border border-line px-3 py-1 text-ui-sm text-muted">{t.status[work.status]}</span>
       </div>
+      {/* Stav jasne hore (Filip 2026-12-06: po „Uložiť" čakal dielo na webe,
+          ale bol to koncept). Pri verejnom diele odkaz na stránku na webe. */}
+      <p
+        className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-4 py-3 text-ui-sm ${
+          work.status === "published" ? "border-line text-fg" : "border-accent-text/50 text-accent-text"
+        }`}
+      >
+        {work.status === "published" ? t.editor.statusPublished : work.status === "draft" ? t.editor.statusDraft : t.editor.statusArchived}
+        {work.status === "published" && (
+          <a
+            href={`/sk/portfolio/${work.id}`}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-muted"
+          >
+            {t.editor.viewOnSite} ↗
+          </a>
+        )}
+      </p>
 
       {/* 1) fotky */}
       <section aria-labelledby="photos-h" className="mt-8">
@@ -171,7 +200,7 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
           {t.editor.fieldsTitle}
         </h2>
         <div className="flex flex-col gap-6">
-          <I18nField label={t.editor.name} value={fields.name} onChange={(v) => set("name", v)} maxLength={200} required />
+          <I18nField label={t.editor.name} value={fields.name} onChange={(v) => set("name", v)} maxLength={200} required autoFocus={isNew} />
           <I18nField label={t.editor.description} value={fields.description} onChange={(v) => set("description", v)} maxLength={4000} multiline />
           <div className="grid gap-6 sm:grid-cols-2">
             <SelectField label={t.editor.group} value={fields.group} onChange={(v) => set("group", v as Fields["group"])}>
@@ -267,7 +296,11 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
           {status && <Notice kind={status.kind}>{status.text}</Notice>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="primary" disabled={busy || !dirty} onClick={() => patch()}>
+          <Button
+            variant="primary"
+            disabled={busy || !dirty}
+            onClick={() => patch({}, work.status === "published" ? t.editor.savedLive : work.status === "draft" ? t.editor.savedDraft : t.editor.saved)}
+          >
             {busy ? t.common.saving : t.common.save}
           </Button>
           {work.status === "published" ? (
@@ -275,11 +308,11 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
               {t.editor.unpublish}
             </Button>
           ) : work.status === "draft" ? (
-            <Button disabled={busy || !work.photos.length} onClick={() => patch({ status: "published" }, t.editor.savedPublished)}>
+            <Button disabled={busy || !canPublish} onClick={() => patch({ status: "published" }, t.editor.savedPublished)}>
               {t.editor.publish}
             </Button>
           ) : null}
-          {work.status === "draft" && !work.photos.length && <span className="text-ui-sm text-muted">{t.editor.publishNeedsPhoto}</span>}
+          {work.status === "draft" && !canPublish && <span className="text-ui-sm text-muted">{t.editor.publishNeeds}</span>}
         </div>
       </StickyBar>
     </div>

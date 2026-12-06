@@ -24,6 +24,7 @@ export default function I18nField({
   multiline = false,
   maxLength,
   required = false,
+  autoFocus = false,
 }: {
   label: string;
   value: I18nText | null;
@@ -31,6 +32,8 @@ export default function I18nField({
   multiline?: boolean;
   maxLength: number;
   required?: boolean;
+  /** kurzor hneď do poľa (nové dielo bez názvu) */
+  autoFocus?: boolean;
 }) {
   const [lang, setLang] = useState<Lang>("sk");
   const id = useId();
@@ -84,7 +87,16 @@ export default function I18nField({
           className={`${inputClass} h-auto min-h-36 py-3 leading-relaxed`}
         />
       ) : (
-        <input id={id} value={current} maxLength={maxLength} lang={lang} onChange={(e) => set(e.target.value)} className={inputClass} />
+        <input
+          id={id}
+          value={current}
+          maxLength={maxLength}
+          lang={lang}
+          // autoFocus len pri novom diele bez názvu — prvé, čo treba vyplniť
+          autoFocus={autoFocus}
+          onChange={(e) => set(e.target.value)}
+          className={inputClass}
+        />
       )}
       {lang !== "sk" && <p className="mt-2 text-ui-sm text-muted">{t.langs.optional}</p>}
     </div>

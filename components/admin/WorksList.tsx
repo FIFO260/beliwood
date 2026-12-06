@@ -106,7 +106,7 @@ export default function WorksList({ works }: { works: WorkRow[] }) {
                   {w.cover && <Image src={w.cover} alt="" fill sizes="56px" className="object-cover" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate">{w.name}</span>
+                  <span className={`block truncate ${w.name ? "" : "text-muted"}`}>{w.name || t.works.untitled}</span>
                   <span className="mt-0.5 block text-ui-sm text-muted">
                     [{t.groups[w.group]}] [{w.year ?? t.works.noYear}] · {plural(t.works.photos, w.photoCount, "sk")}
                   </span>

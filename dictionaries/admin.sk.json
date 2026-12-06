@@ -81,7 +81,8 @@
       "other": "{n} fotiek"
     },
     "noYear": "bez roku",
-    "dbNotReady": "Databáza ešte nie je pripravená (čaká sa na migráciu na vývojovej vetve)."
+    "dbNotReady": "Databáza ešte nie je pripravená (čaká sa na migráciu na vývojovej vetve).",
+    "untitled": "Bez názvu"
   },
   "editor": {
     "back": "Všetky diela",
@@ -117,11 +118,17 @@
     "restore": "Obnoviť z archívu",
     "deleteForever": "Zmazať natrvalo",
     "deleteConfirm": "Natrvalo zmazať „{name}“ a {n} fotiek? Toto sa nedá vrátiť.",
-    "publishNeedsPhoto": "Na zverejnenie treba aspoň jednu fotku.",
+    "publishNeeds": "Na zverejnenie treba názov a aspoň jednu fotku.",
     "statusNow": "Stav",
     "saved": "Uložené",
     "savedPublished": "Zverejnené",
-    "savedArchived": "Presunuté do archívu"
+    "savedArchived": "Presunuté do archívu",
+    "statusDraft": "Koncept — na webe sa ukáže až po „Zverejniť“.",
+    "statusPublished": "Verejné — vidno na webe.",
+    "statusArchived": "Archív — na webe sa neukazuje.",
+    "viewOnSite": "Zobraziť na webe",
+    "savedDraft": "Uložené. Dielo je koncept — na webe sa ukáže až po „Zverejniť“.",
+    "savedLive": "Uložené. Zmeny sú už na webe."
   },
   "photos": {
     "add": "Pridať fotky",

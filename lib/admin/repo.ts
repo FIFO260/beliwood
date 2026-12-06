@@ -115,7 +115,8 @@ export async function getWork(id: number) {
     id: w.id,
     status: w.status,
     group: w.group,
-    name: fromCols(w, "name")!,
+    // null = koncept ešte bez názvu (nové dielo)
+    name: fromCols(w, "name"),
     description: fromCols(w, "description"),
     wood: w.wood,
     materialNote: w.materialNote,
@@ -133,7 +134,12 @@ export async function getWork(id: number) {
 export type AdminWork = NonNullable<Awaited<ReturnType<typeof getWork>>>;
 
 /** „Nové dielo" — koncept, do ktorého sa hneď nahrávajú fotky. */
-export async function createDraftWork(nameSk = "Nové dielo") {
+/**
+ * „Nové dielo" — koncept BEZ názvu (Filip 2026-12-06: predvyplnené
+ * „Nové dielo" Matej prehliadol; prázdne pole s kurzorom je jasnejšie).
+ * Zverejniť sa dá až s názvom a fotkou (validácia + repo).
+ */
+export async function createDraftWork(nameSk = "") {
   const [w] = await db.insert(worksTable).values({ nameSk, status: "draft" }).returning({ id: worksTable.id });
   return w.id;
 }
@@ -171,6 +177,10 @@ export async function updateWork(id: number, patch: WorkPatch): Promise<{ delete
   if (patch.status) {
     // zverejniť sa dá len dielo s názvom a aspoň jednou fotkou
     if (patch.status === "published" && !photos.length) throw new RepoError("Na zverejnenie treba aspoň jednu fotku.");
+    // názov: buď prichádza v tej istej požiadavke, alebo už je uložený
+    // (nové dielo začína bez názvu — nesmie sa zverejniť bez neho)
+    const nameSk = patch.name?.sk ?? w.nameSk;
+    if (patch.status === "published" && !nameSk?.trim()) throw new RepoError("Na zverejnenie treba názov.");
     set.status = patch.status;
   }
   if (patch.group) set.group = patch.group;

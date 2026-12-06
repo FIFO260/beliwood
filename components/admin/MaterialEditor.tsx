@@ -95,7 +95,11 @@ export default function MaterialEditor({ initial }: { initial: AdminMaterial }) 
           {t.materials.photosTitle}
         </h2>
         <p className="mb-4 text-ui-sm text-muted">{t.materials.photosHint}</p>
-        <PhotoManager photos={mat.photos} onChange={(photos) => setMat((m) => ({ ...m, photos }))} baseUrl={`/api/admin/materials/${mat.id}/photos`} />
+        <PhotoManager photos={mat.photos} onChange={(photos) => {
+            setMat((m) => ({ ...m, photos }));
+            // zoznam materiálov (počet fotiek, náhľad) nesmie ostať starý
+            router.refresh();
+          }} baseUrl={`/api/admin/materials/${mat.id}/photos`} />
       </section>
 
       <section aria-labelledby="mfields-h" className="mt-12 border-t border-line pt-8">

@@ -36,7 +36,7 @@ export const PATCH = adminRoute<P>(async (req, ctx, { id: raw }) => {
   const work = await getWork(id);
   const action: Action =
     v.value.status === "published" ? "publish" : v.value.status === "archived" ? "archive" : v.value.status === "draft" ? "unpublish" : "update";
-  await logActivity(ctx.userId, action, "work", id, work?.name.sk);
+  await logActivity(ctx.userId, action, "work", id, work?.name?.sk);
   revalidatePublic();
   return NextResponse.json({ work });
 });
