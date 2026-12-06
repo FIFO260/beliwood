@@ -69,11 +69,6 @@ the order of the photos is
     Wait Until Keyword Succeeds    10x    1s    The photo URLs are    ${expected}
     Get Text    ${PHOTO_ITEMS} >> nth=0 >> text=Hlavná fotka    ==    Hlavná fotka
 
-The photo URLs are
-    [Arguments]    ${expected}
-    ${urls}=    The photo URLs of the work
-    Lists Should Be Equal    ${urls}    ${expected}
-
 the public page shows the new main photo first
     ${urls}=    The photo URLs of the work
     ${file}=    Evaluate    $urls[0].rsplit("/", 1)[1]

@@ -38,6 +38,16 @@ A photo file used by two works survives deleting one of them
     When I permanently delete the second work
     Then the shared photo file is gone
 
+The old main photo survives a new main photo and a removed cut-out
+    [Documentation]    The exact sequence on production work #1 before its first photo file was found deleted
+    ...                (7 Dec 2026): upload a new photo → "Nastaviť ako hlavnú" on it → upload a cut-out →
+    ...                "Odstrániť výrez". Every photo file must still exist afterwards.
+    Given a work with one photo
+    When I upload a second photo and make it the main photo
+    And I upload a cut-out and remove it again
+    Then both photo files still exist
+    And the work still has both photos
+
 
 *** Keywords ***
 The running server's decision on
@@ -84,3 +94,35 @@ the running server says it is still in use
 the shared photo file is gone
     ${left}=    Which Photo Files Still Exist    ${SHARED}
     Should Be Empty    ${left}    msg=${SHARED} is still there after the last work using it was deleted
+
+a work with one photo
+    I start a new work
+    I add the photos    1200×900 red
+    I name it    RF Hlavná fotka
+    I click "Uložiť" and wait for the save
+    ${urls}=    The photo URLs of the work
+    Set Test Variable    ${OLD_COVER}    ${urls}[0]
+
+I upload a second photo and make it the main photo
+    I add the photos    1200×900 blue
+    ${urls}=    The photo URLs of the work
+    Set Test Variable    ${NEW_PHOTO}    ${urls}[1]
+    I click "Nastaviť ako hlavnú" and wait for the save    ${PHOTO_ITEMS} >> nth=1 >> role=button[name="Nastaviť ako hlavnú"]
+    Wait Until Keyword Succeeds    10x    1s    The photo URLs are    ${{ [$NEW_PHOTO, $OLD_COVER] }}
+
+I upload a cut-out and remove it again
+    ${cutout}=    A Test Cutout    1200    900
+    ${uploaded}=    Promise To    Wait For Response
+    ...    matcher=(r) => r.url().endsWith("/api/admin/works/${WORK_ID}/cutout") && r.request().method() === "POST"
+    Upload File By Selector    css=input[type=file][accept="image/png,image/webp"]    ${cutout}
+    ${response}=    Wait For    ${uploaded}
+    Should Be Equal As Integers    ${response}[status]    201
+    Handle Future Dialogs    action=accept
+    I click "Odstrániť výrez" and wait for the save
+
+both photo files still exist
+    ${left}=    Which Photo Files Still Exist    ${OLD_COVER}    ${NEW_PHOTO}
+    Lists Should Be Equal    ${left}    ${{ [$OLD_COVER, $NEW_PHOTO] }}    msg=photo files deleted: ${{ [u for u in [$OLD_COVER, $NEW_PHOTO] if u not in $left] }}
+
+the work still has both photos
+    The photo URLs are    ${{ [$NEW_PHOTO, $OLD_COVER] }}

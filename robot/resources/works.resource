@@ -58,6 +58,11 @@ The photo URLs of the work
     ${urls}=    Evaluate    [p["url"] for p in $photos]
     RETURN    ${urls}
 
+The photo URLs are
+    [Arguments]    ${expected}
+    ${urls}=    The photo URLs of the work
+    Lists Should Be Equal    ${urls}    ${expected}
+
 every photo was stored for the dev environment only
     [Documentation]    Local disk (/uploads/…, never leaves the machine) or the Blob store under dev/uploads/.
     ${urls}=    The photo URLs of the work
