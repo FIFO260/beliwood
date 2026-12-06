@@ -14,7 +14,7 @@ export const metadata = { title: "Zmena hesla — BeliWood admin" };
 
 export default async function ForcedPasswordPage() {
   const admin = await currentAdmin();
-  if (!admin || admin.userId === null) redirect("/admin/login");
+  if (!admin) redirect("/admin/login");
   if (!admin.mustChangePassword) redirect("/admin/diela");
   return (
     <main className="flex min-h-[100dvh] items-center justify-center px-4 py-10 text-ui">

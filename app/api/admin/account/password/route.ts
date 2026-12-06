@@ -20,7 +20,6 @@ import { fail, readJson } from "@/lib/admin/http";
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin(req, { allowMustChange: true });
   if (auth instanceof NextResponse) return auth;
-  if (auth.userId === null) return fail(400, "Starý spoločný login nemá vlastné heslo.");
 
   const body = await readJson(req, 4 * 1024);
   const current = typeof body?.current === "string" ? body.current : "";
@@ -39,7 +38,7 @@ export async function POST(req: NextRequest) {
     .update(adminUsersTable)
     .set({ passwordHash: await hashPassword(next), mustChangePassword: false })
     .where(eq(adminUsersTable.id, user.id));
-  await deleteUserSessions(user.id, auth.sessionId ?? undefined);
+  await deleteUserSessions(user.id, auth.sessionId);
   await logActivity(user.id, "password", "account", user.id, user.username);
   return withRenewedCookie(NextResponse.json({ ok: true }), auth, req);
 }

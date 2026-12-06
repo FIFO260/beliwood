@@ -22,7 +22,7 @@ type Orphan = { url: string; size: number };
 const when = (iso: string) => new Date(iso).toLocaleString("sk-SK", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} kB`);
 
-export default function AccountPanel({ username, legacy }: { username: string; legacy: boolean }) {
+export default function AccountPanel({ username }: { username: string }) {
   const router = useRouter();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [activity, setActivity] = useState<Activity[] | null>(null);
@@ -90,50 +90,46 @@ export default function AccountPanel({ username, legacy }: { username: string; l
         </div>
       )}
 
-      {!legacy && (
-        <>
-          <section aria-labelledby="pw-h" className="mt-10 border-t border-line pt-8">
-            <h2 id="pw-h" className="mb-5 font-medium">
-              {t.account.passwordTitle}
-            </h2>
-            <div className="max-w-sm">
-              <PasswordForm />
-            </div>
-          </section>
+      <section aria-labelledby="pw-h" className="mt-10 border-t border-line pt-8">
+        <h2 id="pw-h" className="mb-5 font-medium">
+          {t.account.passwordTitle}
+        </h2>
+        <div className="max-w-sm">
+          <PasswordForm />
+        </div>
+      </section>
 
-          <section aria-labelledby="dev-h" className="mt-10 border-t border-line pt-8">
-            <h2 id="dev-h" className="font-medium">
-              {t.account.sessionsTitle}
-            </h2>
-            <p className="mt-1 mb-4 text-ui-sm text-muted">{t.account.sessionsHint}</p>
-            <ul className="divide-y divide-line border-y border-line">
-              {sessions.map((s) => (
-                <li key={s.id} className="flex min-h-16 items-center justify-between gap-3 py-2">
-                  <span>
-                    <span className="block">
-                      {s.userAgent ?? "—"}
-                      {s.current && <span className="text-muted"> · {t.account.thisDevice}</span>}
-                    </span>
-                    <span className="text-ui-sm text-muted">
-                      {t.account.lastUsed} {when(s.lastSeenAt)}
-                    </span>
-                  </span>
-                  {!s.current && (
-                    <Button className="min-h-11 px-4" onClick={() => signOut({ id: s.id })}>
-                      {t.account.signOutDevice}
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {sessions.length > 1 && (
-              <Button variant="danger" className="mt-4" onClick={() => signOut({ all: true })}>
-                {t.account.signOutAll}
-              </Button>
-            )}
-          </section>
-        </>
-      )}
+      <section aria-labelledby="dev-h" className="mt-10 border-t border-line pt-8">
+        <h2 id="dev-h" className="font-medium">
+          {t.account.sessionsTitle}
+        </h2>
+        <p className="mt-1 mb-4 text-ui-sm text-muted">{t.account.sessionsHint}</p>
+        <ul className="divide-y divide-line border-y border-line">
+          {sessions.map((s) => (
+            <li key={s.id} className="flex min-h-16 items-center justify-between gap-3 py-2">
+              <span>
+                <span className="block">
+                  {s.userAgent ?? "—"}
+                  {s.current && <span className="text-muted"> · {t.account.thisDevice}</span>}
+                </span>
+                <span className="text-ui-sm text-muted">
+                  {t.account.lastUsed} {when(s.lastSeenAt)}
+                </span>
+              </span>
+              {!s.current && (
+                <Button className="min-h-11 px-4" onClick={() => signOut({ id: s.id })}>
+                  {t.account.signOutDevice}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+        {sessions.length > 1 && (
+          <Button variant="danger" className="mt-4" onClick={() => signOut({ all: true })}>
+            {t.account.signOutAll}
+          </Button>
+        )}
+      </section>
 
       <section aria-labelledby="act-h" className="mt-10 border-t border-line pt-8">
         <h2 id="act-h" className="font-medium">

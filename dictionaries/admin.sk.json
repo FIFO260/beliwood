@@ -14,10 +14,7 @@
     "password": "Heslo",
     "submit": "Prihlásiť sa",
     "busy": "Prihlasujem…",
-    "error": "Prihlásenie zlyhalo. Skús to znova.",
-    "legacy": "Starý spoločný login (prechodne)",
-    "legacyHint": "Len kým sa nový prihlasovací systém neoverí. Heslo je to pôvodné spoločné.",
-    "legacySubmit": "Prihlásiť starým heslom"
+    "error": "Prihlásenie zlyhalo. Skús to znova."
   },
   "passwordChange": {
     "title": "Zmena hesla",
@@ -42,8 +39,7 @@
     "remove": "Odstrániť",
     "error": "Niečo sa pokazilo. Skús to znova.",
     "unsaved": "Máš neuložené zmeny. Naozaj odísť?",
-    "loading": "Načítavam…",
-    "legacy": "Si prihlásený starým spoločným heslom. Po vytvorení účtov sa prihlás vlastným menom."
+    "loading": "Načítavam…"
   },
   "status": {
     "draft": "koncept",

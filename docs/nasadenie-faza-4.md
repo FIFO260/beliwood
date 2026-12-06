@@ -6,7 +6,7 @@ Pravidlo (Filip 2026-12-02): databáza sa mení **najprv na dev vetve** (hotové
 1. Overiť na dev vetve: prihlásenie, nahrávanie fotiek, výrez, verejné stránky (hotovo / ide sa overiť v prehliadači).
 2. Čerstvá záloha **produkcie** (zašifrovaná, s dátumom vymazania, mimo repozitára):
    `pg_dump "<produkčná adresa z Neon>" -Fc -f beliwood-prod-YYYY-MM-DD.dump`
-3. Vo Verceli skontrolovať premenné (názvy v `.env.example`): `DATABASE_URL` produkcie, Blob store pripojený k Production aj Preview (bez `BLOB_READ_WRITE_TOKEN` — pozri krok 5 nižšie), `ADMIN_PASSWORD` (zatiaľ ostáva). Preview nasadenia **nesmú** mieriť na produkčnú databázu, ak sa majú testovať migrácie.
+3. Vo Verceli skontrolovať premenné (názvy v `.env.example`): `DATABASE_URL` produkcie, Blob store pripojený k Production aj Preview (bez `BLOB_READ_WRITE_TOKEN` — pozri krok 5 nižšie). Preview nasadenia **nesmú** mieriť na produkčnú databázu, ak sa majú testovať migrácie.
 
 ## Migrácia produkčnej databázy (jednorazovo, lokálne)
 V termináli dočasne nasmeruj `.env.local` na **produkciu** (alebo spusti s exportovanou `DATABASE_URL` a `--allow-exported-env`) a skontroluj odtlačok `npm run db:which` = **`0331b4f6b1`** (produkcia).
@@ -55,5 +55,5 @@ Predpony v Blobe (jeden store pre všetko): `next dev` → `dev/uploads/`, previ
 1. Prihlásiť sa **vlastným menom** na produkcii, zmeniť dočasné heslo.
 2. Skontrolovať: `/sk/portfolio`, `/sk/portfolio/<id>`, `/sk/materialy`, `/sitemap.xml`, `/sk/portfolio/v10` → 308, `/dev/framing` → **404**.
 3. Fáza 4b: v admine otvoriť dielo → „Ako sa fotka ukáže" → zmeniť ohnisko → na webe sa zmení výrez (hero, Vybrané práce, časová os, detail). Fotky nahraté na **dev** (predpona `dev/` v Blobe, dev databáza) sa na produkciu **nepresúvajú** — skutočné fotky sa nahrajú v produkčnom admine.
-4. **Až potom** Filip napíše „nový login funguje na produkcii" → odstránim starý spoločný login z kódu a **Filip zmaže `ADMIN_PASSWORD` vo Verceli** (ja ho zmazať nemôžem).
+4. ✅ 2026-12-06: nový login funguje na produkcii (filip, matej) → starý spoločný login odstránený z kódu (vetva `odstranenie-stareho-loginu`). **Filip zmaže `ADMIN_PASSWORD` vo Verceli až po nasadení tejto zmeny** na produkciu (do vtedy ho produkcia ešte číta).
 5. Staré tabuľky (`products`, `portfolio_items`, `wood_products`, `orders`) ostávajú nedotknuté; zmažú sa až samostatnou migráciou po overení.

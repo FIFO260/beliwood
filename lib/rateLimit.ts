@@ -2,7 +2,9 @@
 // lib/rateLimit.ts — jednoduchý in-memory rate limiter podľa IP
 // ============================================================
 // Používa sa na endpointoch, kde chceme obmedziť počet requestov
-// z jednej IP adresy za časové okno (napr. login, objednávky).
+// z jednej IP adresy za časové okno — dnes len /api/order (vypnuté
+// objednávky). Prihlásenie do adminu má vlastný limit v DB
+// (lib/auth/rateLimit.ts); starý spoločný login je od 2026-12-06 preč.
 //
 // POZOR: Map žije len v pamäti jednej serverless inštancie. Na Verceli
 // môže bežať viac inštancií naraz, takže útočník ktorý trafí rôzne

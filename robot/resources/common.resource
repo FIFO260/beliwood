@@ -25,6 +25,23 @@ Start The Suite
     [Documentation]    Refuses an unsafe run before anything opens, then starts one browser for the suite.
     Check The Run Is Safe    ${BASE_URL}
     New Browser    chromium    headless=${HEADLESS}
+    Wait Until The Dev Server Has Settled
+
+Wait Until The Dev Server Has Settled
+    [Documentation]    Wait until the sign-in page stays put for 2 seconds (no new navigation) — otherwise clicks land
+    ...                on a page that is about to go away. A stale Turbopack dev cache can make `next dev` answer every
+    ...                page with "restart" and reload it forever; then this fails with the fix in the message.
+    New Context    viewport=${VIEWPORT}
+    New Page    ${BASE_URL}/admin/login
+    Wait Until Keyword Succeeds    45x    1s    The page stays put for 2 seconds
+    Close Context
+
+The page stays put for 2 seconds
+    ${before}=    Evaluate JavaScript    ${None}    () => performance.timeOrigin
+    Sleep    2s
+    ${after}=    Evaluate JavaScript    ${None}    () => performance.timeOrigin
+    Should Be Equal    ${before}    ${after}
+    ...    msg=The page keeps reloading. Stop npm run dev, delete .next/dev (Turbopack's dev cache) and start it again.
 
 Start The Admin Suite
     [Documentation]    The guards, then a known state for the test account: its password is RF_PASSWORD again (a run

@@ -20,7 +20,6 @@ import { fail, readJson } from "@/lib/admin/http";
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (auth instanceof NextResponse) return auth;
-  if (auth.userId === null) return NextResponse.json({ sessions: [] });
   const rows = await db
     .select()
     .from(adminSessionsTable)
@@ -39,7 +38,6 @@ export async function GET(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (auth instanceof NextResponse) return auth;
-  if (auth.userId === null || !auth.sessionId) return fail(400, "Starý spoločný login nemá zariadenia.");
   const body = await readJson(req, 1024);
   if (body?.all === true) {
     await deleteUserSessions(auth.userId, auth.sessionId);

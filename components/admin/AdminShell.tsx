@@ -24,7 +24,7 @@ const ITEMS = [
   { href: "/admin/ucet", label: t.nav.account, Icon: IconAccount },
 ];
 
-export default function AdminShell({ children, legacy }: { children: React.ReactNode; legacy: boolean }) {
+export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
     <div className="flex min-h-[100dvh] text-ui md:pl-56">
@@ -55,11 +55,6 @@ export default function AdminShell({ children, legacy }: { children: React.React
       </nav>
       {/* pb: miesto pre spodnú lištu na mobile */}
       <main className="w-full min-w-0 flex-1 px-4 pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-10 md:pt-8 md:pb-12">
-        {legacy && (
-          <p role="status" className="mb-5 rounded-md border border-line bg-surface px-4 py-3 text-ui-sm text-muted">
-            {t.common.legacy}
-          </p>
-        )}
         {children}
       </main>
     </div>

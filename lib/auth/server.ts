@@ -12,7 +12,6 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { SESSION_COOKIE, readSession } from "./session";
 import type { AdminContext } from "./guard";
 
@@ -27,10 +26,6 @@ export async function currentAdmin(): Promise<AdminContext | null> {
       // napr. tabuľky ešte neexistujú (pred migráciou) → ako neprihlásený
       console.error("[auth] čítanie session zlyhalo:", e instanceof Error ? e.message : e);
     }
-  }
-  // prechodne: starý spoločný login (kým Filip nepotvrdí nový)
-  if (process.env.ADMIN_PASSWORD && (await isAdminAuthenticated())) {
-    return { sessionId: null, userId: null, username: "legacy", mustChangePassword: false };
   }
   return null;
 }

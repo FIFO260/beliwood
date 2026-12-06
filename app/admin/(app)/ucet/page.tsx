@@ -6,5 +6,5 @@ export const metadata = { title: "Účet — BeliWood admin" };
 
 export default async function AdminAccountPage() {
   const admin = await requireAdminPage();
-  return <AccountPanel username={admin.userId === null ? "spoločné heslo (starý login)" : admin.username} legacy={admin.userId === null} />;
+  return <AccountPanel username={admin.username} />;
 }

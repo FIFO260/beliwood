@@ -14,23 +14,16 @@
 //  3) POVINNÁ ZMENA HESLA: účet zo skriptu musí najprv zmeniť heslo →
 //     403, okrem samotnej zmeny hesla a odhlásenia.
 //
-// PRECHOD (Filip 2026-12-02): kým je nastavené ADMIN_PASSWORD, funguje
-// aj starý spoločný login (cookie admin_token). Odstráni sa samostatným
-// commitom, keď Filip potvrdí, že nový login funguje.
+// Starý spoločný login (ADMIN_PASSWORD, cookie admin_token) bol počas
+// prechodu povolený popri novom; odstránený 2026-12-06, keď Filip
+// potvrdil, že nový login funguje na produkcii pre oba účty.
 // ============================================================
 
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { SESSION_COOKIE, cookieOptions, readSession, type SessionUser } from "./session";
 
-export type AdminContext = SessionUser | LegacyAdmin;
-/** starý spoločný login — bez používateľa (v histórii ako „—") */
-export interface LegacyAdmin {
-  sessionId: null;
-  userId: null;
-  username: "legacy";
-  mustChangePassword: false;
-}
+/** Prihlásený používateľ (+ dátum predĺženia session, ak sa práve predĺžila). */
+export type AdminContext = SessionUser & { renewedUntil?: Date };
 
 const WRITE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -64,10 +57,6 @@ export async function requireAdmin(
     return session;
   }
 
-  // prechodne: starý spoločný login
-  if (process.env.ADMIN_PASSWORD && (await isAdminAuthenticated())) {
-    return { sessionId: null, userId: null, username: "legacy", mustChangePassword: false };
-  }
   return json(401, "Nie si prihlásený.");
 }
 
@@ -76,7 +65,7 @@ export async function requireAdmin(
  * platnosť). Volať pred vrátením odpovede z endpointu.
  */
 export function withRenewedCookie(res: NextResponse, ctx: AdminContext, req: NextRequest): NextResponse {
-  if ("renewedUntil" in ctx && ctx.renewedUntil instanceof Date) {
+  if (ctx.renewedUntil instanceof Date) {
     const token = req.cookies.get(SESSION_COOKIE)?.value;
     if (token) res.cookies.set(SESSION_COOKIE, token, cookieOptions(ctx.renewedUntil));
   }

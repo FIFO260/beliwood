@@ -106,8 +106,9 @@ which was tested by killing a run right after the first upload. It also sets the
 `RF_PASSWORD` (`robot-fixture.ts restore-password`, for a run cut short inside the forced-change test) and clears
 pending sign-in limits.
 
-The `next dev` log must not be written inside the project (e.g. `npm run dev > robot/results/dev.log`). Every request
-appends to the file, the watcher rebuilds, the page reloads, and the admin never settles.
+If every admin test fails on a click with "navigation to finish" in the log, `next dev` is stuck in a reload loop.
+Its Turbopack dev cache has gone stale and it answers each page with "restart". The suite's setup detects this and
+says so. The fix is to stop `npm run dev`, delete `.next/dev` and start it again.
 
 ## Layout
 

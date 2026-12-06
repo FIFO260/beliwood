@@ -10,6 +10,6 @@ import { requireAdminPage } from "@/lib/auth/server";
 import AdminShell from "@/components/admin/AdminShell";
 
 export default async function AdminAppLayout({ children }: { children: React.ReactNode }) {
-  const admin = await requireAdminPage();
-  return <AdminShell legacy={admin.userId === null}>{children}</AdminShell>;
+  await requireAdminPage();
+  return <AdminShell>{children}</AdminShell>;
 }
