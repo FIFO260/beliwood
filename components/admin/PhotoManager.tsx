@@ -314,7 +314,22 @@ export default function PhotoManager<P extends AdminPhoto>({
           </ul>
         </>
       )}
-      <p className="mt-4 text-ui-sm text-muted">{t.photos.guide}</p>
+      {/* krátky návod na fotenie priamo v admine (Filip 2026-12-06: odkaz na
+          docs/foto-navod.md Matejovi nič nehovorí). <details> = rozbaľovanie
+          funguje aj bez JavaScriptu a čítačka ho ohlási ako rozbaľovací. */}
+      <details className="group mt-4 rounded-md border border-line">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-ui-sm text-fg [&::-webkit-details-marker]:hidden">
+          {t.photos.guideTitle}
+          <span aria-hidden className="text-muted transition-transform group-open:rotate-180">
+            ↓
+          </span>
+        </summary>
+        <ul className="flex list-disc flex-col gap-1.5 px-4 pb-4 pl-8 text-ui-sm text-muted">
+          {t.photos.guideItems.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

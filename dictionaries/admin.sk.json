@@ -142,7 +142,16 @@
     "retry": "Skúsiť znova",
     "dismiss": "Zrušiť",
     "empty": "Zatiaľ žiadne fotky. Prvá nahraná bude hlavná.",
-    "guide": "Tip: rovnaké svetlo a pozadie pre všetky fotky diela. Návod je v docs/foto-navod.md."
+    "guideTitle": "Ako fotiť",
+    "guideItems": [
+      "Mäkké denné svetlo z bočného okna, bez blesku a bez zmiešaných svetiel.",
+      "Tmavé alebo neutrálne matné pozadie, nič rušivé v zábere, žiadni ľudia.",
+      "Rovnaké svetlo a pozadie pre všetky fotky jedného diela.",
+      "Odfoť celé dielo spredu, z trojštvrťového uhla a detail kresby dreva alebo spoja.",
+      "Nechaj okolo diela voľné miesto — web fotku orezáva podľa ohniska, ktoré nastavíš nižšie.",
+      "Nepribližuj digitálnym zoomom, radšej prejdi bližšie.",
+      "Úprava len svetla a farieb, nie obsahu; rovnaká pre celú sériu."
+    ]
   },
   "materials": {
     "title": "Materiály",

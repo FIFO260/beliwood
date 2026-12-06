@@ -19,6 +19,7 @@ import type { HomeContent, I18nText } from "@/lib/db/schema";
 import { uploadWithProgress, compressImage } from "@/lib/compressImage";
 import I18nField from "./I18nField";
 import { Button, Notice, api, inputClass } from "./ui";
+import StickyBar from "./StickyBar";
 
 export interface PickWork {
   id: number;
@@ -179,14 +180,14 @@ export default function HomeSettings({ initial, works }: { initial: HomeContent;
         </div>
       </section>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur-md md:bottom-0 md:mx-0 md:rounded-md md:border">
+      <StickyBar>
         <div aria-live="polite" className="mb-2 empty:hidden">
           {status && <Notice kind={status.kind}>{status.text}</Notice>}
         </div>
         <Button variant="primary" disabled={busy || !dirty} onClick={save}>
           {busy ? t.common.saving : t.common.save}
         </Button>
-      </div>
+      </StickyBar>
     </div>
   );
 }

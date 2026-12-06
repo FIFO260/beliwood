@@ -26,6 +26,7 @@ import PhotoFramingEditor from "./PhotoFramingEditor";
 import CutoutEditor, { type Cutout } from "./CutoutEditor";
 import I18nField from "./I18nField";
 import { Button, Field, Notice, api, inputClass } from "./ui";
+import StickyBar from "./StickyBar";
 
 type Fields = {
   name: I18nText | null;
@@ -261,7 +262,7 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
       </section>
 
       {/* spodná lišta: Uložiť + Zverejniť / Skryť (na mobile nad navigáciou) */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur-md md:bottom-0 md:mx-0 md:rounded-md md:border">
+      <StickyBar>
         <div aria-live="polite" className="mb-2 empty:hidden">
           {status && <Notice kind={status.kind}>{status.text}</Notice>}
         </div>
@@ -280,7 +281,7 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
           ) : null}
           {work.status === "draft" && !work.photos.length && <span className="text-ui-sm text-muted">{t.editor.publishNeedsPhoto}</span>}
         </div>
-      </div>
+      </StickyBar>
     </div>
   );
 }

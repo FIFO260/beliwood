@@ -94,3 +94,4 @@ export async function api<T = unknown>(
     return { ok: false, status: 0, data: null, error: null };
   }
 }
+

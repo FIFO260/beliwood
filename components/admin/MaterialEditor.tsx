@@ -17,6 +17,7 @@ import type { I18nText } from "@/lib/db/schema";
 import PhotoManager, { type AdminPhoto } from "./PhotoManager";
 import I18nField from "./I18nField";
 import { Button, Notice, api } from "./ui";
+import StickyBar from "./StickyBar";
 
 export interface AdminMaterial {
   id: number;
@@ -130,7 +131,7 @@ export default function MaterialEditor({ initial }: { initial: AdminMaterial }) 
         </div>
       </section>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur-md md:bottom-0 md:mx-0 md:rounded-md md:border">
+      <StickyBar>
         <div aria-live="polite" className="mb-2 empty:hidden">
           {status && <Notice kind={status.kind}>{status.text}</Notice>}
         </div>
@@ -148,7 +149,7 @@ export default function MaterialEditor({ initial }: { initial: AdminMaterial }) 
             </Button>
           ) : null}
         </div>
-      </div>
+      </StickyBar>
     </div>
   );
 }
