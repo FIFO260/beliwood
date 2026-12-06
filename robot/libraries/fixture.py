@@ -52,5 +52,9 @@ class fixture:  # noqa: N801
         files = run_fixture("files-exist", *urls)["files"]
         return [url for url, exists in files.items() if exists]
 
+    def share_the_photo(self, from_work: str, to_work: str) -> str:
+        """Ten istý súbor fotky aj v druhom RF diele; vráti jeho adresu."""
+        return run_fixture("share-photo", str(from_work), str(to_work))["url"]
+
     def end_all_sessions_of_the_test_account(self) -> int:
         return run_fixture("end-sessions")["ended"]

@@ -15,6 +15,9 @@
 //                              prerušený); zmaže ich Robot cez admin API
 //   files-exist <url…>       – existujú ešte súbory fotiek? (Blob / disk)
 //   end-sessions             – odhlási testovací účet zo všetkých zariadení
+//   share-photo <z> <do>     – skopíruje riadok prvej fotky diela <z> do
+//                              diela <do> (ten istý súbor v dvoch dielach;
+//                              LEN medzi dielami s názvom „RF …")
 // Výstup: jeden riadok JSON. Nikdy nevypisuje heslá ani adresu DB.
 //
 // POISTKY (Filip 2026-12-06) — pred AKÝMKOĽVEK príkazom:
@@ -162,6 +165,36 @@ async function main() {
         .where(eq(schema.adminSessionsTable.userId, user.id))
         .returning({ id: schema.adminSessionsTable.id });
       return { ok: true, ended: deleted.length };
+    }
+
+    case "share-photo": {
+      // Test poistky „nemazať súbor, ktorý ešte niekto používa": dva
+      // riadky s tou istou adresou. Obe diela MUSIA byť testovacie (RF …).
+      const [from, to] = args.map(Number);
+      if (!Number.isInteger(from) || !Number.isInteger(to)) throw new Refused("share-photo <z> <do>: dve ID diel.");
+      const works = await db
+        .select({ id: schema.worksTable.id, name: schema.worksTable.nameSk })
+        .from(schema.worksTable)
+        .where(inArray(schema.worksTable.id, [from, to]));
+      if (works.length !== 2 || !works.every((w) => w.name.startsWith("RF "))) {
+        throw new Refused("share-photo: obe diela musia existovať a mať názov „RF …“.");
+      }
+      const [photo] = await db
+        .select()
+        .from(schema.workPhotosTable)
+        .where(eq(schema.workPhotosTable.workId, from))
+        .orderBy(schema.workPhotosTable.sortOrder)
+        .limit(1);
+      if (!photo) throw new Refused("share-photo: dielo nemá fotku.");
+      await db.insert(schema.workPhotosTable).values({
+        workId: to,
+        url: photo.url,
+        width: photo.width,
+        height: photo.height,
+        palette: photo.palette,
+        sortOrder: 0,
+      });
+      return { ok: true, url: photo.url };
     }
 
     default:

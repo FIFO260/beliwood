@@ -14,6 +14,7 @@ Developer pages do not exist in a production build
     [Template]    ${path} answers 404
     /dev/framing
     /api/dev/db-fingerprint
+    /api/dev/delete-policy?url=x
 
 A visitor's browser talks only to this site
     ${outside}=    Create Dictionary
