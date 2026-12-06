@@ -31,6 +31,15 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // ── Test z mobilu v domácej sieti (Filip 2026-12-06) ─────────────
+  // `next dev` blokuje požiadavky na vývojárske zdroje (HMR spojenie,
+  // dev endpointy) z iného hostiteľa než localhost → na telefóne cez
+  // http://192.168.x.y:3000 sa nespustil JavaScript a prihlásenie
+  // (formulár cez fetch) nefungovalo. Povolíme LEN súkromné siete
+  // 192.168.*.* (IP telefónu/počítača sa mení) a LEN pri vývoji —
+  // `next build` / produkcia túto voľbu ani nedostane.
+  // Docs: node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/allowedDevOrigins.md
+  ...(process.env.NODE_ENV === "development" ? { allowedDevOrigins: ["192.168.*.*"] } : {}),
   experimental: {
     // Zapína app/global-not-found.tsx — 404 pre adresy, ktoré nepatria
     // žiadnej route. Potrebujeme ho, lebo koreňový layout je v app/[lang]
