@@ -1,6 +1,8 @@
 # Phase 4c: Robot Framework acceptance suite (branch `faza-4c-robot`, from `faza-4-admin`)
 
-> **Status (2026-12-06): in progress on `faza-4c-robot`, not pushed.**
+> **Status (2026-12-06): built on `faza-4c-robot`, not pushed.** Green so far: `npm run test:unit` (7), `npm run test:robot:unit` (19), public suite + framing table on `next dev` (21/21), `npm run test:robot:prod` (7/7), guard refusals (remote `BASE_URL`, exported `DATABASE_URL`). Waiting: Filip creates the `rf…` account → first run of the admin suites (01, 02, framing E2E, 05) → report screenshot in `robot/README.md`.
+>
+> Deviations from the plan: the helper command is `files-exist` (local `public/uploads/` or `dev/uploads/` Blob — `.env.local` currently has no Blob token, so `next dev` stores photos locally); the fingerprint route also reports `storage`; the site library is `public_site.py` (`site` clashes with Python's built-in module); `clientIp` checks `NODE_ENV` before `VERCEL` (a `VERCEL=1` from `vercel env pull` must not turn `next dev` into the production rule).
 
 ## Context
 Phases 4 and 4b (multi-user admin, works editor "photos first", photo framing) are done but are only checked by hand. Filip wants readable acceptance tests modelled on `~/Muro2/murotwo/robot/`: English Given/When/Then, Slovak UI texts in the steps, a self-contained HTML report. The suite creates and deletes data, so it must only ever run against the Neon **dev** branch and the `dev/` Blob prefix, as a dedicated `rf…` account. Nothing is pushed.
