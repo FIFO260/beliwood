@@ -42,6 +42,8 @@ export interface Species {
   img: string | null;
   /** všetky fotky v poradí */
   photos: string[];
+  /** rozmer prvej fotky (z DB), ak je známy — pomer strán pre scénu materiálov */
+  imgSize?: { width: number; height: number };
   /** ukážková fotka (len vývoj) → štítok [ukážka] */
   sample: boolean;
 }
@@ -88,6 +90,7 @@ async function readNew(lang: Locale): Promise<Species[]> {
       textLang: tx.lang,
       img: own[0]?.url ?? null,
       photos: own.map((p) => p.url),
+      imgSize: own[0] ? { width: own[0].width, height: own[0].height } : undefined,
     });
   });
 }

@@ -24,6 +24,8 @@ import { getHomeData } from "@/lib/homeData";
 import HomeHero from "@/components/home/HomeHero";
 import HomeIntro from "@/components/home/HomeIntro";
 import SpeciesMarquee from "@/components/home/SpeciesMarquee";
+import MaterialScene, { type MaterialVariant } from "@/components/home/materials/MaterialScene";
+import { materialSceneItems } from "@/components/home/materials/items";
 import SelectedWorks from "@/components/home/SelectedWorks";
 import TimelineTeaser from "@/components/home/TimelineTeaser";
 import HomeAbout from "@/components/home/HomeAbout";
@@ -51,8 +53,14 @@ export default async function HomePage({
   const dict = await getDictionary(lang);
   // ?hero=pen (len vývoj) = náhradná ukážková fotka v hero. searchParams
   // čítame LEN v dev: v produkcii by čítanie spravilo stránku dynamickou.
-  const heroVariant = DEV_SAMPLES ? (await searchParams).hero : undefined;
-  const { hero, works, timeline, species, portrait, intro, aboutText } = await getHomeData(
+  const query = DEV_SAMPLES ? await searchParams : {};
+  const heroVariant = query.hero;
+  // PROTOTYP scény materiálov (Filip 2026-12-07) — LEN v dev:
+  //   ?species=a|b|c  variant náhrady pásu druhov (inak pôvodný pás)
+  //   ?count=3        k skutočným druhom pridá ukážky [ukážka] (rast)
+  const materialVariant = (["a", "b", "c"] as const).find((v) => v === query.species) as MaterialVariant | undefined;
+  const materialCount = query.count === "3" ? 3 : 0;
+  const { hero, works, timeline, species, materials, portrait, intro, aboutText } = await getHomeData(
     lang,
     dict.scenes.worksPiece,
     typeof heroVariant === "string" ? heroVariant : undefined,
@@ -88,7 +96,15 @@ export default async function HomePage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <HomeHero t={s} work={heroWork} soonLabel={soon} nextId="uvod" lang={lang} />
       <HomeIntro id="uvod" text={intro ?? s.intro} />
-      <SpeciesMarquee species={speciesNames} href={`/${lang}/materialy`} label={s.speciesLabel} />
+      {materialVariant ? (
+        <MaterialScene
+          variant={materialVariant}
+          items={await materialSceneItems(materials, lang, dict.materials.species, materialCount)}
+          labels={{ section: s.materialsLabel, sample: s.sample, overviewHref: `/${lang}/materialy` }}
+        />
+      ) : (
+        <SpeciesMarquee species={speciesNames} href={`/${lang}/materialy`} label={s.speciesLabel} />
+      )}
       <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />
       <TimelineTeaser groups={timeline} lang={lang} t={s} soonLabel={soon} />
       <HomeAbout t={s} text={aboutText ?? dict.home.aboutP1} lang={lang} soonLabel={soon} portrait={portrait} />
