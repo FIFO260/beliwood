@@ -38,8 +38,12 @@ export default function AccountPanel({ username }: { username: string }) {
     Promise.all([api<{ sessions: Session[] }>("/api/admin/account/sessions"), api<{ activity: Activity[] }>("/api/admin/activity")]).then(
       ([s, a]) => {
         if (!alive) return;
-        if (s.data) setSessions(s.data.sessions);
-        setActivity(a.data?.activity ?? []);
+        // Pri chybe (napr. výpadok databázy) vráti api() v `data` telo chyby
+        // ({ error }) — bez kontroly `ok` by sa zoznam zariadení nastavil na
+        // undefined a stránka by spadla na .map (Filip 2026-12-07, Robot).
+        if (s.ok && s.data) setSessions(s.data.sessions ?? []);
+        setActivity(a.ok ? (a.data?.activity ?? []) : []);
+        if (!s.ok || !a.ok) setMsg({ kind: "error", text: s.error ?? a.error ?? t.common.error });
       },
     );
     return () => {
