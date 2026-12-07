@@ -32,6 +32,7 @@ import CartPanel from "@/components/Cart";
 import SmoothScroll from "@/components/fx/SmoothScroll";
 import MotionProvider from "@/components/fx/MotionProvider";
 import DevLinkCheck from "@/components/DevLinkCheck";
+import InlineScript from "@/components/InlineScript";
 import { HEAD_SCRIPT } from "@/lib/motion";
 import { SITE_URL } from "@/lib/seo";
 
@@ -58,11 +59,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "BeliWood — Ručná práca z masívneho dreva",
   description: "BeliWood — ukážky ručnej práce z masívneho dreva: nábytok, drobné predmety a materiály.",
-  icons: {
-    icon: "/logo.svg",
-    shortcut: "/logo.svg",
-    apple: "/logo.svg",
-  },
+  // Ikony: app/icon.png a app/apple-icon.png (konvencia Next.js, platí pre
+  // celý web vrátane adminu) — logo v novej palete na nočnom pozadí,
+  // generuje scripts/brand-logo.ts. Starý /logo.svg (limetková) sa nepoužíva.
 };
 
 export default async function LangLayout({
@@ -91,8 +90,10 @@ export default async function LangLayout({
     >
       <head>
         {/* Téma + profil pohybu PRED prvým vykreslením (lib/motion.ts).
-            Bez JS sa nespustí → tmavá téma, žiadne animácie. */}
-        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+            Bez JS sa nespustí → tmavá téma, žiadne animácie. InlineScript:
+            spustí sa len z HTML servera, React v prehliadači ho nevykoná
+            ani nehlási chybu „script tag" (components/InlineScript.tsx). */}
+        <InlineScript html={HEAD_SCRIPT} />
       </head>
       <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
         {/* Preloader, vlastný kurzor a filmové zrno boli odstránené

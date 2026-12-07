@@ -44,6 +44,9 @@ export interface Species {
   photos: string[];
   /** ukážková fotka (len vývoj) → štítok [ukážka] */
   sample: boolean;
+  /** len vývoj: druh doplnený zo slovníka (nie je v databáze) — scéna
+   *  letokruhov ho ukáže len pri ?count=3 */
+  devFiller?: boolean;
 }
 
 export interface SpeciesResult {
@@ -133,7 +136,7 @@ export async function getSpecies(lang: Locale, known: Record<string, string> = {
     const have = new Set(list.map((s) => s.key));
     for (const [sk, shown] of Object.entries(known)) {
       const key = normalize(sk);
-      if (!have.has(key)) list.push(empty({ key, name: shown }));
+      if (!have.has(key)) list.push(empty({ key, name: shown, devFiller: true }));
     }
   }
 

@@ -184,4 +184,29 @@ export function probeLowFps(durationMs = 800): Promise<{ low: boolean; fps: numb
  * CSP: inline skript dnes povoľuje 'unsafe-inline'. Vo fáze 6 ho
  * nahradíme nonce alebo SHA-256 hashom (docs/plans/faza-2.md §10).
  */
+/**
+ * Vráti na <html> tému a profil pohybu, ak ich React zmazal (Filip
+ * 2026-12-07). Prepnutie jazyka (/sk → /en) vykreslí koreňový layout
+ * [lang] v prehliadači znova — React pri tom nastaví <html> len
+ * atribúty zo servera a data-theme / data-motion z hlavičkového skriptu
+ * zmiznú: animácie by stáli (profil „reduced") a uložená svetlá téma by
+ * sa prepla na tmavú. Rovnaká logika ako HEAD_SCRIPT nižšie (téma
+ * z úložiska, profil z detectProfile). data-intro sa nevracia — úvod
+ * hero patrí len k prvej návšteve. Vráti true, ak sa profil zmenil.
+ */
+export function restoreHtmlAttributes(): boolean {
+  const d = document.documentElement;
+  if (!d.hasAttribute("data-theme")) {
+    try {
+      const t = window.localStorage.getItem(THEME_KEY);
+      if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
+    } catch {}
+  }
+  if (!d.hasAttribute("data-motion")) {
+    d.setAttribute("data-motion", detectProfile());
+    return true;
+  }
+  return false;
+}
+
 export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var p=null;try{p=localStorage.getItem("${MOTION_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("motion");if(q==="on"||q==="off")p=q;var m=window.matchMedia,n=navigator,f=false;try{f=sessionStorage.getItem("${FPS_KEY}")==="low"}catch(e){}var w=m("(pointer: coarse)").matches||innerWidth<768||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||(n.connection&&n.connection.saveData===true)||f;var r=m("(prefers-reduced-motion: reduce)").matches;var pr=p==="off"||(p!=="on"&&r)?"reduced":w?"lite":"full";d.setAttribute("data-motion",pr);try{if(pr==="full"&&sessionStorage.getItem("${INTRO_KEY}")!=="1")d.setAttribute("data-intro","1")}catch(e){}})()`;

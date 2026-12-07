@@ -65,7 +65,14 @@ export function ThemeToggle({ t, className = "" }: { t: ThemeToggleT; className?
   const theme = useSyncExternalStore(
     (fn) => {
       themeListeners.add(fn);
-      return () => themeListeners.delete(fn);
+      // aj zmena atribútu zvonku (obnovenie témy po prepnutí jazyka,
+      // components/fx/MotionProvider.tsx) musí prekresliť prepínač
+      const mo = new MutationObserver(fn);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      return () => {
+        themeListeners.delete(fn);
+        mo.disconnect();
+      };
     },
     readTheme,
     () => "dark" as const,

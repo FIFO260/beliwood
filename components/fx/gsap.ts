@@ -17,6 +17,19 @@ export function setupGsap() {
   registered = true;
   gsap.registerPlugin(ScrollTrigger, ScrollSmoother, ScrollToPlugin, SplitText, CustomEase, Observer);
   ScrollTrigger.config({ ignoreMobileResize: true });
+  // Prepnutie jazyka (/sk → /en) vymení celý strom stránky. Nové scény
+  // volajú ScrollTrigger.refresh() v useLayoutEffect SKÔR, než staré
+  // stihnú v useEffect zrušiť svoje triggery → refresh by počítal polohy
+  // prvkov, ktoré už nie sú v stránke, a GSAP hlási „Invalid scope"
+  // (Filip 2026-12-07, existovalo už pred fázou letokruhov). Na začiatku
+  // každého prepočtu preto zrušíme triggery odpojených prvkov; ich vlastné
+  // upratanie ich zruší neskôr znova — dvojité kill() nevadí.
+  ScrollTrigger.addEventListener("refreshInit", () => {
+    ScrollTrigger.getAll().forEach((st) => {
+      const el = st.trigger;
+      if (el instanceof Element && !el.isConnected) st.kill();
+    });
+  });
   // rovnaké krivky ako --curve-in-out a --curve-out-expo v globals.css
   CustomEase.create("beli", "0.76, 0, 0.24, 1");
   CustomEase.create("beli-out", "0.16, 1, 0.3, 1");

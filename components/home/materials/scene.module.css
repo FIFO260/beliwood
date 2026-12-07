@@ -1,0 +1,126 @@
+/* ============================================================
+   components/home/materials/scene.module.css — scéna 3: letokruhy
+   ============================================================
+   Celá obrazovka, nadpis [Materiály] vľavo hore, v strede rez kmeňom
+   s logom BeliWood v kruhu.
+   Všetko tu je HOTOVÁ kompozícia (tak ju vidí aj návštevník bez
+   JavaScriptu); rast pridáva useSceneMotion.ts, otáčanie GrowthRings.
+   Farby len z tokenov (--fg, --muted, --line, --accent) — pravidlo
+   „farbu dáva drevo" (DESIGN.md).
+   ============================================================ */
+
+.scene {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: calc(var(--nav-h) + 2rem);
+  padding-bottom: 3rem;
+}
+
+.sectionLabel {
+  position: absolute;
+  top: calc(var(--nav-h) + 1rem);
+  left: var(--gutter);
+  z-index: 10;
+}
+
+/* Rez: štvorec veľkosti min(šírka, výška) voľného miesta — na telefóne aj
+   na počítači sa celý vojde (Filip 2026-12-07: na telefóne nič nepreteká
+   cez okraj). Vrstvy (podklad + textové letokruhy) ležia presne na sebe. */
+.stage {
+  --size: min(100vw - 2 * var(--gutter), 100svh - var(--nav-h) - 5rem);
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* textové vrstvy ležia nad sebou — kliká sa len na samotný text */
+  pointer-events: none;
+}
+
+/* otáčaná vrstva: mení sa len transform → GPU, bez prepočtu rozloženia */
+.spin {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.ringSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ringSvg text {
+  pointer-events: auto;
+}
+
+/* počítač: menšie písmo a viac opakovaní; telefón: väčšie (rez je menší) */
+.phoneText {
+  display: none;
+}
+@media (max-width: 767px) {
+  .deskText {
+    display: none;
+  }
+  .phoneText {
+    display: inline;
+  }
+}
+
+.thinRings circle {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+/* Logo v strede kruhu: šírka = podiel rezu (--logo-w z GrowthRings, vpísané
+   do kruhu s okrajom). Dve verzie bez pozadia — prepína ich téma. */
+.logoLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.logo {
+  width: calc(var(--size) * var(--logo-w));
+  height: auto;
+}
+.logoLight {
+  display: none;
+}
+:global(:root[data-theme="light"]) .logoDark {
+  display: none;
+}
+:global(:root[data-theme="light"]) .logoLight {
+  display: block;
+}
+.discEdge {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.ringText text {
+  fill: var(--fg);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.ringTextMuted text {
+  fill: var(--muted);
+  font-weight: 400;
+}
+/* fokus klávesnicou: podčiarknutie (nie tehlová — text je pod 24 px) */
+a:focus-visible .ringText text {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
