@@ -58,11 +58,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "BeliWood — Ručná práca z masívneho dreva",
   description: "BeliWood — ukážky ručnej práce z masívneho dreva: nábytok, drobné predmety a materiály.",
-  icons: {
-    icon: "/logo.svg",
-    shortcut: "/logo.svg",
-    apple: "/logo.svg",
-  },
+  // Ikony: app/icon.png a app/apple-icon.png (konvencia Next.js, platí pre
+  // celý web vrátane adminu) — logo v novej palete na nočnom pozadí,
+  // generuje scripts/brand-logo.ts. Starý /logo.svg (limetková) sa nepoužíva.
 };
 
 export default async function LangLayout({

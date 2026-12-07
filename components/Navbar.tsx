@@ -6,7 +6,7 @@
 // Podľa Filipovej spätnej väzby (2026-12-01, Pinterest „TERRA"):
 //  - VĽAVO zaoblené „pilulky" s odkazmi (Portfólio, Materiály, O mne,
 //    Kontakt); aktuálna stránka je plná,
-//  - V STREDE logo BELIWOOD,
+//  - V STREDE logotyp BeliWood (Filip 2026-12-07, predtým text BELIWOOD),
 //  - VPRAVO jazyk, téma a Pohyb (tiež pilulky).
 //
 // FARBA: na domovskej stránke leží navigácia priehľadne NAD fotkou
@@ -27,6 +27,7 @@ import { useCartStore } from "@/store/cartStore";
 import { SALES_ENABLED } from "@/lib/features";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { MotionToggle, ThemeToggle } from "@/components/nav/Toggles";
+import Logotype from "@/components/ui/Logotype";
 
 interface NavT {
   home: string;
@@ -155,13 +156,17 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
         </ul>
 
         {/* ── stred: logo ── */}
-        {/* logo tiež ako sklenená pilulka (aj na mobile) — čitateľné nad fotkou */}
+        {/* logotyp v sklenenej pilulke (aj na mobile) — čitateľný nad fotkou.
+            Pilulka má PEVNE výšku ostatných pilulek (riadok text-label 1,3em
+            + 2 × 0,5rem); logotyp v nej je o niečo vyšší ako písmo (1,5em),
+            lebo má tenké ťahy a pri výške písma by pôsobil bledo.
+            „Beli" berie farbu textu hlavičky (currentColor). */}
         <Link
           href={`/${lang}`}
           aria-label={ui.home}
-          className={`rounded-full px-4 py-2 text-label font-medium tracking-[0.08em] lg:absolute lg:left-1/2 lg:-translate-x-1/2 ${glass}`}
+          className={`flex h-[calc(1.3em+1rem)] items-center rounded-full px-4 text-label lg:absolute lg:left-1/2 lg:-translate-x-1/2 ${glass}`}
         >
-          BELIWOOD
+          <Logotype className="block h-[1.5em] w-auto" />
         </Link>
 
         {/* ── vpravo: jazyk, téma, pohyb (počítač) ── */}
