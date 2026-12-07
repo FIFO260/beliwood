@@ -1,11 +1,11 @@
 /* ============================================================
-   components/home/materials/scene.module.css — PROTOTYP scény materiálov
+   components/home/materials/scene.module.css — scéna 3: letokruhy
    ============================================================
-   Tri varianty (A písmená, B dýhy, C letokruhy) zdieľajú rám scény:
-   celá obrazovka, nadpis [Materiály] vľavo hore. Všetko tu je HOTOVÁ
-   kompozícia (tak ju vidí aj návštevník bez JavaScriptu); pohyb pridáva
-   až useSceneMotion.ts. Farby len z tokenov (--fg, --muted, --line,
-   --accent) — pravidlo „farbu dáva drevo" (DESIGN.md).
+   Celá obrazovka, nadpis [Materiály] vľavo hore, v strede rez kmeňom.
+   Všetko tu je HOTOVÁ kompozícia (tak ju vidí aj návštevník bez
+   JavaScriptu); rast pridáva useSceneMotion.ts, otáčanie GrowthRings.
+   Farby len z tokenov (--fg, --muted, --line, --accent) — pravidlo
+   „farbu dáva drevo" (DESIGN.md).
    ============================================================ */
 
 .scene {
@@ -26,162 +26,57 @@
   z-index: 10;
 }
 
-/* ── A: kresba v písmenách ─────────────────────────────────── */
-
-.wordList {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.wordLink {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-decoration: none;
-}
-
-.grainWord {
-  display: inline-block;
-  text-align: center;
-  font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  /* kresba vyplní písmená; tmavé drevo (dub bahenný) by na takmer čiernom
-     zaniklo → mierne zosvetliť (len filter, nie iná farba) */
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  filter: brightness(1.4) contrast(1.05);
-}
-/* prehliadač bez background-clip:text → obyčajný text */
-@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
-  .grainWord {
-    color: var(--fg);
-    -webkit-text-fill-color: var(--fg);
-    background-image: none !important;
-  }
-}
-
-/* pripnutý režim: každé písmeno má vlastné pozadie (JS) → slovo ho nemá */
-.split {
-  background-image: none !important;
-}
-.wordChunk {
-  white-space: nowrap;
-}
-.split .ch {
-  display: inline-block;
-  -webkit-background-clip: text;
-  background-clip: text;
-  background-repeat: no-repeat;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  will-change: transform;
-}
-
-.wordMeta {
-  margin-top: 1rem;
-}
-
-/* ── B: vzorkovník dýh ─────────────────────────────────────── */
-
-@property --scroll-open {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --hover-open {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
-.veneer {
-  --row: min(92vw, 84rem);
-  --h: min(70svh, 44rem);
-  /* šírka jedného pásu a celej kresby (list) */
-  --s: calc(var(--row) / var(--leaves));
-  --w: min(calc(var(--h) * 0.75), var(--row));
+/* Rez: štvorec veľkosti min(šírka, výška) voľného miesta — na telefóne aj
+   na počítači sa celý vojde (Filip 2026-12-07: na telefóne nič nepreteká
+   cez okraj). Vrstvy (podklad + textové letokruhy) ležia presne na sebe. */
+.stage {
+  --size: min(100vw - 2 * var(--gutter), 100svh - var(--nav-h) - 5rem);
   position: relative;
-  width: var(--row);
-  height: var(--h);
+  width: var(--size);
+  height: var(--size);
+  flex: none;
 }
 
-.leaf {
-  /* koľko sa z listu odreže z každej strany, keď je zatvorený (len pás) */
-  --edge: calc((var(--w) - var(--s)) / 2 + 1px);
-  --open: max(var(--scroll-open), var(--hover-open));
-  position: absolute;
-  top: 0;
-  height: 100%;
-  width: var(--w);
-  left: calc(var(--s) * (var(--i) + 0.5) - var(--w) / 2);
-  z-index: calc(1 + var(--open) * 10);
-  clip-path: inset(0 calc(var(--edge) * (1 - var(--open))) 0 calc(var(--edge) * (1 - var(--open))) round calc(2px + var(--open) * 10px));
-  transition: --hover-open 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-.leaf:hover,
-.leaf:focus-visible,
-.leaf[data-open] {
-  --hover-open: 1;
-  outline: none;
-}
-.leaf:focus-visible .leafImg {
-  box-shadow: inset 0 0 0 2px var(--fg);
-}
-
-.leafImg {
+.layer {
   position: absolute;
   inset: 0;
-  background-repeat: no-repeat;
-  filter: brightness(1.25);
+  width: 100%;
+  height: 100%;
+  /* textové vrstvy ležia nad kruhom s kresbou — kliká sa len na samotný text */
+  pointer-events: none;
 }
-/* bookmatch: každý druhý list zrkadlovo */
-.leafImg[data-mirror] {
-  transform: scaleX(-1);
-}
-
-.leafName {
-  position: absolute;
-  bottom: 0.75rem;
-  left: calc(var(--edge) * (1 - var(--open)) + 0.5rem);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  padding: 0.6rem 0.35rem;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.45);
-  backdrop-filter: blur(10px);
-  color: var(--on-photo);
-  white-space: nowrap;
+/* spodná vrstva (kruh s kresbou) je klikateľná */
+svg.layer {
+  pointer-events: auto;
 }
 
-/* ── C: letokruhy ──────────────────────────────────────────── */
-
-.ringScene {
-  padding-left: 0;
-  padding-right: 0;
+/* otáčaná vrstva: mení sa len transform → GPU, bez prepočtu rozloženia */
+.spin {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
 
-.rings {
-  /* desktop: rez sa vojde do výšky; telefón: širší ako obrazovka */
-  width: min(92svh, 92vw);
-  height: auto;
+.ringSvg {
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
+.ringSvg text {
+  pointer-events: auto;
+}
+
+/* počítač: menšie písmo a viac opakovaní; telefón: väčšie (rez je menší) */
+.phoneText {
+  display: none;
+}
 @media (max-width: 767px) {
-  .rings {
-    width: 165vw;
-    max-width: none;
-    flex: none;
+  .deskText {
+    display: none;
+  }
+  .phoneText {
+    display: inline;
   }
 }
 
@@ -190,6 +85,7 @@
   stroke-width: 1;
 }
 
+/* tmavé drevo (dub bahenný) by na takmer čiernom zaniklo → mierne zosvetliť */
 .discImg {
   filter: brightness(1.35);
 }
@@ -207,6 +103,8 @@
   fill: var(--muted);
   font-weight: 400;
 }
+/* fokus klávesnicou: podčiarknutie (nie tehlová — text je pod 24 px) */
 a:focus-visible .ringText text {
-  fill: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }

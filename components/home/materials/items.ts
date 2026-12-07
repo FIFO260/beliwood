@@ -1,5 +1,5 @@
 // ============================================================
-// components/home/materials/items.ts — dáta pre prototyp scény (SERVER)
+// components/home/materials/items.ts — dáta pre scénu letokruhov (SERVER)
 // ============================================================
 // Zo zoznamu druhov (lib/species.ts) vyberie:
 //  - SKUTOČNÉ druhy s vlastnou fotkou z tabuľky materials (dnes len
@@ -20,7 +20,7 @@ import { DEV_SAMPLES } from "@/lib/devSamples";
 import type { MaterialItem } from "./types";
 
 /**
- * PROTOTYP: ručne nastavený výrez na kresbu pre konkrétnu fotku.
+ * DOČASNE (prototyp 2026-12-07): ručne nastavený výrez na kresbu pre konkrétnu fotku.
  * Skutočné fotky materiálov sú celé kmene na dvore (vrecia, skriňa,
  * kriedové značky), nie detail kresby — scéna potrebuje plochu dreva.
  * Materiály zatiaľ nemajú ohnisko ani priblíženie (diela áno, fáza 4b);

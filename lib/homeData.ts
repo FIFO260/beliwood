@@ -41,10 +41,8 @@ export interface HomeData {
   works: HomeWork[];
   /** diela pre ukážku časovej osi, od najnovšieho roku */
   timeline: { year: number | null; works: HomeWork[] }[];
-  /** druhy dreva pre pás (marquee) */
-  species: string[];
-  /** celé druhy dreva (názov, kľúč, [charakter], fotky; v dev aj ukážky
-   *  so `sample: true`) — prototyp scény materiálov (?species=a|b|c) */
+  /** druhy dreva (názov, kľúč, [charakter], fotky; v dev aj ukážky
+   *  so `sample: true`) — scéna letokruhov (components/home/materials) */
   materials: Species[];
   /** portrét pre scénu „O mne": z admina LEN po potvrdení súhlasu
    *  (lib/author.ts); v dev ukážka; inak null */
@@ -57,9 +55,6 @@ export interface HomeData {
 
 const WORKS_COUNT = 5;
 
-// Ak v DB nie sú žiadne druhy dreva, použije sa zoznam z Filipovho
-// konceptu (docs/ref/koncept-redizajn.md, scéna 3).
-const FALLBACK_SPECIES = ["Dub", "Orech", "Buk", "Čerešňa"];
 
 /**
  * @param placeholderName  slovo „Dielo / Piece / Stück / Praca"
@@ -124,8 +119,6 @@ export async function getHomeData(
   }
   const timeline = [...byYear.entries()].slice(0, 5).map(([year, list]) => ({ year, works: list }));
 
-  // Druhy dreva pre pás: názvy v jazyku stránky; záloha zo slovníka
-  const species = sp.list.map((s) => s.name);
 
   // ── Ukážkové fotky LEN v `next dev` (lib/devSamples.ts) ─────────
   // Dostanú ich len položky BEZ skutočnej fotky. V builde (preview aj
@@ -165,7 +158,6 @@ export async function getHomeData(
     hero,
     works: shownWorks,
     timeline: shownTimeline,
-    species: species.length ? species : FALLBACK_SPECIES,
     materials: sp.list,
     // portrét z admina len po súhlase s menom; v dev ukážka (nie je to Matej)
     portrait: (authorName() ? content?.portraitUrl : null) ?? (DEV_SAMPLES ? SAMPLE_PORTRAIT : null),

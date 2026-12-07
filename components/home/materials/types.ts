@@ -1,5 +1,5 @@
 // ============================================================
-// components/home/materials/types.ts — dáta pre prototyp scény materiálov
+// components/home/materials/types.ts — dáta pre scénu letokruhov
 // ============================================================
 
 /** Jeden druh dreva pre scénu (z tabuľky materials; v dev aj ukážky). */
@@ -15,7 +15,7 @@ export interface MaterialItem {
   grain: string;
   /** ukážková fotka len pre vývoj → štítok [ukážka] */
   sample: boolean;
-  /** pomer výška / šírka fotky (na „cover" po písmenách vo variante A) */
+  /** pomer výška / šírka fotky (výrez kresby v kruhu) */
   ratio: number;
   /** výrez kresby: stred (0–1 šírky / výšky fotky) a priblíženie (1 = celá) */
   crop: { x: number; y: number; zoom: number };

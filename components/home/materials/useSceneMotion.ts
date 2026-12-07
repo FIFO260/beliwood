@@ -3,8 +3,8 @@
 // ============================================================
 // components/home/materials/useSceneMotion.ts — pohyb scény materiálov
 // ============================================================
-// PROTOTYP (Filip 2026-12-07, len localhost, ?species=a|b|c): spoločné
-// správanie troch variantov náhrady pásu druhov dreva.
+// Rast scény letokruhov so scrollom (GrowthRings, Filip 2026-12-07).
+// Otáčanie letokruhov je zvlášť (GrowthRings) — nezávislé od scrollu.
 //
 // Tri režimy podľa profilu pohybu (lib/motion.ts) a šírky okna:
 //  - "pinned"  full + okno ≥ 768 px: scéna sa PRIPNE na celú obrazovku

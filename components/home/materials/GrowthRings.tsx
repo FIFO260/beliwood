@@ -1,28 +1,44 @@
 "use client";
 
 // ============================================================
-// components/home/materials/GrowthRings.tsx — PROTOTYP C „letokruhy"
+// components/home/materials/GrowthRings.tsx — scéna 3: letokruhy
 // ============================================================
-// Priečny rez kmeňom: v strede kruh s kresbou dreva, okolo nepravidelné
-// tenké letokruhy a na niektorých letokruhoch beží názov druhu (textPath).
-// Každý textový letokruh je odkaz na stránku druhu.
+// Náhrada pásu druhov dreva (Filip 2026-12-07 vybral variant C):
+// priečny rez kmeňom. V strede kruh s kresbou dreva, okolo nepravidelné
+// tenké letokruhy a na niektorých letokruhoch beží názov druhu
+// (textPath). Každý textový letokruh je odkaz na stránku druhu.
 //
-// Pripnutý režim (full, široké okno), so scrollom:
-//  - letokruhy RASTÚ zo stredu von (jeden po druhom, ako rastie strom),
-//  - kruh s kresbou sa zväčší,
-//  - textové letokruhy sa mierne otáčajú (striedavo opačným smerom).
-// Bez JS / reduced: hotový rez stojí. Na telefóne je rez širší ako
-// obrazovka (letokruhy pretekajú cez okraje) a len sa raz zjaví.
+// POHYB:
+//  - RAST (scroll): pri profile full na širokom okne sa scéna pripne
+//    a letokruhy rastú zo stredu von, kruh s kresbou sa zväčší
+//    (useSceneMotion → scrub). Telefón / lite: jemné zjavenie.
+//  - OTÁČANIE (nezávislé od scrollu): textové letokruhy sa stále pomaly
+//    točia — striedavo opačným smerom, každý inou rýchlosťou — kým je
+//    scéna na obrazovke a karta viditeľná (IntersectionObserver +
+//    visibilitychange). Scroll pri profile full pridá chvíľu rýchlosť,
+//    potom sa plynulo vráti na základnú. Lite: pomalšie, bez zrýchlenia.
+//    Reduced: stojí.
+//    Otáča sa celá HTML vrstva cez CSS transform (GPU) — každý textový
+//    letokruh je vlastné <svg> vo vlastnej vrstve; v snímke sa mení len
+//    `transform`, žiadne rozloženie.
 // ============================================================
 
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
+import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
+import { useMotion } from "@/components/fx/MotionProvider";
 import { useSceneMotion } from "./useSceneMotion";
 import type { MaterialItem, MaterialLabels } from "./types";
 import css from "./scene.module.css";
 
 const DISC = 150; // polomer kruhu s kresbou (jednotky SVG, rez má polomer 500)
 const OUTER = 490;
-const FONT = 30;
+/** veľkosť písma na letokruhu v jednotkách SVG: počítač / telefón (rez je tam menší) */
+const FONT = { desk: 30, phone: 46 } as const;
+
+/** základná rýchlosť otáčania (°/s) — každý letokruh iná, striedavo opačný smer */
+const SPEEDS = [4, -2.6, 3.2, -1.9, 2.4];
+/** počiatočné natočenie, aby sa texty na susedných letokruhoch nezarovnali */
+const START_ANGLE = [0, 23, 51, 77, 104];
 
 /** Deterministické „náhodné" číslo 0–1 (rovnaké na serveri aj v prehliadači). */
 const rand = (i: number) => {
@@ -46,10 +62,17 @@ function ringRadii(): number[] {
 /** Kruhová dráha pre textPath (začína hore, ide v smere hodinových ručičiek). */
 const circlePath = (r: number) => `M 0 ${-r} A ${r} ${r} 0 1 1 0 ${r} A ${r} ${r} 0 1 1 0 ${-r}`;
 
+/** Text zopakovaný toľkokrát, koľko sa ho zmestí na obvod (odhad šírky písma 0,55 em). */
+function fillRing(one: string, r: number, font: number): string {
+  const times = Math.max(1, Math.floor((2 * Math.PI * r) / (Array.from(one).length * font * 0.55)));
+  return one.repeat(times);
+}
+
 interface TextRing {
   item: MaterialItem;
   r: number;
-  text: string;
+  desk: string;
+  phone: string;
   muted: boolean;
 }
 
@@ -61,65 +84,119 @@ function textRings(items: MaterialItem[], sample: string): TextRing[] {
   const inner = DISC + 70;
   const step = plan.length > 1 ? (OUTER - 40 - inner) / (plan.length - 1) : 0;
   return plan.map(({ item, muted }, i) => {
-    const r = inner + i * step;
+    const r = Math.round(inner + i * step);
     const one = `${label(item)}   ·   `;
-    // koľkokrát sa text zmestí na obvod (odhad šírky písma 0,55 em)
-    const times = Math.max(1, Math.floor((2 * Math.PI * r) / (Array.from(one).length * FONT * 0.55)));
-    return { item, r, text: one.repeat(times), muted };
+    return { item, r, desk: fillRing(one, r, FONT.desk), phone: fillRing(one, r, FONT.phone), muted };
   });
 }
 
 export default function GrowthRings({ items, labels }: { items: MaterialItem[]; labels: MaterialLabels }) {
   const rootRef = useRef<HTMLElement>(null);
   const uid = useId().replace(/:/g, "");
+  const { profile } = useMotion();
   const n = items.length;
   const radii = ringRadii();
   const rings = textRings(items, labels.sample);
   const discItem = items[0];
 
+  // ── RAST so scrollom (pripnutá scéna, profil full na širokom okne) ──
   useSceneMotion(rootRef, n, (tl, root) => {
     const thin = [...root.querySelectorAll<SVGCircleElement>("[data-ring]")];
-    const texts = [...root.querySelectorAll<SVGGElement>("[data-text-ring]")];
+    const grow = [...root.querySelectorAll<HTMLElement>("[data-grow]")];
     const disc = root.querySelector<SVGGElement>("[data-disc]");
     // 1) kruh s kresbou sa zväčší
     if (disc) tl.fromTo(disc, { scale: 0.35, svgOrigin: "0 0" }, { scale: 1, duration: 0.35, ease: "power2.out" }, 0);
-    // 2) letokruhy rastú zo stredu von, jeden po druhom
+    // 2) tenké letokruhy rastú zo stredu von, jeden po druhom
     tl.fromTo(
       thin,
       { scale: 0.2, opacity: 0, svgOrigin: "0 0" },
       { scale: 1, opacity: 1, duration: 0.25, ease: "power2.out", stagger: 0.55 / thin.length },
       0.05,
     );
-    // 3) textové letokruhy vyrastú a otáčajú sa striedavo opačne počas celého scrollu
-    texts.forEach((g, i) => {
-      const dir = i % 2 ? -1 : 1;
-      tl.fromTo(g, { scale: 0.4, opacity: 0, svgOrigin: "0 0" }, { scale: 1, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.15 + i * 0.12);
-      tl.fromTo(g, { rotation: -14 * dir, svgOrigin: "0 0" }, { rotation: 10 * dir, duration: 1, ease: "none" }, 0);
+    // 3) textové letokruhy vyrastú (HTML vrstvy — otáčanie má vlastnú vrstvu vo vnútri)
+    grow.forEach((g, i) => {
+      tl.fromTo(g, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.15 + i * 0.12);
     });
   });
+
+  // ── OTÁČANIE: stále, nezávislé od scrollu ─────────────────────
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || profile === "reduced") return;
+    setupGsap();
+    const spins = [...root.querySelectorAll<HTMLElement>("[data-spin]")];
+    const angles = spins.map((_, i) => START_ANGLE[i % START_ANGLE.length]);
+    const factor = profile === "lite" ? 0.5 : 1; // lite: pomalšie
+    let boost = 0; // dočasné zrýchlenie zo scrollu (len full), 0 = základná rýchlosť
+    let onScreen = false;
+    let running = false;
+
+    const tick = (_time: number, deltaMs: number) => {
+      const dt = Math.min(deltaMs, 100) / 1000; // po prestávke žiadny skok
+      // zrýchlenie doznieva: za sekundu klesne na ~10 %
+      boost *= Math.pow(0.1, dt);
+      spins.forEach((el, i) => {
+        angles[i] = (angles[i] + SPEEDS[i % SPEEDS.length] * factor * (1 + boost) * dt) % 360;
+        el.style.transform = `rotate(${angles[i].toFixed(2)}deg)`;
+      });
+    };
+    const update = () => {
+      const should = onScreen && !document.hidden;
+      if (should && !running) gsap.ticker.add(tick);
+      if (!should && running) gsap.ticker.remove(tick);
+      running = should;
+    };
+
+    // na obrazovke = aspoň kúsok scény je vidno (od vstupu po úplný odchod)
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      update();
+    });
+    io.observe(root);
+    document.addEventListener("visibilitychange", update);
+
+    // full: scroll pridá rýchlosť podľa rýchlosti scrollu (najviac 4× základnej)
+    const st =
+      profile === "full"
+        ? ScrollTrigger.create({
+            trigger: root,
+            start: "top bottom",
+            end: "bottom top",
+            onUpdate: (self) => {
+              boost = Math.max(boost, Math.min(3, Math.abs(self.getVelocity()) / 700));
+            },
+          })
+        : null;
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      st?.kill();
+      if (running) gsap.ticker.remove(tick);
+    };
+  }, [profile]);
+
+  if (!discItem) return null;
 
   return (
     <section ref={rootRef} aria-label={labels.section} className={`${css.scene} ${css.ringScene} px-gutter`}>
       <a href={labels.overviewHref} data-reveal className={`${css.sectionLabel} text-label text-muted hover:text-fg`}>
         [{labels.section}]
       </a>
-      <svg data-reveal className={css.rings} viewBox="-500 -500 1000 1000" role="group" aria-label={labels.section}>
-        <defs>
-          <clipPath id={`disc-${uid}`}>
-            <circle r={DISC} />
-          </clipPath>
-          {rings.map((ring, i) => (
-            <path key={i} id={`ring-${uid}-${i}`} d={circlePath(ring.r)} fill="none" />
-          ))}
-        </defs>
-        {/* tenké letokruhy (dekor) */}
-        <g className={css.thinRings} aria-hidden>
-          {radii.map((r, i) => (
-            <circle key={i} data-ring r={r} fill="none" vectorEffect="non-scaling-stroke" />
-          ))}
-        </g>
-        {/* stred: kresba prvého druhu v kruhu */}
-        {discItem && (
+      {/* rez: štvorec veľkosti min(šírka, výška) obrazovky; vrstvy na sebe */}
+      <div data-reveal className={css.stage}>
+        {/* spodná vrstva: tenké letokruhy + kruh s kresbou (dokola sa netočí) */}
+        <svg className={css.layer} viewBox="-500 -500 1000 1000">
+          <defs>
+            <clipPath id={`disc-${uid}`}>
+              <circle r={DISC} />
+            </clipPath>
+          </defs>
+          <g className={css.thinRings} aria-hidden>
+            {radii.map((r, i) => (
+              <circle key={i} data-ring r={r} fill="none" vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
           <a href={discItem.href} aria-label={discItem.name}>
             <g data-disc>
               <image
@@ -136,20 +213,42 @@ export default function GrowthRings({ items, labels }: { items: MaterialItem[]; 
               <circle r={DISC} fill="none" className={css.discEdge} vectorEffect="non-scaling-stroke" />
             </g>
           </a>
-        )}
-        {/* názvy na letokruhoch — každý je odkaz na svoj druh */}
+        </svg>
+
+        {/* textové letokruhy: každý vo vlastnej vrstve — vonkajšia rastie (scroll),
+            vnútorná sa točí (CSS transform na GPU) */}
         {rings.map((ring, i) => (
-          <a key={i} href={ring.item.href} aria-label={ring.muted ? undefined : ring.item.name} aria-hidden={ring.muted || undefined} tabIndex={ring.muted ? -1 : undefined}>
-            <g data-text-ring className={ring.muted ? css.ringTextMuted : css.ringText}>
-              <text fontSize={FONT}>
-                <textPath href={`#ring-${uid}-${i}`} textLength={Math.floor(2 * Math.PI * ring.r) - 8} lengthAdjust="spacing">
-                  {ring.text}
-                </textPath>
-              </text>
-            </g>
-          </a>
+          <div key={i} data-grow className={css.layer}>
+            <div data-spin className={css.spin} style={{ transform: `rotate(${START_ANGLE[i % START_ANGLE.length]}deg)` }}>
+              <svg viewBox="-500 -500 1000 1000" className={css.ringSvg}>
+                <defs>
+                  <path id={`ring-${uid}-${i}`} d={circlePath(ring.r)} fill="none" />
+                </defs>
+                <a
+                  href={ring.item.href}
+                  aria-label={ring.muted ? undefined : ring.item.name}
+                  aria-hidden={ring.muted || undefined}
+                  tabIndex={ring.muted ? -1 : undefined}
+                >
+                  <g className={ring.muted ? css.ringTextMuted : css.ringText}>
+                    {/* dve verzie: počítač (menšie písmo, viac opakovaní) a telefón */}
+                    <text className={css.deskText} fontSize={FONT.desk}>
+                      <textPath href={`#ring-${uid}-${i}`} textLength={Math.floor(2 * Math.PI * ring.r) - 8} lengthAdjust="spacing">
+                        {ring.desk}
+                      </textPath>
+                    </text>
+                    <text className={css.phoneText} fontSize={FONT.phone}>
+                      <textPath href={`#ring-${uid}-${i}`} textLength={Math.floor(2 * Math.PI * ring.r) - 8} lengthAdjust="spacing">
+                        {ring.phone}
+                      </textPath>
+                    </text>
+                  </g>
+                </a>
+              </svg>
+            </div>
+          </div>
         ))}
-      </svg>
+      </div>
     </section>
   );
 }
