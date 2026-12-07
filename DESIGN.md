@@ -187,7 +187,7 @@ Full-width pages with a fluid gutter (`spacing.gutter`) and no outer max-width; 
 Home page scenes:
 1. **Hero:** a full-screen photograph in a softly rounded frame (`rounded.xl`, 8–12 px inset), with the navigation transparent over it. BELIWOOD spans the width; an optional **cut-out PNG** of the photo's subject (same canvas size) sits above the letters so the subject overlaps only the **bottom third** of them (depth like the JAPAN / TERRA references). The script word sits under the end of the word. Bottom-left: a glass card with `[Drevo] [Rok] [Rozmery] [Kategória]`; bottom-right: two short columns of text and "Scroll"; top-left `[Slovensko]`.
 2. **Intro paragraph** in the headline size, revealed line by line.
-3. **Species marquee** in display size, translated names, round brick separators.
+3. **Growth rings** (Filip 2026-12-07, replaces the species marquee): a log cross-section filling the screen. The BeliWood logo (cream "Beli" + brick "Wood"; on the light theme ink "Beli" + brick "Wood", always on a transparent background) sits in a circle in the centre with a thin brick edge, fitted inside the circle with a margin, surrounded by irregular hairline rings; the species name (with `[character]` when it exists) runs around one or more rings, each ring a link to `/materialy/[druh]`. With one species its name appears on two rings (inner in foreground colour, outer muted); every further species gets its own ring. A `[Materiály]` label at the top left links to the overview. The composition is a square sized to the smaller of the free width and height, so it never overflows on a phone.
 4. **Selected work:** on desktop with full motion a pinned scene, one work per screen: title + `[wood] [year]` + pill link on the left, photo on the right, both vertically centred, a 01–05 progress list at the bottom. Elsewhere aligned photo + title pairs (desktop: title at the photo's bottom edge; mobile: photo above title).
 5. **Timeline teaser** (Dieste): thin centre line with a travelling square marker, years on the line, photographs in a stepped mosaic touching the line from both sides; mobile: line on the left, photos full width.
 6. **About:** "Ahoj, som Matej." overlapping the portrait.
@@ -224,10 +224,15 @@ Every photo frame has a known aspect ratio before the image loads, so nothing sh
 ## Components
 
 ### Navigation (TERRA reference)
-- **Desktop:** pill links on the left (Portfólio, Materiály, O mne, Kontakt), the BELIWOOD wordmark in the centre, language (one pill with SK EN DE PL), theme and Motion on the right.
+- **Desktop:** pill links on the left (Portfólio, Materiály, O mne, Kontakt), the **BeliWood logotype** in a glass pill in the centre (Filip 2026-12-07, replaces the BELIWOOD text: "Beli" in the header's text colour — cream over the hero in both themes, cream / ink elsewhere — and "Wood" always in brick; the pill keeps the height of the other pills, the logotype is 1.5 × the label size), language (one pill with SK EN DE PL), theme and Motion on the right.
 - **Over the hero photo:** light text (`on-photo`) on dark frosted glass; elsewhere the pills use frosted glass of the page background. The active page is a filled pill.
 - Hides on scroll down, returns on scroll up.
-- **Mobile:** wordmark pill + "Menu" pill opening a full-screen menu of large pills; works without JavaScript (`<details>`).
+- **Mobile:** logotype pill + "Menu" pill opening a full-screen menu of large pills; works without JavaScript (`<details>`).
+
+### Brand marks
+- **Logotype** (one line, `public/brand/beliwood-logo.svg` cream + brick, `beliwood-logo-svetla.svg` ink + brick): the header. Transparent background.
+- **Stacked logo** (Beli over Wood, `public/brand/beliwood-znak*.png`): the centre of the growth-rings scene and the site icons (browser tab, home screen) on Workshop Night.
+- The old logo in the ink / linen / lime palette (`public/logo.svg`) is only the shape source for the generator (`scripts/brand-logo.ts`); no page uses it.
 
 ### Buttons and Links
 - **Pill:** 1 px border, label type, 8 × 16 px padding; hover strengthens the border. Never a call-to-action.
@@ -274,6 +279,7 @@ Three profiles: **full** (desktop with a mouse and enough performance), **lite**
 In **full** only:
 - **Hero intro** (once per session): black frame → a small photograph in the centre grows to fill the frame; BELIWOOD's letters appear stretched tall and narrow and settle into shape one by one; then the script word is "written" left to right and the card fades in.
 - **Hero on scroll:** BELI slides out up and to the left, WOOD and the script word to the right; the photograph stays and zooms in slightly; card and labels fade out.
+- **Growth rings:** pinned for about one extra screen (0.5 screen per species, at most 2.5); with the scroll the logo circle grows and the rings grow outward from the centre one by one. Independently of the scroll, the name rings keep turning slowly while the scene is on screen and the tab is visible — alternate directions, a different speed each (about 2–4°/s); scrolling adds a short burst of speed that eases back. Lite: rings turn at half speed with no burst and the scene fades in once instead of pinning; reduced: everything stands still. Only the rings' `transform` changes per frame.
 - **Selected work:** pinned, one work per screen, title letters scramble, the photo reveals bottom-up, the progress list fills.
 - **Timeline:** the square marker travels down the line and the line above it brightens; the current year is bright and the others dim; a not-yet-reached photograph is a dark surface that the photo fills from top to bottom; hovering a photograph dims the others, scales it to 0.97 and shows its title beside it in a glass pill.
 - **Page titles, about heading:** letters assemble (stretched → settle, staggered); lite: fade.
