@@ -49,7 +49,7 @@ Signing out ends the session
 *** Keywords ***
 I am on the sign-in page
     Get Url    ==    ${BASE_URL}/admin/login
-    Get Element States    css=form >> nth=0 >> role=button[name="Prihlásiť sa"]    contains    visible
+    Wait For Elements State    css=form >> nth=0 >> role=button[name="Prihlásiť sa"]    visible
 
 I am still on the sign-in page
     I am on the sign-in page
@@ -69,7 +69,7 @@ I see the message "${message}"
 
 I am asked to set my own password
     Wait For Condition    Url    ==    ${BASE_URL}/admin/zmena-hesla
-    Get Element States    text=Pred prvým použitím si nastav vlastné heslo.    contains    visible
+    Wait For Elements State    text=Pred prvým použitím si nastav vlastné heslo.    visible
 
 the admin sends me back to the password change
     Go To    ${BASE_URL}/admin/diela
@@ -87,7 +87,7 @@ I set a temporary password
 
 I see the works
     Wait For Condition    Url    ==    ${BASE_URL}/admin/diela
-    Get Element States    role=heading[name="Diela"]    contains    visible
+    Wait For Elements State    role=heading[name="Diela"]    visible
 
 I can put my own password back on the account page
     I am on    /admin/ucet

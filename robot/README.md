@@ -100,6 +100,8 @@ npm run test:robot      # unit tests of the suite's Python, then everything exce
 npm run test:robot:prod # next build → next start :3100 → public + production checks → server stopped
 ```
 
+Robot needs a stable internet connection, because the dev DB is remote (Neon, Frankfurt). On a flaky network, short connection drops (`ECONNRESET`) fail random steps in the app and the suite alike; rerun the failed suites on a stable connection.
+
 Open `robot/results/report.html` (production run: `robot/results/prod/`). To watch the browser:
 `robot/.venv/bin/robot --pythonpath robot/libraries --variable HEADLESS:False --outputdir robot/results robot/tests`.
 

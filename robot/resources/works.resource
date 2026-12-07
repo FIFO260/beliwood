@@ -25,7 +25,7 @@ I start a new work
     ${url}=    Get Url
     ${id}=    Evaluate    $url.rstrip("/").rsplit("/", 1)[1]
     Set Test Variable    ${WORK_ID}    ${id}
-    Get Element States    text=Koncept — na webe sa ukáže až po „Zverejniť“.    contains    visible
+    Wait For Elements State    text=Koncept — na webe sa ukáže až po „Zverejniť“.    visible
 
 I add the photos
     [Documentation]    Each argument is "WIDTH×HEIGHT colour"; waits until every photo has been processed.
