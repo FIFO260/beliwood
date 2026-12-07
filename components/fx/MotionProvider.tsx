@@ -13,7 +13,7 @@
 // zmeniť správanie VŠETKÝCH animácií naraz a jednotne.
 // ============================================================
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import {
   type MotionProfile,
   FPS_KEY,
@@ -23,6 +23,7 @@ import {
   readPref,
   weakReasons,
   writePref,
+  restoreHtmlAttributes,
 } from "@/lib/motion";
 
 /** Len pri vývoji: vypíše do konzoly, prečo vyšiel daný profil. */
@@ -103,6 +104,15 @@ function apply(next: MotionProfile) {
 
 export default function MotionProvider({ children }: { children: React.ReactNode }) {
   const profile = useSyncExternalStore(subscribe, currentProfile, serverSnapshot);
+
+  // Po KAŽDOM vykreslení (pred prekreslením obrazovky): ak React pri
+  // prepnutí jazyka vykreslil <html> nanovo a zmazal data-theme /
+  // data-motion, vrátiť ich (lib/motion.ts → restoreHtmlAttributes).
+  // Lacné: dve čítania atribútov. Bez závislostí zámerne — rodičovský
+  // layout sa pri navigácii prekreslí a s ním aj tento komponent.
+  useLayoutEffect(() => {
+    if (restoreHtmlAttributes()) listeners.forEach((fn) => fn());
+  });
 
   useEffect(() => {
     setupGsap();

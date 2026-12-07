@@ -32,6 +32,7 @@ import CartPanel from "@/components/Cart";
 import SmoothScroll from "@/components/fx/SmoothScroll";
 import MotionProvider from "@/components/fx/MotionProvider";
 import DevLinkCheck from "@/components/DevLinkCheck";
+import InlineScript from "@/components/InlineScript";
 import { HEAD_SCRIPT } from "@/lib/motion";
 import { SITE_URL } from "@/lib/seo";
 
@@ -89,8 +90,10 @@ export default async function LangLayout({
     >
       <head>
         {/* Téma + profil pohybu PRED prvým vykreslením (lib/motion.ts).
-            Bez JS sa nespustí → tmavá téma, žiadne animácie. */}
-        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+            Bez JS sa nespustí → tmavá téma, žiadne animácie. InlineScript:
+            spustí sa len z HTML servera, React v prehliadači ho nevykoná
+            ani nehlási chybu „script tag" (components/InlineScript.tsx). */}
+        <InlineScript html={HEAD_SCRIPT} />
       </head>
       <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
         {/* Preloader, vlastný kurzor a filmové zrno boli odstránené
