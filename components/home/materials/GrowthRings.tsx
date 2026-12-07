@@ -4,7 +4,8 @@
 // components/home/materials/GrowthRings.tsx — scéna 3: letokruhy
 // ============================================================
 // Náhrada pásu druhov dreva (Filip 2026-12-07 vybral variant C):
-// priečny rez kmeňom. V strede kruh s kresbou dreva, okolo nepravidelné
+// priečny rez kmeňom. V strede kruh s logom BeliWood (Filip 2026-12-07,
+// namiesto fotky kresby) s tenkým tehlovým okrajom, okolo nepravidelné
 // tenké letokruhy a na niektorých letokruhoch beží názov druhu
 // (textPath). Každý textový letokruh je odkaz na stránku druhu.
 //
@@ -24,6 +25,9 @@
 // ============================================================
 
 import { useEffect, useId, useRef } from "react";
+import Image from "next/image";
+import logoDark from "@/public/brand/beliwood-znak-tmava.png";
+import logoLight from "@/public/brand/beliwood-znak-svetla.png";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { useSceneMotion } from "./useSceneMotion";
@@ -34,6 +38,14 @@ const DISC = 150; // polomer kruhu s kresbou (jednotky SVG, rez má polomer 500)
 const OUTER = 490;
 /** veľkosť písma na letokruhu v jednotkách SVG: počítač / telefón (rez je tam menší) */
 const FONT = { desk: 30, phone: 46 } as const;
+
+/**
+ * Logo v kruhu: obdĺžnik s pomerom loga vpísaný do kruhu, 82 % najväčšej
+ * možnej veľkosti (okraj okolo písma). Šírka ako podiel celého rezu
+ * (rez = 1000 jednotiek, kruh = 2 × DISC).
+ */
+const LOGO_RATIO = logoDark.width / logoDark.height;
+const LOGO_WIDTH = (0.82 * 2 * DISC * LOGO_RATIO) / Math.sqrt(1 + LOGO_RATIO * LOGO_RATIO) / 1000;
 
 /** základná rýchlosť otáčania (°/s) — každý letokruh iná, striedavo opačný smer */
 const SPEEDS = [4, -2.6, 3.2, -1.9, 2.4];
@@ -97,15 +109,16 @@ export default function GrowthRings({ items, labels }: { items: MaterialItem[]; 
   const n = items.length;
   const radii = ringRadii();
   const rings = textRings(items, labels.sample);
-  const discItem = items[0];
 
   // ── RAST so scrollom (pripnutá scéna, profil full na širokom okne) ──
   useSceneMotion(rootRef, n, (tl, root) => {
     const thin = [...root.querySelectorAll<SVGCircleElement>("[data-ring]")];
     const grow = [...root.querySelectorAll<HTMLElement>("[data-grow]")];
-    const disc = root.querySelector<SVGGElement>("[data-disc]");
-    // 1) kruh s kresbou sa zväčší
-    if (disc) tl.fromTo(disc, { scale: 0.35, svgOrigin: "0 0" }, { scale: 1, duration: 0.35, ease: "power2.out" }, 0);
+    const logo = root.querySelector<HTMLElement>("[data-logo]");
+    const edge = root.querySelector<SVGCircleElement>("[data-disc-edge]");
+    // 1) kruh s logom sa zväčší (logo je HTML vrstva, okraj je v SVG)
+    if (logo) tl.fromTo(logo, { scale: 0.35 }, { scale: 1, duration: 0.35, ease: "power2.out" }, 0);
+    if (edge) tl.fromTo(edge, { scale: 0.35, svgOrigin: "0 0" }, { scale: 1, duration: 0.35, ease: "power2.out" }, 0);
     // 2) tenké letokruhy rastú zo stredu von, jeden po druhom
     tl.fromTo(
       thin,
@@ -113,7 +126,7 @@ export default function GrowthRings({ items, labels }: { items: MaterialItem[]; 
       { scale: 1, opacity: 1, duration: 0.25, ease: "power2.out", stagger: 0.55 / thin.length },
       0.05,
     );
-    // 3) textové letokruhy vyrastú (HTML vrstvy — otáčanie má vlastnú vrstvu vo vnútri)
+    // 2b) textové letokruhy vyrastú (HTML vrstvy — otáčanie má vlastnú vrstvu vo vnútri)
     grow.forEach((g, i) => {
       tl.fromTo(g, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.15 + i * 0.12);
     });
@@ -176,7 +189,7 @@ export default function GrowthRings({ items, labels }: { items: MaterialItem[]; 
     };
   }, [profile]);
 
-  if (!discItem) return null;
+  if (!n) return null;
 
   return (
     <section ref={rootRef} aria-label={labels.section} className={`${css.scene} ${css.ringScene} px-gutter`}>
@@ -185,35 +198,35 @@ export default function GrowthRings({ items, labels }: { items: MaterialItem[]; 
       </a>
       {/* rez: štvorec veľkosti min(šírka, výška) obrazovky; vrstvy na sebe */}
       <div data-reveal className={css.stage}>
-        {/* spodná vrstva: tenké letokruhy + kruh s kresbou (dokola sa netočí) */}
-        <svg className={css.layer} viewBox="-500 -500 1000 1000">
-          <defs>
-            <clipPath id={`disc-${uid}`}>
-              <circle r={DISC} />
-            </clipPath>
-          </defs>
-          <g className={css.thinRings} aria-hidden>
+        {/* spodná vrstva: tenké letokruhy + tehlový okraj kruhu (dokola sa netočí) */}
+        <svg className={css.layer} viewBox="-500 -500 1000 1000" aria-hidden>
+          <g className={css.thinRings}>
             {radii.map((r, i) => (
               <circle key={i} data-ring r={r} fill="none" vectorEffect="non-scaling-stroke" />
             ))}
           </g>
-          <a href={discItem.href} aria-label={discItem.name}>
-            <g data-disc>
-              <image
-                href={discItem.grain}
-                // výrez: fotka zväčšená tak, aby stred výrezu bol v strede kruhu
-                x={-discItem.crop.x * DISC * 2 * discItem.crop.zoom}
-                y={-discItem.crop.y * DISC * 2 * discItem.crop.zoom * discItem.ratio}
-                width={DISC * 2 * discItem.crop.zoom}
-                height={DISC * 2 * discItem.crop.zoom * discItem.ratio}
-                preserveAspectRatio="none"
-                clipPath={`url(#disc-${uid})`}
-                className={css.discImg}
-              />
-              <circle r={DISC} fill="none" className={css.discEdge} vectorEffect="non-scaling-stroke" />
-            </g>
-          </a>
+          <circle data-disc-edge r={DISC} fill="none" className={css.discEdge} vectorEffect="non-scaling-stroke" />
         </svg>
+
+        {/* stred: logo BeliWood (HTML vrstva → next/image so srcset). Dve verzie
+            bez pozadia: tmavá téma krém + tehla, svetlá atrament + tehla.
+            Ozdoba — názov BELIWOOD je na stránke ako nadpis, preto alt="". */}
+        <div data-logo className={css.logoLayer} style={{ "--logo-w": LOGO_WIDTH } as React.CSSProperties}>
+          {[
+            { src: logoDark, cls: css.logoDark },
+            { src: logoLight, cls: css.logoLight },
+          ].map(({ src, cls }) => (
+            <Image
+              key={cls}
+              src={src}
+              alt=""
+              aria-hidden
+              // logo má ~21 % rezu; rez = min(šírka, výška) voľného miesta
+              sizes="(max-aspect-ratio: 1/1) 22vw, 22vh"
+              className={`${css.logo} ${cls}`}
+            />
+          ))}
+        </div>
 
         {/* textové letokruhy: každý vo vlastnej vrstve — vonkajšia rastie (scroll),
             vnútorná sa točí (CSS transform na GPU) */}

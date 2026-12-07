@@ -91,7 +91,7 @@ export default async function HomePage({
       <HomeHero t={s} work={heroWork} soonLabel={soon} nextId="uvod" lang={lang} />
       <HomeIntro id="uvod" text={intro ?? s.intro} />
       <GrowthRings
-        items={await materialSceneItems(materials, lang, dict.materials.species, materialCount)}
+        items={materialSceneItems(materials, lang, dict.materials.species, materialCount)}
         labels={{ section: s.materialsLabel, sample: s.sample, overviewHref: `/${lang}/materialy` }}
       />
       <SelectedWorks works={works} lang={lang} t={s} soonLabel={soon} />

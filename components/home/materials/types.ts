@@ -11,14 +11,8 @@ export interface MaterialItem {
   character: string;
   /** odkaz na /<jazyk>/materialy/<kľúč> */
   href: string;
-  /** zmenšená fotka kresby cez /_next/image (vlastný pôvod, nie Blob priamo) */
-  grain: string;
-  /** ukážková fotka len pre vývoj → štítok [ukážka] */
+  /** ukážkový druh len pre vývoj → štítok [ukážka] */
   sample: boolean;
-  /** pomer výška / šírka fotky (výrez kresby v kruhu) */
-  ratio: number;
-  /** výrez kresby: stred (0–1 šírky / výšky fotky) a priblíženie (1 = celá) */
-  crop: { x: number; y: number; zoom: number };
 }
 
 export interface MaterialLabels {
