@@ -20,9 +20,10 @@
 // <details>/<summary> (funguje aj BEZ JavaScriptu).
 // ============================================================
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
 import { useCartStore } from "@/store/cartStore";
 import { SALES_ENABLED } from "@/lib/features";
 import { getSmoother } from "@/components/fx/SmoothScroll";
@@ -66,9 +67,19 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   // …a je to SVETLÝ hero (tmavý text v téme Svetlá, globals.css „Svetlý hero")?
   const [overLightHero, setOverLightHero] = useState(false);
   const detailsRef = useRef<HTMLDetailsElement>(null);
-  // je mobilné menu otvorené? (z udalosti „toggle" na <details>; menu funguje
+  // je mobilné menu otvorené? (z atribútu `open` na <details>; menu funguje
   // aj bez JS, tento stav len pridáva zámok scrollu a ochranu hlavičky)
   const [menuOpen, setMenuOpen] = useState(false);
+  // po hydratácii (len v prehliadači): panel menu sa vykreslí cez portál do
+  // <body>. Server a prvé vykreslenie majú panel vo vnútri <details>
+  // (záloha bez JS), potom ho nahradí portál — pozri „Panel menu" nižšie.
+  // useSyncExternalStore: na serveri a pri hydratácii false, potom true
+  // (bez setState v efekte)
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   // košík je vypnutý (lib/features.ts); hook voláme vždy kvôli pravidlám Reactu
   const { count, openCart } = useCartStore();
 
@@ -108,6 +119,23 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     requestAnimationFrame(update);
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
+
+  // Stav menu sledujeme z atribútu `open` na <details> (MutationObserver) aj
+  // z udalosti „toggle". Zámok scrollu a ochrana hlavičky závisia od tohto
+  // stavu, preto sa naň nespoliehame len na jednu udalosť (na iOS Safari
+  // sa nesmie stratiť).
+  useEffect(() => {
+    const d = detailsRef.current;
+    if (!d) return;
+    const sync = () => setMenuOpen(d.open);
+    const mo = new MutationObserver(sync);
+    mo.observe(d, { attributes: true, attributeFilter: ["open"] });
+    d.addEventListener("toggle", sync);
+    return () => {
+      mo.disconnect();
+      d.removeEventListener("toggle", sync);
+    };
+  }, []);
 
   // ── mobilné menu: zavrieť pri navigácii, klávese Esc, kliknutí na odkaz,
   //    návrate späť a zväčšení okna ────────────────────────────────────
@@ -189,13 +217,64 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   //  - nad fotkou: tmavé priesvitné sklo + svetlý text (--on-photo);
   //    svetlá fotka by inak „zjedla" svetlé písmo (Filip 2026-12-01)
   //  - inde: sklo z farby pozadia témy
-  const glass = overPhoto ? "bg-glass-nav backdrop-blur-md" : "bg-canvas/70 backdrop-blur-md";
+  // Otvorené menu: hlavička (logo + „Zavrieť") leží na nepriehľadnom paneli
+  // v farbe témy, nie na fotke → bežný (nie „nad fotkou") vzhľad.
+  const lookOver = overPhoto && !menuOpen;
+  const glass = lookOver ? "bg-glass-nav backdrop-blur-md" : "bg-canvas/70 backdrop-blur-md";
   const pill = `rounded-full border px-4 py-2 text-label transition-surface ${glass}`;
-  const pillIdle = overPhoto
+  const pillIdle = lookOver
     ? "border-on-photo/25 hover:border-on-photo/60"
     : "border-current/30 hover:border-current/70";
   // aktuálna stránka = plná pilulka (nad fotkou svetlá s tmavým textom)
-  const pillActive = overPhoto ? "border-on-photo bg-on-photo text-on-photo-inv" : "border-fg bg-fg text-canvas";
+  const pillActive = lookOver ? "border-on-photo bg-on-photo text-on-photo-inv" : "border-fg bg-fg text-canvas";
+
+  // Panel menu — jedna definícia pre zálohu v <details> aj pre portál.
+  // NEPRIEHĽADNÝ: `bg-canvas` aj inline `var(--bg)` (poistka, keby trieda
+  // nebola v zostavenom CSS); `fixed inset-0` cez celé okno, `h-dvh` pre
+  // zbaľovanie lišty Safari; z-index 55 nad celou stránkou, ale pod
+  // hlavičkou (z-60 pri otvorenom menu), aby ostalo vidno logo a „Zavrieť".
+  // overflow-y-auto + overscroll-contain: na nízkom okne sa posúva len
+  // panel, nie stránka za ním. Klik na odkaz (aj na tú istú stránku) menu
+  // zavrie. Obsah je v poradí čítania hneď za tlačidlom Menu.
+  const menuPanel = (
+    <div
+      id="mobile-menu"
+      role="dialog"
+      aria-modal="true"
+      aria-label={ui.menu}
+      style={{ background: "var(--bg)", color: "var(--fg)" }}
+      onClick={(e) => {
+        if ((e.target as Element).closest("a")) closeMenu();
+      }}
+      className="fixed inset-0 z-[55] flex h-dvh [transform:translateZ(0)] flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8 lg:hidden"
+    >
+      <ul className="flex flex-col items-start gap-3">
+        <li>
+          <Link href={`/${lang}`} className="inline-block rounded-full border border-line px-6 py-3 text-headline">
+            {t.home}
+          </Link>
+        </li>
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link
+              href={l.href}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={`inline-block rounded-full border px-6 py-3 text-headline ${
+                isActive(l.href) ? "border-fg bg-fg text-canvas" : "border-line"
+              }`}
+            >
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
+        <LanguageSwitcher currentLang={lang} label={ui.language} />
+        <ThemeToggle t={ui} full />
+        <MotionToggle t={ui} />
+      </div>
+    </div>
+  );
 
   // translate-none, NIE translate-y-0 (oprava 2026-12-08): akákoľvek
   // hodnota CSS `translate` (aj 0) robí z hlavičky „containing block" pre
@@ -204,11 +283,14 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   return (
     <header
       data-over-light-hero={overLightHero ? "" : undefined}
-      className={`fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out-expo ${
+      className={`fixed inset-x-0 top-0 transition-transform duration-500 ease-out-expo ${
+        // otvorené menu: hlavička (logo + „Zavrieť") nad panelom v <body>
+        menuOpen ? "z-[60]" : "z-40"
+      } ${
         // otvorené menu hlavičku NIKDY neschová: menu je jej potomok, odsunutá
         // hlavička by so sebou odniesla aj menu a odkryla stránku
         hidden && !menuOpen ? "-translate-y-full" : "translate-none"
-      } ${overPhoto ? "text-on-photo" : "text-fg"}`}
+      } ${lookOver ? "text-on-photo" : "text-fg"}`}
     >
       <nav
         aria-label={ui.mainNav}
@@ -261,11 +343,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
         </div>
 
         {/* ── mobil / tablet: pilulka „Menu" → menu cez celú obrazovku ── */}
-        <details
-          ref={detailsRef}
-          onToggle={(e) => setMenuOpen(e.currentTarget.open)}
-          className="group lg:hidden"
-        >
+        <details ref={detailsRef} className="group lg:hidden">
           <summary
             className={`relative z-50 flex cursor-pointer list-none items-center gap-2 ${pill} ${pillIdle} group-open:text-fg [&::-webkit-details-marker]:hidden`}
           >
@@ -276,44 +354,17 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
               <span className="absolute inset-x-0 bottom-0 h-px bg-current transition-transform duration-300 group-open:-translate-y-[3px] group-open:-rotate-45" />
             </span>
           </summary>
-          {/* NEPRIEHĽADNÝ panel cez celú obrazovku (bg-canvas = farba pozadia
-              témy, žiadne sklo): h-dvh sleduje skutočnú výšku okna aj pri
-              zbaľovaní lišty Safari; overflow-y-auto + overscroll-contain —
-              na nízkom okne sa posúva len panel, nie stránka za ním.
-              Klik na odkaz (aj na tú istú stránku) menu zavrie. */}
-          <div
-            onClick={(e) => {
-              if ((e.target as Element).closest("a")) closeMenu();
-            }}
-            className="fixed inset-x-0 top-0 z-40 flex h-dvh flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8"
-          >
-            <ul className="flex flex-col items-start gap-3">
-              <li>
-                <Link href={`/${lang}`} className="inline-block rounded-full border border-line px-6 py-3 text-headline">
-                  {t.home}
-                </Link>
-              </li>
-              {links.map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    aria-current={isActive(l.href) ? "page" : undefined}
-                    className={`inline-block rounded-full border px-6 py-3 text-headline ${
-                      isActive(l.href) ? "border-fg bg-fg text-canvas" : "border-line"
-                    }`}
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
-              <LanguageSwitcher currentLang={lang} label={ui.language} />
-              <ThemeToggle t={ui} full />
-              <MotionToggle t={ui} />
-            </div>
-          </div>
+          {/* PANEL MENU. Bez JS (a pri prvom vykreslení) je to potomok <details>:
+              otvorí sa natívne a je nepriehľadný, cez celú obrazovku. S JS ho
+              nahradí portál do <body> (nižšie). PREČO portál (Filip 2026-12-08,
+              skutočný iPhone): panel vo vnútri hlavičky — prvku s `translate`,
+              `transition` a fixnou polohou — nebol na iOS Safari nepriehľadný
+              a stránka presvitala; Playwright WebKit to nezreprodukoval. Panel
+              priamo v <body> nemá žiadneho transformovaného predka, takže
+              `position: fixed` sa vzťahuje na okno a nič ho neorezáva. */}
+          {!mounted && menuPanel}
         </details>
+        {mounted && menuOpen && createPortal(menuPanel, document.body)}
       </nav>
     </header>
   );

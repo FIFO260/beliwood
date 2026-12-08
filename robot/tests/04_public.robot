@@ -93,7 +93,7 @@ The mobile menu on a 390 px phone in the theme ${theme}
     Wait For Elements State    css=header details summary    visible
     Sleep    0.8s
     Click    css=header details summary
-    Wait For Elements State    css=header details > div    visible
+    Wait For Elements State    css=#mobile-menu    visible
     Sleep    0.5s
     # try to scroll the page behind the menu (wheel and script)
     Mouse Move    200    300
@@ -104,10 +104,10 @@ The mobile menu on a 390 px phone in the theme ${theme}
     Sleep    0.6s
     ${m}=    Evaluate JavaScript    ${None}
     ...    () => {
-    ...      const panel = document.querySelector("header details > div");
+    ...      const panel = document.querySelector("#mobile-menu");
     ...      const r = panel.getBoundingClientRect();
     ...      const covered = [[8, 8], [195, 120], [382, 300], [195, 520], [8, 836], [382, 836]]
-    ...        .map(([x, y]) => !!document.elementFromPoint(x, y)?.closest("header details > div"));
+    ...        .map(([x, y]) => !!document.elementFromPoint(x, y)?.closest("#mobile-menu, header"));
     ...      return { box: [r.x, r.y, r.width, r.height], vh: innerHeight, vw: innerWidth, bg: getComputedStyle(panel).backgroundColor,
     ...        covered, locked: getComputedStyle(document.body).position === "fixed", headerTop: document.querySelector("header").getBoundingClientRect().top,
     ...        theme: document.documentElement.getAttribute("data-theme") };
@@ -119,7 +119,7 @@ The mobile menu on a 390 px phone in the theme ${theme}
     Should Be Equal As Numbers    ${m}[box][2]    ${m}[vw]    msg=the menu does not cover the whole width
     Should Be Equal As Numbers    ${m}[box][3]    ${m}[vh]    msg=the menu does not cover the whole height (the page shows below it)
     Should Match Regexp    ${m}[bg]    ^rgb\\(    msg=the menu background is not opaque: ${m}[bg]
-    Should Not Contain    ${m}[covered]    ${False}    msg=something of the page is on top of the menu
+    Should Not Contain    ${m}[covered]    ${False}    msg=something of the page (not the menu or the header) is on top of the menu
     Should Be True    ${m}[locked]    msg=the page behind the menu is not locked
     Should Be Equal As Numbers    ${m}[headerTop]    0    msg=the header (and the menu in it) moved away
     # closing: Escape → the page is exactly where it was, nothing is left locked
