@@ -26,7 +26,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 /** Zvýš pri každej zmene menu, nech je na telefóne vidno, ktorý kód beží. */
-const VERSION = "menu-v4";
+const VERSION = "menu-v5";
 
 interface Snapshot {
   menu: boolean;

@@ -60,6 +60,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "BeliWood — Ručná práca z masívneho dreva",
   description: "BeliWood — ukážky ručnej práce z masívneho dreva: nábytok, drobné predmety a materiály.",
+  // iOS Safari („data detectors") pred spustením Reactu prepisuje stránku:
+  // čísla ako „14,5x2 cm" alebo roky berie ako telefón/dátum a obalí ich
+  // odkazom, odkazom mailto: pridá atribúty x-apple-data-detectors… →
+  // HTML v prehliadači sa líši od HTML zo servera a React hlási chybu
+  // hydratácie (Filip 2026-12-08, skutočný iPhone). Vypnuté všetky druhy;
+  // e-mail je na webe aj tak skutočný odkaz mailto:.
+  formatDetection: { telephone: false, date: false, email: false, address: false },
   // Ikony: app/icon.png a app/apple-icon.png (konvencia Next.js, platí pre
   // celý web vrátane adminu) — logo v novej palete na nočnom pozadí,
   // generuje scripts/brand-logo.ts. Starý /logo.svg (limetková) sa nepoužíva.
@@ -81,8 +88,9 @@ export default async function LangLayout({
     // uncutSans.variable nastaví CSS premennú --font-uncut (lib/fonts.ts),
     // ktorú používa globals.css pre celé telo stránky.
     // suppressHydrationWarning: hlavičkový skript pridá na <html>
-    // data-theme a data-motion ešte pred Reactom; bez tohto by React
-    // hlásil nezhodu medzi HTML zo servera a tým v prehliadači.
+    // data-theme, data-motion a data-intro ešte pred Reactom; bez tohto by
+    // React hlásil nezhodu medzi HTML zo servera a tým v prehliadači.
+    // Platí LEN pre atribúty tohto jedného prvku (nie pre jeho deti).
     <html
       lang={lang}
       className={`h-full ${uncutSans.variable} ${ephesis.variable}`}
@@ -91,12 +99,15 @@ export default async function LangLayout({
     >
       <head>
         {/* Téma + profil pohybu PRED prvým vykreslením (lib/motion.ts).
-            Bez JS sa nespustí → tmavá téma, žiadne animácie. InlineScript:
+            Bez JS sa nespustí → Pôvodná téma, žiadne animácie. InlineScript:
             spustí sa len z HTML servera, React v prehliadači ho nevykoná
             ani nehlási chybu „script tag" (components/InlineScript.tsx). */}
         <InlineScript html={HEAD_SCRIPT} />
       </head>
-      <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
+      {/* suppressHydrationWarning aj na <body>: rozšírenia prehliadača a
+          iOS Safari môžu na <body> pridať atribúty (napr. štýl) skôr, než
+          React prevezme stránku. Týka sa len atribútov <body>. */}
+      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">
         {/* Preloader, vlastný kurzor a filmové zrno boli odstránené
             (DESIGN.md: zdržiavali obsah a „špinili" fotky). */}
         <MotionProvider>
