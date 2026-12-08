@@ -751,3 +751,12 @@ html:has([data-admin-bar]) main {
      pri inej fotke Svetlej hodnotu upraviť. */
   --hero-script-shift: 0.4;
 }
+
+/* ── Mobilné menu otvorené: zámok scrollu aj BEZ JavaScriptu ──────
+   components/Navbar.tsx pri otvorenom menu (details[open]) pripne <body>
+   (iOS Safari) a zablokuje scroll. Bez JS menu stále funguje (details /
+   summary) a toto pravidlo aspoň zakáže scroll stránky za ním.
+   :has() podporujú všetky súčasné prehliadače (Safari 15.4+). */
+html:has(header details[open]) {
+  overflow: hidden;
+}

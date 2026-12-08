@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   // noindex, nofollow: prihlasovacia stránka administrácie nemá čo
   // hľadať vo výsledkoch vyhľadávania (a neprezrádza, kde je admin).
   robots: { index: false, follow: false },
+  // iOS Safari nesmie prepisovať čísla (roky, rozmery) na odkazy — inak
+  // nezhoda pri hydratácii (pozri app/[lang]/layout.tsx)
+  formatDetection: { telephone: false, date: false, email: false, address: false },
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
