@@ -62,6 +62,8 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   const [hidden, setHidden] = useState(false);
   // je navigácia práve nad fotkou v hero? (domov, detail diela)
   const [overPhoto, setOverPhoto] = useState(photoPage);
+  // …a je to SVETLÝ hero (tmavý text v téme Svetlá, globals.css „Svetlý hero")?
+  const [overLightHero, setOverLightHero] = useState(false);
   const detailsRef = useRef<HTMLDetailsElement>(null);
   // košík je vypnutý (lib/features.ts); hook voláme vždy kvôli pravidlám Reactu
   const { count, openCart } = useCartStore();
@@ -87,7 +89,9 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
       // ešte siaha pod jej spodný okraj. Meriame skutočnú polohu —
       // funguje aj s plynulým scrollom a s menšou fotkou na mobile.
       const hero = document.querySelector("[data-hero-photo]");
-      setOverPhoto(!!hero && hero.getBoundingClientRect().bottom > 90);
+      const over = !!hero && hero.getBoundingClientRect().bottom > 90;
+      setOverPhoto(over);
+      setOverLightHero(over && !!hero?.closest("[data-light-hero]"));
       lastY = y;
       ticking = false;
     };
@@ -120,13 +124,13 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   //  - nad fotkou: tmavé priesvitné sklo + svetlý text (--on-photo);
   //    svetlá fotka by inak „zjedla" svetlé písmo (Filip 2026-12-01)
   //  - inde: sklo z farby pozadia témy
-  const glass = overPhoto ? "bg-black/35 backdrop-blur-md" : "bg-canvas/70 backdrop-blur-md";
+  const glass = overPhoto ? "bg-glass-nav backdrop-blur-md" : "bg-canvas/70 backdrop-blur-md";
   const pill = `rounded-full border px-4 py-2 text-label transition-surface ${glass}`;
   const pillIdle = overPhoto
     ? "border-on-photo/25 hover:border-on-photo/60"
     : "border-current/30 hover:border-current/70";
   // aktuálna stránka = plná pilulka (nad fotkou svetlá s tmavým textom)
-  const pillActive = overPhoto ? "border-on-photo bg-on-photo text-black" : "border-fg bg-fg text-canvas";
+  const pillActive = overPhoto ? "border-on-photo bg-on-photo text-on-photo-inv" : "border-fg bg-fg text-canvas";
 
   // translate-none, NIE translate-y-0 (oprava 2026-12-08): akákoľvek
   // hodnota CSS `translate` (aj 0) robí z hlavičky „containing block" pre
@@ -134,6 +138,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   // hlavička a pod ním presvitala stránka. `none` túto vlastnosť nemá.
   return (
     <header
+      data-over-light-hero={overLightHero ? "" : undefined}
       className={`fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out-expo ${
         hidden ? "-translate-y-full" : "translate-none"
       } ${overPhoto ? "text-on-photo" : "text-fg"}`}

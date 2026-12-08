@@ -53,13 +53,21 @@ Fotky nahraté na dev sa na produkciu **nepresúvajú**. Súbory sú v `docs/ref
 - [ ] Sekcia „Výrez pre hlavnú stránku" → vyber novú fotku (náhľad) → **Nahrať výrez** → `hero-pero-luka-vyrez.png`. Rovnaké plátno, takže sa sám umiestni na 50 / 50 / 100 %.
 - [ ] Skontroluj, že **hlavná fotka** (pero na stole) má výrez. Bodka pri náhľade ho označuje; skopírovala ho migrácia. Ak výrez chýba: vyber hlavnú fotku → nahraj `hero-pero-stol-vyrez.png`.
 
+### 5b. Fotka v izbe pre Svetlú (Svetlá téma)
+Súbory v `docs/ref/screenshots/hero/` (nie sú v gite): `hero-pero-izba.jpg` + `hero-pero-izba-vyrez.png` (2400 × 1610, rovnaké plátno).
+- [ ] Admin → Diela → **#1 Drevené guličkové pero Roller** → Fotky → nahraj `hero-pero-izba.jpg` (nenastavuj ju ako hlavnú).
+- [ ] „Výrez pre hlavnú stránku" → vyber túto fotku → **Nahrať výrez** → `hero-pero-izba-vyrez.png` (sám sa umiestni na 50 / 50 / 100 %).
+- [ ] Dielo #1 musí mať teraz **tri nové fotky** (stôl, lúka, izba), každú s bodkou výrezu.
+
 ### 6. Domov → hero podľa témy
 - [ ] Admin → Domov → „Fotka v úvode podľa témy webu":
   - **Téma Pôvodná** = pero na lúke
   - **Téma Tmavá** = pero na stole (alebo „Predvolené", ak je hero dielo #1)
-  - **Téma Svetlá** = pero na stole (alebo „Predvolené")
+  - **Téma Svetlá** = **pero v izbe** (svetlá fotka)
 - [ ] **Uložiť.**
-- [ ] Na webe: Pôvodná ukazuje lúku, Tmavá a Svetlá stôl. Výrez pera prekrýva spodok písmen BELIWOOD vo všetkých troch.
+- [ ] Na webe: Pôvodná ukazuje lúku, Tmavá stôl, Svetlá izbu. Výrez pera prekrýva spodok písmen BELIWOOD vo všetkých troch.
+- [ ] **Svetlá = svetlý hero:** tmavý text (BELIWOOD, „masív", `[Slovensko]`, karta, spodný panel, hlavička aj logotyp) na svetlom skle, fotka nie je stmavená. Tmavá a Pôvodná ostávajú svetlý text na tmavom skle.
+- [ ] Pozor: svetlý vzhľad sa zapne **len keď je pre Svetlú zvolená fotka**. Bez voľby by Svetlá ukázala tmavú fotku stola a tmavý text by sa nedal čítať — preto vtedy ostane svetlý text. Pre Svetlú vyber vždy svetlú fotku.
 
 ### 7. Neskôr (samostatne, po overení produkcie)
 - [ ] Migrácia, ktorá zmaže `works.cutout_url/x/y/scale`, spolu s endpointom `app/api/admin/works/[id]/cutout/route.ts` (vracia 410).

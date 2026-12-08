@@ -181,7 +181,7 @@
     "heroAuto": "Automaticky — najnovšie vybrané dielo",
     "heroHint": "Výrez a jeho polohu nastavíš v editore diela (pri každej fotke zvlášť).",
     "heroPhotos": "Fotka v úvode podľa témy webu",
-    "heroPhotosHint": "Návštevník si tému prepína v hlavičke. „Predvolené“ = hlavná fotka diela vybraného vyššie. Bodka = fotka má výrez.",
+    "heroPhotosHint": "Návštevník si tému prepína v hlavičke. „Predvolené“ = hlavná fotka diela vybraného vyššie. Bodka = fotka má výrez. Téma Svetlá so zvolenou fotkou má tmavý text na svetlom skle a fotku nestmaví — vyber preto SVETLÚ fotku; bez voľby ostáva tmavý hero so svetlým textom.",
     "heroPhotoDefault": "Predvolené",
     "heroTheme": { "original": "Téma Pôvodná", "dark": "Téma Tmavá", "light": "Téma Svetlá" },
     "selected": "Vybrané práce (najviac 5, v poradí)",

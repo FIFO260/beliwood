@@ -45,6 +45,9 @@ export type HomeWork = Work;
 export interface HeroVariant {
   themes: Theme[];
   work: HomeWork;
+  /** svetlá fotka s TMAVÝM textom (len téma Svetlá, Filip 2026-12-08):
+   *  hero sa nestmaví a texty, sklo a hlavička sú atramentové */
+  light: boolean;
 }
 
 export interface HomeData {
@@ -162,14 +165,21 @@ export async function getHomeData(
     }
     return hero;
   };
-  // Spojiť témy s rovnakou fotkou (napr. Tmavá a Svetlá = pero na stole).
-  // Poradie podľa THEMES → prvá podoba je vždy tá Pôvodnej témy.
+  // SVETLÝ HERO (tmavý text, bez stmavenia): len pre tému Svetlá a len
+  // keď je v Domov ZVOLENÁ fotka — predpokladá sa, že je svetlá. Bez
+  // voľby by Svetlá spadla na hlavnú fotku diela (tmavú) a tmavý text
+  // na nej by sa nedal čítať.
+  const isLight = (t: Theme) => t === "light" && !!content?.heroPhotos.light;
+  // Spojiť témy s rovnakou fotkou a rovnakým vzhľadom (Tmavá + Svetlá bez
+  // svetlého hera = pero na stole). Poradie podľa THEMES → prvá podoba je
+  // vždy tá Pôvodnej témy.
   const heroes: HeroVariant[] = [];
   for (const t of THEMES) {
     const w = forTheme(t);
-    const same = heroes.find((h) => h.work.id === w.id && h.work.img === w.img);
+    const light = isLight(t);
+    const same = heroes.find((h) => h.work.id === w.id && h.work.img === w.img && h.light === light);
     if (same) same.themes.push(t);
-    else heroes.push({ themes: [t], work: w });
+    else heroes.push({ themes: [t], work: w, light });
   }
   const shownWorks = works.map((w, i) => withSample(w, SAMPLE_WORKS[i % SAMPLE_WORKS.length]));
 

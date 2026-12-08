@@ -56,6 +56,15 @@
 
 /* ── 1a. Spoločné hodnoty (rovnaké vo všetkých témach) ─────────── */
 :root {
+  /* sklo a stmavenie NAD FOTKOU (karta v hero, texty v hero, pilulky
+     hlavičky nad hero). Predvolene TMAVÉ sklo so svetlým textom. Svetlý
+     hero v téme Svetlá ich prepíše nižšie (pozri „Svetlý hero"). */
+  --glass: rgb(0 0 0 / 0.3);
+  --glass-nav: rgb(0 0 0 / 0.35);
+  --hero-dim: rgb(0 0 0 / 0.3);   /* rovná vrstva cez fotku hero */
+  --hero-bright: 0.7;             /* jas vyrezaného predmetu (sedí k stmaveniu) */
+  --on-photo-inv: #000000;        /* text na plnej „on-photo" ploche (aktívna pilulka) */
+
   /* rozmery */
   --nav-h: 4.5rem; /* výška lišty s pilulkami */
   --gutter: clamp(1rem, 2.5vw, 2rem);
@@ -161,6 +170,9 @@
   --color-rose: var(--rose);
   --color-tone: var(--tone);
   --color-on-photo: var(--on-photo);
+  --color-on-photo-inv: var(--on-photo-inv);
+  --color-glass: var(--glass);
+  --color-glass-nav: var(--glass-nav);
 
   /* Písmo: jediný font Uncut Sans. Premennú --font-uncut nastavuje
      next/font (lib/fonts.ts) na <html>. Tailwind trieda font-sans. */
@@ -709,4 +721,33 @@ html:has([data-admin-bar]) main {
 :root[data-theme="dark"] [data-hero-for~="dark"],
 :root[data-theme="light"] [data-hero-for~="light"] {
   display: contents;
+}
+
+/* ── Svetlý hero v téme Svetlá (Filip 2026-12-08) ────────────────
+   Svetlá téma má vlastnú SVETLÚ fotku hero (pero v bielej izbe). Na nej
+   by svetlý text na tmavom skle bol cudzí prvok, preto v téme Svetlá:
+   atramentový text (#111111), SVETLÉ sklo (papier 70 % + rozmazanie),
+   fotka sa NEstmavuje a výrez ostáva v plnom jase. Mení sa len hodnota
+   tokenov — komponenty ostávajú rovnaké.
+   - [data-light-hero] = <section> hero (HomeHero), len keď má podoba pre
+     Svetlú zvolenú fotku (lib/homeData.ts → HeroVariant.light). Bez
+     zvolenej fotky Svetlá ukáže tmavú fotku a ostáva svetlý text.
+   - header[data-over-light-hero] = hlavička, kým je nad takým hero
+     (components/Navbar.tsx): atramentový text aj logotyp "Beli".
+   Pôvodná a Tmavá sa nemenia (pravidlo vyžaduje tému Svetlá). */
+:root[data-theme="light"] [data-light-hero],
+:root[data-theme="light"] header[data-over-light-hero] {
+  --on-photo: #111111;
+  --on-photo-inv: #E9E9E6;
+  --glass: rgb(233 233 230 / 0.7);
+  --glass-nav: rgb(233 233 230 / 0.7);
+  --hero-dim: transparent;
+  --hero-bright: 1;
+  /* Ozdobné slovo „masív" končí pod koncom nápisu; na počítači by v svetlej
+     izbe sedelo „ív" na tmavom otvore krbu (atrament na čiernej, ~1 : 1).
+     V svetlom hero sa posunie doľava o 0,4 veľkosti nápisu → leží na svetlej
+     pohovke. Použije sa len od 768 px (HomeHero: md:left-…); na telefóne je
+     fotka ťahaná podľa výšky a slovo je inde. Platí pre fotku pera v izbe;
+     pri inej fotke Svetlej hodnotu upraviť. */
+  --hero-script-shift: 0.4;
 }
