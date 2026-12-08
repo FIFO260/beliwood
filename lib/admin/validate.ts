@@ -11,7 +11,7 @@
 // ============================================================
 
 import { isHexColor } from "@/lib/photoColor";
-import type { HomeContent, I18nText } from "@/lib/db/schema";
+import type { HeroPhotos, HomeContent, I18nText } from "@/lib/db/schema";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 const bad = (error: string): { ok: false; error: string } => ({ ok: false, error });
@@ -65,8 +65,28 @@ export interface WorkPatch {
   dimensions?: string | null;
   /** null = „Reset" na prvú farbu hlavnej fotky */
   tone?: string | null;
-  /** null = výrez odstrániť; inak poloha a veľkosť v % fotky */
-  cutout?: { x: number; y: number; scale: number } | null;
+  // výrez pre hero už nie je na diele, ale na fotke (2026-12-08) →
+  // validateCutoutPos nižšie, endpoint works/[id]/photos/[photoId]/cutout
+}
+
+/** Poloha a veľkosť výrezu v % fotky. */
+export interface CutoutPos {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+/**
+ * Výrez fotky (PATCH …/photos/[photoId]/cutout): null = odstrániť,
+ * inak poloha stredu (x, y) a šírka (scale) v % fotky. Rozsah je širší
+ * ako 0–100, aby predmet mohol presahovať okraj fotky.
+ */
+export function validateCutoutPos(body: unknown): Result<CutoutPos | null> {
+  if (body === null) return { ok: true, value: null };
+  const o = (body ?? {}) as Record<string, unknown>;
+  const num = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
+  if (!num(o.x, -50, 150) || !num(o.y, -50, 150) || !num(o.scale, 5, 300)) return bad("Neplatná poloha výrezu.");
+  return { ok: true, value: { x: o.x as number, y: o.y as number, scale: o.scale as number } };
 }
 
 /** Čiastočná úprava diela (PATCH) — overí len polia, ktoré prišli. */
@@ -118,16 +138,9 @@ export function validateWorkPatch(body: Record<string, unknown>): Result<WorkPat
     if (body.tone !== null && !isHexColor(body.tone)) return bad("Neplatná farba.");
     out.tone = body.tone === null ? null : (body.tone as string).toLowerCase();
   }
-  if ("cutout" in body) {
-    const c = body.cutout;
-    if (c === null) out.cutout = null;
-    else {
-      const o = (c ?? {}) as Record<string, unknown>;
-      const num = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
-      if (!num(o.x, -50, 150) || !num(o.y, -50, 150) || !num(o.scale, 5, 300)) return bad("Neplatná poloha výrezu.");
-      out.cutout = { x: o.x as number, y: o.y as number, scale: o.scale as number };
-    }
-  }
+  // „cutout" sa tu už neprijíma — starý klient by poslal polohu do
+  // prázdna, preto radšej jasná chyba než tiché ignorovanie
+  if ("cutout" in body) return bad("Výrez sa nastavuje pri fotke, nie pri diele.");
   return { ok: true, value: out };
 }
 
@@ -184,14 +197,33 @@ export function materialKey(name: string): string | null {
 
 // ─── Domovská stránka ───────────────────────────────────────
 
+/** Žiadna fotka hero pre žiadnu tému (= použije sa hlavná fotka diela). */
+export const EMPTY_HERO_PHOTOS: HeroPhotos = { original: null, dark: null, light: null };
+
 /** Prázdne nastavenia (nič nevybraté → web použije zálohy). */
 export const EMPTY_CONTENT: HomeContent = {
   heroWorkId: null,
+  heroPhotos: EMPTY_HERO_PHOTOS,
   selectedWorkIds: [],
   intro: null,
   about: { p1: null, p2: null },
   portraitUrl: null,
 };
+
+/**
+ * Doplní chýbajúce polia v nastaveniach uložených staršou verziou webu
+ * (napr. heroPhotos pribudlo 2026-12-08). Číta sa z DB → nedôverujeme
+ * tvaru, ale nevyhadzujeme chybu (stránka sa musí vykresliť).
+ */
+export function normalizeHomeContent(c: Partial<HomeContent> | null | undefined): HomeContent {
+  const hp = (c?.heroPhotos ?? {}) as Partial<Record<keyof HeroPhotos, unknown>>;
+  const photoId = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null);
+  return {
+    ...EMPTY_CONTENT,
+    ...(c ?? {}),
+    heroPhotos: { original: photoId(hp.original), dark: photoId(hp.dark), light: photoId(hp.light) },
+  };
+}
 
 const ids = (v: unknown, max: number): number[] | null => {
   if (!Array.isArray(v) || v.length > max) return null;
@@ -224,10 +256,20 @@ export function validateHomeContent(body: Record<string, unknown>, isOwnUrl: (u:
   if (portrait !== null && portrait !== undefined && (typeof portrait !== "string" || !isOwnUrl(portrait))) {
     return bad("Neplatný portrét.");
   }
+  // fotka hero pre každú tému: celé kladné číslo (id fotky) alebo null.
+  // Či fotka existuje a patrí zverejnenému dielu, overí endpoint.
+  const hpRaw = (body.heroPhotos ?? {}) as Record<string, unknown>;
+  const heroPhotos = { ...EMPTY_HERO_PHOTOS };
+  for (const k of ["original", "dark", "light"] as const) {
+    const v = hpRaw[k] ?? null;
+    if (v !== null && (typeof v !== "number" || !Number.isInteger(v) || v < 1)) return bad("Neplatná fotka v hero.");
+    heroPhotos[k] = v as number | null;
+  }
   return {
     ok: true,
     value: {
       heroWorkId: (hero as number | null) ?? null,
+      heroPhotos,
       selectedWorkIds: selected,
       intro: intro.value,
       about: { p1: p1.value, p2: p2.value },

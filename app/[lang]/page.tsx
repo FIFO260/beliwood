@@ -57,7 +57,7 @@ export default async function HomePage({
   // ?count=3 (LEN vývoj): k skutočným druhom v letokruhoch pridá ukážky
   // [ukážka] — aby bolo vidieť, ako scéna rastie s viac druhmi dreva
   const materialCount = query.count === "3" ? 3 : 0;
-  const { hero, works, timeline, materials, portrait, intro, aboutText } = await getHomeData(
+  const { heroes, works, timeline, materials, portrait, intro, aboutText } = await getHomeData(
     lang,
     dict.scenes.worksPiece,
     typeof heroVariant === "string" ? heroVariant : undefined,
@@ -78,8 +78,12 @@ export default async function HomePage({
         aboutPhotoSampleAlt: dict.about.photoSampleAltNeutral,
       };
   const soon = dict.ui.soon;
-  // Kategória v karte hero: preložená skupina diela ([Doplnky]), nie surová hodnota
-  const heroWork = hero.id !== null ? { ...hero, category: dict.portfolio[hero.group] } : hero;
+  // Kategória v karte hero: preložená skupina diela ([Doplnky]), nie surová
+  // hodnota — pre každú podobu hero (každá téma môže mať iné dielo)
+  const heroVariants = heroes.map((h) => ({
+    ...h,
+    work: h.work.id !== null ? { ...h.work, category: dict.portfolio[h.work.group] } : h.work,
+  }));
 
   // Štruktúrované dáta: len WebSite. ŽIADNE „Person" ani meno autora,
   // kým nie je potvrdený súhlas (lib/author.ts, Filip 2026-12-01).
@@ -88,7 +92,7 @@ export default async function HomePage({
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <HomeHero t={s} work={heroWork} soonLabel={soon} nextId="uvod" lang={lang} />
+      <HomeHero t={s} variants={heroVariants} soonLabel={soon} nextId="uvod" lang={lang} />
       <HomeIntro id="uvod" text={intro ?? s.intro} />
       <GrowthRings
         items={materialSceneItems(materials, lang, dict.materials.species, materialCount)}

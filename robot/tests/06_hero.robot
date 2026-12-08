@@ -33,6 +33,16 @@ The hero cut-out sits exactly on the photo at every width
     And on a 1920 px window the cut-out covers the drawn photo exactly
     And on a 390 px window the cut-out covers the drawn photo exactly
 
+Each theme shows its own hero photo and the choice survives a reload
+    [Documentation]    Pôvodná (the default) shows the second photo; Tmavá and Svetlá share the first one with its
+    ...                cut-out. Switching in the pill swaps the photo in place: no reload, the hero frame does not move.
+    Given the themes have their own hero photos
+    When a new visitor opens the home page
+    Then the theme is Pôvodná and the hero shows photo 2
+    When the visitor picks Tmavá in the theme pill
+    Then the hero shows photo 1 without a reload or a shift
+    And after a reload the theme is still Tmavá
+
 A phone downloads the hero photo wide enough for the tall frame
     [Documentation]    The photo fills a full-screen frame (object-cover); in a tall phone frame it is drawn by height,
     ...                about 3× wider than the window. `sizes` must say so, or the phone gets a too small, blurry version
@@ -46,16 +56,26 @@ A phone downloads the hero photo wide enough for the tall frame
 *** Keywords ***
 a published work whose cut-out covers the whole photo
     I start a new work
-    I add the photos    ${PHOTO} grey
+    # the next test case works with the same work
+    Set Suite Variable    ${WORK_ID}    ${WORK_ID}
+    I add the photos    ${PHOTO} grey    ${PHOTO} green
     ${width}    ${height}=    Split String    ${PHOTO}    ×
     ${cutout}=    A Test Cutout    ${width}    ${height}
+    # the cut-out goes to the photo selected in the cut-out editor; the two photos upload in parallel, so
+    # which one the editor shows first is read from the request: that one is "photo 1" (with the cut-out)
     ${uploaded}=    Promise To    Wait For Response
-    ...    matcher=(r) => r.url().endsWith("/api/admin/works/${WORK_ID}/cutout") && r.request().method() === "POST"
+    ...    matcher=(r) => r.url().includes("/api/admin/works/${WORK_ID}/photos/") && r.url().endsWith("/cutout") && r.request().method() === "POST"
     Upload File By Selector    css=input[type=file][accept="image/png,image/webp"]    ${cutout}
     ${response}=    Wait For    ${uploaded}
     Should Be Equal As Integers    ${response}[status]    201
-    # the position Matej would drag to: centred, as large as the photo
-    ${placed}=    I ask the admin API for    /api/admin/works/${WORK_ID}    PATCH    ${{ {"cutout": {"x": 50, "y": 50, "scale": 100}} }}
+    ${with_cut}=    Evaluate    int($response["url"].split("/photos/")[1].split("/")[0])
+    ${photos}=    The photos of the work
+    ${other}=    Evaluate    [p["id"] for p in $photos if p["id"] != $with_cut][0]
+    Set Suite Variable    ${PHOTO_1}    ${with_cut}
+    Set Suite Variable    ${PHOTO_2}    ${other}
+    # the position Matej would drag to: centred, as large as the photo (a cut-out on the photo's own canvas
+    # is placed there already on upload — set it anyway, as the editor's "Uložiť polohu" would)
+    ${placed}=    I ask the admin API for    /api/admin/works/${WORK_ID}/photos/${PHOTO_1}/cutout    PATCH    ${{ {"cutout": {"x": 50, "y": 50, "scale": 100}} }}
     Should Be Equal As Integers    ${placed}[status]    200
     I am on    /admin/diela/${WORK_ID}
     I name it    RF Hero
@@ -66,22 +86,88 @@ it is the hero of the home page
     Should Be Equal As Integers    ${settings}[status]    200
     Set Suite Variable    ${ORIGINAL_SETTINGS}    ${settings}[body][content]
     ${content}=    Copy Dictionary    ${settings}[body][content]    deepcopy=True
+    # photo 1 (with the cut-out) in every theme → the hero has one variant
     Set To Dictionary    ${content}    heroWorkId=${{ int($WORK_ID) }}
+    ...    heroPhotos=${{ {"original": int($PHOTO_1), "dark": int($PHOTO_1), "light": int($PHOTO_1)} }}
     ${saved}=    I ask the admin API for    /api/admin/settings    PUT    ${content}
     Should Be Equal As Integers    ${saved}[status]    200
+
+the themes have their own hero photos
+    ${settings}=    I ask the admin API for    /api/admin/settings
+    ${content}=    Copy Dictionary    ${settings}[body][content]    deepcopy=True
+    Set To Dictionary    ${content}
+    ...    heroPhotos=${{ {"original": int($PHOTO_2), "dark": int($PHOTO_1), "light": int($PHOTO_1)} }}
+    ${saved}=    I ask the admin API for    /api/admin/settings    PUT    ${content}
+    Should Be Equal As Integers    ${saved}[status]    200
+    # photo URLs now, while signed in — the visitor's context has no admin session
+    ${photos}=    The photos of the work
+    ${by_id}=    Evaluate    {p["id"]: p["url"] for p in $photos}
+    ${urls}=    Evaluate    [$by_id[int($PHOTO_1)], $by_id[int($PHOTO_2)]]
+    Set Test Variable    ${PHOTO_URLS}    ${urls}
+
+a new visitor opens the home page
+    # no stored theme (new context), motion off → nothing animates the hero
+    New Context    viewport=${{ {"width": 1440, "height": 900} }}
+    New Page    ${BASE_URL}/sk?motion=off
+    Wait For Elements State    css=header nav > div > fieldset input[value="original"]    attached
+
+The visible hero photo
+    [Documentation]    URL of the hero photo the visitor sees (the hidden theme variants have display: none).
+    ${src}=    Evaluate JavaScript    ${None}
+    ...    () => [...document.querySelectorAll("[data-hero-for] [data-intro-clip] img:not([aria-hidden])")]
+    ...      .find((i) => i.checkVisibility())?.getAttribute("src") ?? ""
+    RETURN    ${src}
+
+The URL of photo ${n}
+    ${url}=    Evaluate    $PHOTO_URLS[int($n) - 1]
+    RETURN    ${url}
+
+the theme is Pôvodná and the hero shows photo ${n}
+    ${theme}=    Evaluate JavaScript    ${None}    () => document.documentElement.getAttribute("data-theme")
+    Should Be Equal    ${theme}    ${None}    msg=a new visitor gets no data-theme (= Pôvodná)
+    Get Checkbox State    css=header nav > div > fieldset input[value="original"]    ==    checked
+    The hero shows photo ${n}
+
+The hero shows photo ${n}
+    ${url}=    The URL of photo ${n}
+    ${src}=    The visible hero photo
+    Should Contain    ${src}    ${{ __import__("urllib.parse").parse.quote($url, safe="") }}
+
+the visitor picks ${name} in the theme pill
+    # a marker on window survives only if the page is NOT reloaded
+    Evaluate JavaScript    ${None}    () => { window.__rfNoReload = true; }
+    ${box}=    Get BoundingBox    css=[data-hero-photo]
+    Set Test Variable    ${HERO_BOX}    ${box}
+    Click    css=header nav > div > fieldset label >> text=${name}
+
+the hero shows photo ${n} without a reload or a shift
+    ${theme}=    Evaluate JavaScript    ${None}    () => document.documentElement.getAttribute("data-theme")
+    Should Be Equal    ${theme}    dark
+    The hero shows photo ${n}
+    ${same}=    Evaluate JavaScript    ${None}    () => window.__rfNoReload === true
+    Should Be True    ${same}    msg=the page was reloaded
+    ${box}=    Get BoundingBox    css=[data-hero-photo]
+    Should Be Equal    ${box}    ${HERO_BOX}    msg=the hero frame moved
+
+after a reload the theme is still ${name}
+    Reload
+    ${theme}=    Evaluate JavaScript    ${None}    () => document.documentElement.getAttribute("data-theme")
+    Should Be Equal    ${theme}    dark
+    Get Checkbox State    css=header nav > div > fieldset input[value="dark"]    ==    checked
+    [Teardown]    Close Context
 
 on a ${width} px window the cut-out covers the drawn photo exactly
     New Context    viewport=${{ {"width": int($width), "height": 900} }}
     New Page    ${BASE_URL}/sk
     # the cut-out placed from the admin (not the full-size dev sample, which is object-cover)
-    Wait For Elements State    css=[data-intro-clip] img[aria-hidden]:not(.object-cover)    attached
+    Wait For Elements State    css=[data-hero-for] [data-intro-clip] img[aria-hidden]:not(.object-cover)    attached
     # the intro (first visit in a session) ends within ~3 s; the page forces the final state at 4.5 s
     Sleep    5s
     ${m}=    Evaluate JavaScript    ${None}
     ...    () => {
-    ...      const cut = document.querySelector("[data-intro-clip] img[aria-hidden]:not(.object-cover)");
-    ...      const frame = cut.closest("[data-intro-clip]").parentElement;
-    ...      const photo = [...frame.querySelectorAll("img")].find((i) => i.closest("[data-intro-clip]") !== cut.closest("[data-intro-clip]") && !i.getAttribute("aria-hidden") && i.naturalWidth);
+    ...      const cut = [...document.querySelectorAll("[data-intro-clip] img[aria-hidden]:not(.object-cover)")].find((i) => i.checkVisibility());
+    ...      const frame = cut.closest("[data-hero-photo]");
+    ...      const photo = [...frame.querySelectorAll("[data-intro-clip] img:not([aria-hidden])")].find((i) => i.checkVisibility() && i.naturalWidth);
     ...      const f = frame.getBoundingClientRect(), c = cut.getBoundingClientRect();
     ...      const ar = photo.naturalWidth / photo.naturalHeight;
     ...      const dw = Math.max(f.width, f.height * ar), dh = dw / ar;
@@ -102,7 +188,7 @@ On a ${width} px window the hero downloads at least the drawn width
     New Page    ${BASE_URL}/sk
     ${m}=    Evaluate JavaScript    ${None}
     ...    async () => {
-    ...      const img = document.querySelector("[data-hero-photo] [data-intro-clip] img:not([aria-hidden])");
+    ...      const img = [...document.querySelectorAll("[data-hero-photo] [data-intro-clip] img:not([aria-hidden])")].find((i) => i.checkVisibility());
     ...      await img.decode().catch(() => {});
     ...      const f = img.closest("[data-hero-photo]").getBoundingClientRect();
     ...      return { downloaded: +new URL(img.currentSrc, location.href).searchParams.get("w"), frame: [f.width, f.height], sizes: img.sizes };

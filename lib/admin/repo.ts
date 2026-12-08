@@ -23,7 +23,7 @@ import {
   worksTable,
   type I18nText,
 } from "@/lib/db/schema";
-import type { MaterialPatch, PhotoFraming, WorkPatch } from "./validate";
+import type { CutoutPos, MaterialPatch, PhotoFraming, WorkPatch } from "./validate";
 import type { ProcessedPhoto } from "./image";
 
 export const MAX_PHOTOS = 20;
@@ -99,6 +99,10 @@ function framedPhoto(p: typeof workPhotosTable.$inferSelect) {
     focalX: p.focalX,
     focalY: p.focalY,
     blur: p.blurData,
+    // výrez pre hero patrí fotke (2026-12-08); null = fotka ho nemá
+    cutout: p.cutoutUrl
+      ? { url: p.cutoutUrl, x: p.cutoutX ?? 50, y: p.cutoutY ?? 50, scale: p.cutoutScale ?? 100 }
+      : null,
   };
 }
 
@@ -124,9 +128,7 @@ export async function getWork(id: number) {
     dimensions: w.dimensions,
     tone: w.tone,
     toneManual: w.toneManual,
-    cutout: w.cutoutUrl
-      ? { url: w.cutoutUrl, x: w.cutoutX ?? 50, y: w.cutoutY ?? 60, scale: w.cutoutScale ?? 45 }
-      : null,
+    // výrez už nie je na diele, ale pri každej fotke (photos[].cutout)
     photos: photos.map(framedPhoto),
     updatedAt: w.updatedAt,
   };
@@ -204,15 +206,6 @@ export async function updateWork(id: number, patch: WorkPatch): Promise<{ delete
       set.toneManual = true;
     }
   }
-  if ("cutout" in patch) {
-    if (patch.cutout === null) {
-      if (w.cutoutUrl) deleteUrls.push(w.cutoutUrl);
-      Object.assign(set, { cutoutUrl: null, cutoutX: null, cutoutY: null, cutoutScale: null });
-    } else if (patch.cutout) {
-      if (!w.cutoutUrl) throw new RepoError("Najprv nahraj výrez.");
-      Object.assign(set, { cutoutX: patch.cutout.x, cutoutY: patch.cutout.y, cutoutScale: patch.cutout.scale });
-    }
-  }
   await db.update(worksTable).set(set).where(eq(worksTable.id, id));
   return { deleteUrls };
 }
@@ -222,9 +215,15 @@ export async function deleteWork(id: number): Promise<{ name: string; deleteUrls
   const [w] = await db.select().from(worksTable).where(eq(worksTable.id, id));
   if (!w) throw new RepoError("Dielo neexistuje.", 404);
   if (w.status !== "archived") throw new RepoError("Natrvalo sa dá zmazať len dielo v archíve.");
-  const photos = await db.select({ url: workPhotosTable.url }).from(workPhotosTable).where(eq(workPhotosTable.workId, id));
+  const photos = await db
+    .select({ url: workPhotosTable.url, cutout: workPhotosTable.cutoutUrl })
+    .from(workPhotosTable)
+    .where(eq(workPhotosTable.workId, id));
   await db.delete(worksTable).where(eq(worksTable.id, id)); // fotky zmaže CASCADE
-  return { name: w.nameSk, deleteUrls: [...photos.map((p) => p.url), ...(w.cutoutUrl ? [w.cutoutUrl] : [])] };
+  // fotky, ich výrezy a zmrazený starý výrez diela (works.cutout_url);
+  // deleteFiles aj tak nezmaže súbor, na ktorý ešte niečo ukazuje
+  const urls = [...photos.flatMap((p) => [p.url, p.cutout]), w.cutoutUrl].filter((u): u is string => !!u);
+  return { name: w.nameSk, deleteUrls: [...new Set(urls)] };
 }
 
 /** Počet fotiek diela (limit 20 sa kontroluje PRED nahraním). */
@@ -278,12 +277,12 @@ export async function reorderWorkPhotos(workId: number, order: number[]) {
   await db.update(worksTable).set({ updatedAt: new Date() }).where(eq(worksTable.id, workId));
 }
 
-/** Zmaže fotku z DB; vráti jej adresu (súbor zmaže endpoint). */
-export async function deleteWorkPhoto(workId: number, photoId: number) {
+/** Zmaže fotku z DB; vráti adresy jej súborov — fotka + výrez (zmaže endpoint). */
+export async function deleteWorkPhoto(workId: number, photoId: number): Promise<string[]> {
   const [p] = await db
     .delete(workPhotosTable)
     .where(and(eq(workPhotosTable.id, photoId), eq(workPhotosTable.workId, workId)))
-    .returning({ url: workPhotosTable.url });
+    .returning({ url: workPhotosTable.url, cutout: workPhotosTable.cutoutUrl });
   if (!p) throw new RepoError("Fotka neexistuje.", 404);
   // ak ručne vybraný tón pochádzal z tejto fotky, už nemá oporu → automaticky
   const [w] = await db.select({ tone: worksTable.tone }).from(worksTable).where(eq(worksTable.id, workId));
@@ -295,18 +294,80 @@ export async function deleteWorkPhoto(workId: number, photoId: number) {
   // bez fotky nemôže byť dielo verejné → späť do konceptu
   if (!rest.length) await db.update(worksTable).set({ status: "draft" }).where(and(eq(worksTable.id, workId), eq(worksTable.status, "published")));
   await db.update(worksTable).set({ updatedAt: new Date() }).where(eq(worksTable.id, workId));
-  return p.url;
+  // Fotka už nemôže byť v hero žiadnej témy: Domov ju pri čítaní nenájde
+  // a hero použije hlavnú fotku diela (lib/homeData.ts) → netreba meniť
+  // nastavenia tu.
+  return [p.url, p.cutout].filter((u): u is string => !!u);
 }
 
-/** Nový výrez: uloží adresu a predvolenú polohu; vráti starý súbor na zmazanie. */
-export async function setWorkCutout(workId: number, url: string) {
-  const [w] = await db.select({ old: worksTable.cutoutUrl }).from(worksTable).where(eq(worksTable.id, workId));
-  if (!w) throw new RepoError("Dielo neexistuje.", 404);
+// ─── Výrez pre hero (2026-12-08: patrí FOTKE, predtým dielu) ────
+
+/** Fotka diela (overí, že patrí dielu z adresy — ID z klienta nestačí). */
+async function workPhoto(workId: number, photoId: number) {
+  const [p] = await db
+    .select()
+    .from(workPhotosTable)
+    .where(and(eq(workPhotosTable.id, photoId), eq(workPhotosTable.workId, workId)));
+  if (!p) throw new RepoError("Fotka neexistuje.", 404);
+  return p;
+}
+
+/**
+ * Nový výrez fotky: uloží adresu a predvolenú polohu; vráti starý súbor
+ * na zmazanie. Predvolená poloha podľa tvaru výrezu:
+ *  - rovnaký pomer strán ako fotka → výrez je na ROVNAKOM PLÁTNE (predmet
+ *    vyrezaný priamo z fotky, napr. hero-pero-luka-vyrez.png) → sedí
+ *    presne pri strede 50 / 50 a šírke 100 %,
+ *  - inak (orezaný predmet, napr. z galérie mobilu) → stred trochu nižšie
+ *    a 45 % šírky ako doteraz; doladí sa v náhľade.
+ */
+export async function setPhotoCutout(workId: number, photoId: number, cut: { url: string; width: number; height: number }) {
+  const p = await workPhoto(workId, photoId);
+  const sameCanvas = Math.abs(cut.width / cut.height - p.width / p.height) < 0.01;
+  const pos = sameCanvas ? { x: 50, y: 50, scale: 100 } : { x: 50, y: 60, scale: 45 };
   await db
-    .update(worksTable)
-    .set({ cutoutUrl: url, cutoutX: 50, cutoutY: 60, cutoutScale: 45, updatedAt: new Date() })
-    .where(eq(worksTable.id, workId));
-  return w.old;
+    .update(workPhotosTable)
+    .set({ cutoutUrl: cut.url, cutoutX: pos.x, cutoutY: pos.y, cutoutScale: pos.scale })
+    .where(eq(workPhotosTable.id, photoId));
+  await db.update(worksTable).set({ updatedAt: new Date() }).where(eq(worksTable.id, workId));
+  return { old: p.cutoutUrl, cutout: { url: cut.url, ...pos } };
+}
+
+/**
+ * Poloha výrezu (pos) alebo jeho odstránenie (null). Vráti súbory na
+ * zmazanie a novú podobu výrezu pre editor.
+ */
+export async function patchPhotoCutout(workId: number, photoId: number, pos: CutoutPos | null) {
+  const p = await workPhoto(workId, photoId);
+  if (pos === null) {
+    await db
+      .update(workPhotosTable)
+      .set({ cutoutUrl: null, cutoutX: null, cutoutY: null, cutoutScale: null })
+      .where(eq(workPhotosTable.id, photoId));
+    await db.update(worksTable).set({ updatedAt: new Date() }).where(eq(worksTable.id, workId));
+    return { deleteUrls: p.cutoutUrl ? [p.cutoutUrl] : [], cutout: null };
+  }
+  if (!p.cutoutUrl) throw new RepoError("Najprv nahraj výrez.");
+  await db
+    .update(workPhotosTable)
+    .set({ cutoutX: pos.x, cutoutY: pos.y, cutoutScale: pos.scale })
+    .where(eq(workPhotosTable.id, photoId));
+  await db.update(worksTable).set({ updatedAt: new Date() }).where(eq(worksTable.id, workId));
+  return { deleteUrls: [], cutout: { url: p.cutoutUrl, ...pos } };
+}
+
+/**
+ * Fotky, ktoré sa dajú dať do hero: existujú a patria ZVEREJNENÉMU dielu.
+ * Vráti množinu platných id (nastavenia Domov ich overia pred uložením).
+ */
+export async function publishedPhotoIds(ids: number[]) {
+  if (!ids.length) return new Set<number>();
+  const rows = await db
+    .select({ id: workPhotosTable.id })
+    .from(workPhotosTable)
+    .innerJoin(worksTable, eq(worksTable.id, workPhotosTable.workId))
+    .where(and(inArray(workPhotosTable.id, ids), eq(worksTable.status, "published")));
+  return new Set(rows.map((r) => r.id));
 }
 
 /** Zverejnené diela pre výber v nastaveniach domova. */
@@ -446,6 +507,9 @@ export async function allReferencedUrls(): Promise<Set<string>> {
   const rows = await db.execute<{ url: string | null }>(sql`
     select url from work_photos
     union all select url from material_photos
+    union all select cutout_url from work_photos
+    -- zmrazený starý výrez diela (záloha do overenia produkcie) — jeho
+    -- súbory sa nesmú zmazať, kým stĺpec existuje
     union all select cutout_url from works
     union all select img from products
     union all select img from portfolio_items

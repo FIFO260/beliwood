@@ -38,8 +38,9 @@ export const DELETE = adminRoute<{ id: string; photoId: string }>(async (_req, c
   if (!id || !photoId) return fail(400, "Neplatné ID.");
   const work = await workExists(id);
   if (!work) return fail(404, "Dielo neexistuje.");
-  const url = await deleteWorkPhoto(id, photoId);
-  await deleteFiles([url]);
+  // fotka aj jej výrez pre hero (ak ho mala)
+  const urls = await deleteWorkPhoto(id, photoId);
+  await deleteFiles(urls);
   await logActivity(ctx.userId, "photo-delete", "work", id, work.name);
   revalidatePublic();
   return NextResponse.json({ ok: true });

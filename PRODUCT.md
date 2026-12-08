@@ -42,7 +42,7 @@ Confirmed by Filip (operator):
 ## Brand Commitments
 - Name: **BELIWOOD** (logo at `public/logo.svg`).
 - **Voice: impersonal and descriptive.** Copy mostly describes the works and materials; the author (Matej) speaks about himself only on `/o-mne`. Minimal words, calm, no sales tone, no "we".
-- Palette direction pinned by Filip on 2026-11-29: **black + brick**; the old `lime` color is removed. Exact tokens are decided later with Filip in `DESIGN.md`, not here.
+- Palette direction: three themes since 2026-12-08 (Filip, at Matej's wish). **Pôvodná** (the original ink / linen / lime / rose) is the **default**; **Tmavá** (black + brick, pinned 2026-11-29) and **Svetlá** (paper) stay. `lime` is allowed again, only in Pôvodná. Exact tokens live in `DESIGN.md`, not here.
 - Inspiration sources Filip chose: `docs/ref/odkazy.md` (principles only, never copied).
 
 ## Evidence on Hand

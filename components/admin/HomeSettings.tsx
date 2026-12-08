@@ -9,13 +9,18 @@
 // najnovšie diela). Portrét sa ukáže LEN po potvrdení súhlasu
 // (lib/author.ts) — tu sa dá nahrať vopred.
 // Ukladá sa všetko naraz tlačidlom Uložiť (server celý objekt overí).
+//
+// 2026-12-08: FOTKA V HERO PODĽA TÉMY (Pôvodná / Tmavá / Svetlá). Pre
+// každú tému sa dá zvoliť ľubovoľná fotka zverejneného diela (s jej
+// výrezom z editora diela) alebo „Predvolené" = hlavná fotka diela
+// vybraného vyššie. Karta v hero ukáže dielo, ku ktorému fotka patrí.
 // ============================================================
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
-import type { HomeContent, I18nText } from "@/lib/db/schema";
+import type { HeroPhotos, HomeContent, I18nText } from "@/lib/db/schema";
 import { uploadWithProgress, compressImage } from "@/lib/compressImage";
 import I18nField from "./I18nField";
 import { Button, Notice, api, inputClass } from "./ui";
@@ -25,6 +30,71 @@ export interface PickWork {
   id: number;
   name: string;
   cover: string | null;
+  /** všetky fotky diela v poradí (prvá = hlavná) */
+  photos: { id: number; url: string; hasCutout: boolean }[];
+}
+
+const THEME_KEYS: (keyof HeroPhotos)[] = ["original", "dark", "light"];
+
+/**
+ * Výber fotky pre hero jednej témy: „Predvolené" + náhľady fotiek
+ * zoskupené podľa diela. Tlačidlá s aria-pressed (vybraná je jedna).
+ */
+function HeroPhotoPicker({
+  label,
+  value,
+  works,
+  onChange,
+}: {
+  label: string;
+  value: number | null;
+  works: PickWork[];
+  onChange: (id: number | null) => void;
+}) {
+  const thumb = "relative h-16 w-16 shrink-0 overflow-hidden rounded-md border-2";
+  return (
+    <fieldset className="mt-6">
+      <legend className="mb-2 font-medium">{label}</legend>
+      <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
+        <button
+          type="button"
+          aria-pressed={value === null}
+          onClick={() => onChange(null)}
+          className={`${thumb} flex items-center justify-center bg-surface px-1 text-center text-ui-sm leading-tight ${
+            value === null ? "border-fg" : "border-transparent"
+          }`}
+        >
+          {t.home.heroPhotoDefault}
+        </button>
+        {works
+          .filter((w) => w.photos.length)
+          .map((w) => (
+            <div key={w.id} className="min-w-0">
+              <p className="mb-1 max-w-[14rem] truncate text-ui-sm text-muted">{w.name}</p>
+              <div className="flex gap-2">
+                {w.photos.map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={value === p.id}
+                    onClick={() => onChange(p.id)}
+                    className={`${thumb} ${value === p.id ? "border-fg" : "border-transparent"}`}
+                  >
+                    <Image src={p.url} alt="" fill sizes="64px" className="object-cover" />
+                    {/* bodka = fotka má výrez (efekt hĺbky v hero) */}
+                    {p.hasCutout && <span aria-hidden className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full border border-black/40 bg-accent-text" />}
+                    <span className="sr-only">
+                      {w.name}, {t.framing.photoN.replace("{n}", String(i + 1))}
+                      {p.hasCutout ? ` (${t.editor.cutoutHas})` : ""}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+      </div>
+    </fieldset>
+  );
 }
 
 export default function HomeSettings({ initial, works }: { initial: HomeContent; works: PickWork[] }) {
@@ -95,6 +165,19 @@ export default function HomeSettings({ initial, works }: { initial: HomeContent;
           </select>
         </label>
         <p className="mt-2 text-ui-sm text-muted">{t.home.heroHint}</p>
+
+        {/* fotka v hero pre každú tému webu */}
+        <h2 className="mt-8 font-medium">{t.home.heroPhotos}</h2>
+        <p className="mt-1 text-ui-sm text-muted">{t.home.heroPhotosHint}</p>
+        {THEME_KEYS.map((k) => (
+          <HeroPhotoPicker
+            key={k}
+            label={t.home.heroTheme[k]}
+            value={c.heroPhotos[k]}
+            works={works}
+            onChange={(id) => setC({ ...c, heroPhotos: { ...c.heroPhotos, [k]: id } })}
+          />
+        ))}
       </section>
 
       <section className="mt-10 border-t border-line pt-8">

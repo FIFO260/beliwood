@@ -58,6 +58,7 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 ## 5. Dizajn
 
 - Smer: **moderný minimalistický** — monochromatická disciplína, ostré rohy, veľa prázdneho priestoru, silná typografia, žiadne ozdoby a „AI slop" (Impeccable detektor má byť čistý).
+- **Aktualizácia 2026-12-08 (Filip, Matejovo prianie):** pôvodná paleta (`ink`, `linen`, `lime`, `rose`) sa **vracia ako tretia téma „Pôvodná" a je predvolená**; čierna + tehlová ostáva ako téma „Tmavá", papier ako „Svetlá". `lime` je povolená len v Pôvodnej téme. Návštevník tému prepína v hlavičke (Pôvodná · Tmavá · Svetlá), voľba ostáva len v jeho prehliadači. Plán: `docs/plans/2026-12-08-tema-povodna.md`. Odsek nižšie je pôvodné rozhodnutie z 2026-11-29.
 - **Nová paleta (rozhodnuté 2026-11-29): čierna + tehlová.** Inšpirácia: eladiodieste.com (čierne pozadie, tehlový tón) a vandanar.design. Stará paleta (`ink #0D1321`, `linen #FFEDDF`, `lime #C5D86D`, `rose #86615C`) sa **neponecháva**; `lime` sa odstráni úplne.
   - Základ: takmer čierna (navrhnúť odtieň, napr. okolo `#0B0B0B`), tehlová ako hlavný akcent (napr. okolo `#9C4A32`), jemne teplá svetlá neutrálna na text a svetlé plochy (napr. okolo `#EDE6DD`).
   - Uvedené hodnoty sú **len východisko**; presné tokeny určí `DESIGN.md` po prečítaní screenshotov a Impeccable `colorize`, vrátane kontroly kontrastu (WCAG AA).

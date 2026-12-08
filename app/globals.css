@@ -6,9 +6,9 @@
 
    AKO TO FUNGUJE (dve vrstvy):
    1) Surové CSS premenné na :root (--bg, --fg, …) — menia sa podľa
-      témy. Tmavá téma je predvolená (platí bez JavaScriptu), svetlá
-      sa zapne atribútom <html data-theme="light">, ktorý nastaví
-      prepínač témy (fáza 2, skupina 4).
+      témy. Pôvodná téma je predvolená (platí bez JavaScriptu), tmavá
+      a svetlá sa zapnú atribútom <html data-theme="dark" | "light">,
+      ktorý nastaví prepínač témy (components/nav/Toggles.tsx).
    2) @theme inline — Tailwind z nich vyrobí triedy: bg-canvas,
       text-fg, text-muted, border-line, bg-surface, text-accent,
       text-accent-text, bg-tone … „inline" znamená, že trieda
@@ -19,6 +19,7 @@
    - Komponenty NIKDY nepoužívajú hex farby, len tieto tokeny.
    - --accent (tehlová) má na pozadí kontrast len ~4,0 : 1 → iba na
      čiary, bodky a text ≥ 24 px. Malý text a odkazy → --accent-text.
+     (V Pôvodnej je akcent limetka a obe hodnoty sú rovnaké.)
    - --tone = vlastná farba diela (vypočítaná z fotky); kým ju dielo
      nemá, je rovnaká ako --accent.
    ============================================================ */
@@ -45,25 +46,16 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css";
 
-/* ── 1. Surové hodnoty: TMAVÁ téma (predvolená) ─────────────────── */
-:root {
-  /* pozadie a plochy */
-  --bg: #0C0A09;          /* „Workshop Night" — teplá takmer čierna */
-  --surface: #171412;     /* zástupné obrázky, plochy pod fotkou pri načítaní */
-  /* text */
-  --fg: #F1ECE8;          /* „Shaving Cream" — hlavný text, kontrast 16,8 : 1 */
-  --muted: #A8A29A;       /* „Sawdust" — vedľajší text, metadáta, 7,8 : 1 */
-  /* vlasové čiary: popredie s nízkou priehľadnosťou, aby ladili s témou */
-  --line: rgb(241 236 232 / 0.14);
-  /* akcent — DOČASNÝ, finálny odtieň sa určí z Filipových fotiek
-     (scripts/photo-tone.ts, schvaľuje Filip) */
-  --accent: #A55F2D;      /* „Fired Brick" — len grafika a text ≥ 24 px */
-  --accent-text: #C47A45; /* „Lit Brick" — malý text a odkazy, 5,9 : 1 */
-  --tone: var(--accent);  /* prepisuje sa inline pri konkrétnom diele */
-  /* text NAD FOTKOU (hero, karta, navigácia nad fotkou): vždy svetlý,
-     aj vo svetlej téme — fotka je tmavá a náladová, tmavý text by zanikol */
-  --on-photo: #F1ECE8;
+/* ── 1. Surové hodnoty: TRI TÉMY (Filip 2026-12-08, Matejovo prianie) ──
+   „Pôvodná" (atramentová + ľanová + limetková + ružovohnedá) je
+   PREDVOLENÁ: platí bez atribútu (nová návšteva, vypnutý JavaScript)
+   aj pri <html data-theme="original">. „Tmavá" (nočná + tehlová) sa
+   zapne cez data-theme="dark", „Svetlá" (papier) cez "light".
+   Atribút nastavuje hlavičkový skript (lib/motion.ts → HEAD_SCRIPT)
+   podľa voľby uloženej v prehliadači návštevníka (bw-theme). */
 
+/* ── 1a. Spoločné hodnoty (rovnaké vo všetkých témach) ─────────── */
+:root {
   /* rozmery */
   --nav-h: 4.5rem; /* výška lišty s pilulkami */
   --gutter: clamp(1rem, 2.5vw, 2rem);
@@ -78,21 +70,75 @@
   --dur-fast: 200ms;
   --dur-base: 600ms;
   --dur-slow: 1000ms;
+}
 
+/* ── 1b. PÔVODNÁ téma (predvolená) ─────────────────────────────────
+   Kontrasty (WCAG AA, overené výpočtom 2026-12-08):
+   ľan na atramente 16,3 : 1 · limetka na atramente 11,9 : 1 ·
+   ružovohnedá #86615C na atramente len 3,4 : 1 → NIE na text, len na
+   ozdoby (--rose). Vedľajší text je preto zosvetlená ružovohnedá
+   #A27B76 (5,0 : 1 na pozadí, 4,6 : 1 na ploche).
+   Limetka a ľan spolu majú 1,4 : 1 → nikdy text jedným na druhom;
+   na limetkovej ploche je text atramentový (--on-accent-fill). */
+:root,
+:root[data-theme="original"] {
+  --bg: #0D1321;          /* „Ink" — atramentová modročierna */
+  --surface: #141B2C;     /* o stupeň svetlejší atrament (zástupné plochy) */
+  --fg: #FFEDDF;          /* „Linen" — ľanová, hlavný text */
+  --muted: #A27B76;       /* zosvetlená „Rose" — vedľajší text, 5,0 : 1 */
+  --line: rgb(255 237 223 / 0.14);
+  --accent: #C5D86D;      /* „Lime" — nahrádza tehlovú 1 : 1 */
+  --accent-text: #C5D86D; /* limetka je dosť svetlá aj na malý text (11,9 : 1) */
+  /* PLNÁ AKCENTOVÁ PLOCHA s textom (aktívna voľba témy, výber textu):
+     limetka + atramentový text 11,9 : 1 */
+  --accent-fill: #C5D86D;
+  --on-accent-fill: #0D1321;
+  --rose: #86615C;        /* „Rose" — LEN ozdoby (čiary, okraje), nie text */
+  --logo-wood: #C5D86D;   /* „Wood" v logotype */
+  --tone: var(--accent);  /* prepisuje sa inline pri konkrétnom diele */
+  /* text NAD FOTKOU (hero, karta, navigácia nad fotkou): vždy svetlý */
+  --on-photo: #FFEDDF;
   /* povie prehliadaču, aby aj jeho vlastné prvky (scrollbar, formuláre)
      boli tmavé */
   color-scheme: dark;
 }
 
-/* ── 1b. SVETLÁ téma („papier") ────────────────────────────────── */
+/* ── 1c. TMAVÁ téma („nočná dielňa" + tehlová) ─────────────────── */
+:root[data-theme="dark"] {
+  --bg: #0C0A09;          /* „Workshop Night" — teplá takmer čierna */
+  --surface: #171412;     /* zástupné obrázky, plochy pod fotkou pri načítaní */
+  --fg: #F1ECE8;          /* „Shaving Cream" — hlavný text, kontrast 16,8 : 1 */
+  --muted: #A8A29A;       /* „Sawdust" — vedľajší text, metadáta, 7,8 : 1 */
+  --line: rgb(241 236 232 / 0.14);
+  --accent: #A55F2D;      /* „Fired Brick" — len grafika a text ≥ 24 px */
+  --accent-text: #C47A45; /* „Lit Brick" — malý text a odkazy, 5,9 : 1 */
+  /* krém na „Fired Brick" má len 4,2 : 1 → na plochu s malým textom
+     tmavšia „Deep Brick": krém na nej 5,8 : 1 */
+  --accent-fill: #8A4A20;
+  --on-accent-fill: #F1ECE8;
+  --rose: var(--line);
+  --logo-wood: #A55F2D;
+  --tone: var(--accent);
+  --on-photo: #F1ECE8;
+  color-scheme: dark;
+}
+
+/* ── 1d. SVETLÁ téma („papier") ────────────────────────────────── */
 :root[data-theme="light"] {
   --bg: #E9E9E6;          /* „Paper" — studená sivá */
   --surface: #DFDFDA;
   --fg: #111111;          /* „Ink" — 15,5 : 1 */
   --muted: #5C5C56;       /* „Pencil" — 5,5 : 1 */
   --line: rgb(17 17 17 / 0.2);
-  /* --accent ostáva rovnaký (#A55F2D, 4,0 : 1 → len grafika) */
+  --accent: #A55F2D;      /* tehlová, 4,0 : 1 → len grafika */
   --accent-text: #8A4A20; /* „Deep Brick" — na svetlom treba tmavší, 5,6 : 1 */
+  --accent-fill: #8A4A20;   /* krém na nej 5,8 : 1 */
+  --on-accent-fill: #F1ECE8;
+  --rose: var(--line);
+  --logo-wood: #A55F2D;
+  --tone: var(--accent);
+  /* text nad fotkou ostáva svetlý aj vo svetlej téme — fotka je tmavá */
+  --on-photo: #F1ECE8;
   color-scheme: light;
 }
 
@@ -110,6 +156,9 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent-fill: var(--on-accent-fill);
+  --color-rose: var(--rose);
   --color-tone: var(--tone);
   --color-on-photo: var(--on-photo);
 
@@ -220,10 +269,11 @@ body {
   background-color: var(--bg);
 }
 
-/* označený text: tehlové pozadie + text popredia */
+/* označený text: akcentová plocha (tmavšia tehlová / limetka) + text,
+   ktorý na nej má dosť kontrastu (krém / atrament) */
 ::selection {
-  background: var(--accent);
-  color: var(--fg);
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
 }
 
 /* viditeľné zameranie klávesnicou (WCAG 2.4.7) — len pri klávesnici,
@@ -641,4 +691,22 @@ html:has([data-admin-bar]) main {
   html:has([data-admin-bar]) main {
     padding-bottom: calc(3rem + var(--admin-bar-h, 0px));
   }
+}
+
+/* ── Hero podľa témy (Filip 2026-12-08) ─────────────────────────
+   components/home/HomeHero.tsx vykreslí fotku, výrez a kartu pre každú
+   podobu hero s atribútom data-hero-for="original" / "dark light" …
+   Viditeľná je len podoba aktuálnej témy; ostatné majú display: none
+   → ich fotky (loading="lazy") sa nestiahnu a karty nie sú v poradí
+   klávesnice. display: contents = obal sa „rozpustí" a vrstvy vo
+   vnútri sa umiestnia v ráme hero, ako keby obal nebol.
+   Bez atribútu data-theme (nová návšteva, vypnutý JS) platí Pôvodná. */
+[data-hero-for] {
+  display: none;
+}
+:root:not([data-theme]) [data-hero-for~="original"],
+:root[data-theme="original"] [data-hero-for~="original"],
+:root[data-theme="dark"] [data-hero-for~="dark"],
+:root[data-theme="light"] [data-hero-for~="light"] {
+  display: contents;
 }

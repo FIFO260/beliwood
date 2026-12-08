@@ -20,9 +20,11 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    // Admin má rovnaké písmo ako verejný web. Témy neprepína — ostáva
-    // v predvolenej tmavej (bez data-theme), Filip ho používa len sám.
-    <html lang="sk" className={`h-full ${uncutSans.variable}`}>
+    // Admin má rovnaké písmo ako verejný web. Témy neprepína, Filip ho
+    // používa len sám. data-theme="dark": ostáva v Tmavej téme (nočná +
+    // tehlová) ako doteraz — predvolená téma webu je od 2026-12-08
+    // Pôvodná (platí bez atribútu), admin nemá hlavičkový skript.
+    <html lang="sk" data-theme="dark" className={`h-full ${uncutSans.variable}`}>
       <body className="min-h-full flex flex-col font-sans antialiased bg-canvas text-fg">{children}</body>
     </html>
   );

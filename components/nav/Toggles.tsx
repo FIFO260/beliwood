@@ -3,7 +3,8 @@
 // ============================================================
 // components/nav/Toggles.tsx — prepínače Pohyb (Motion) a Téma
 // ============================================================
-// Oba sú role="switch" (prístupnosť: čítačka povie „prepínač, zapnutý").
+// Pohyb je role="switch" (čítačka povie „prepínač, zapnutý"), Téma je
+// skupina troch prepínačov (radio) — Pôvodná · Tmavá · Svetlá.
 // Voľba sa ukladá len v prehliadači návštevníka (localStorage
 // bw-motion / bw-theme) — nie cookie, nič na server (/ochrana-udajov).
 //
@@ -11,9 +12,9 @@
 // jediný zaoblený prvok webu, zámerne — pripomína fyzický vypínač.
 // ============================================================
 
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { useMotion } from "@/components/fx/MotionProvider";
-import { THEME_KEY } from "@/lib/motion";
+import { DEFAULT_THEME, THEMES, THEME_KEY, isTheme, type Theme } from "@/lib/motion";
 
 interface MotionToggleT {
   motion: string;
@@ -49,19 +50,43 @@ export function MotionToggle({ t, className = "" }: { t: MotionToggleT; classNam
 }
 
 // ── Téma ──────────────────────────────────────────────────────
-// Zdroj pravdy = <html data-theme>. Rovnaký vzor „store" ako pri pohybe:
-// server a hydratácia vidia "dark" (predvolená), potom skutočný stav.
+// TRI TÉMY (Filip 2026-12-08): Pôvodná · Tmavá · Svetlá v jednej
+// sklenenej pilulke. Aktívna voľba má plnú akcentovú plochu
+// (--accent-fill: limetka / tmavšia tehlová) s kontrastným textom.
+//
+// Prístupnosť: skupina SKUTOČNÝCH prepínačov <input type="radio">
+// (role radiogroup cez <fieldset>). Prehliadač sám zariadi šípky
+// (← → posunú voľbu), Tab vstúpi len na vybranú voľbu a čítačka
+// povie „Téma, Pôvodná, prepínač 1 z 3, vybraté". Samotný kruh
+// prepínača je skrytý (sr-only), viditeľný je len popisok <label>.
+//
+// Zdroj pravdy = <html data-theme>. Rovnaký vzor „store" ako pri
+// pohybe: server a hydratácia vidia "original" (predvolená), potom
+// skutočný stav z atribútu, ktorý nastavil hlavičkový skript.
 const themeListeners = new Set<() => void>();
-const readTheme = () =>
-  document.documentElement.dataset.theme === "light" ? "light" : "dark";
+const readTheme = (): Theme => {
+  const v = document.documentElement.dataset.theme;
+  // bez atribútu (nová návšteva) platí predvolená Pôvodná
+  return isTheme(v) ? v : DEFAULT_THEME;
+};
 
 interface ThemeToggleT {
   theme: string;
+  themeOriginal: string;
   themeDark: string;
   themeLight: string;
 }
 
-export function ThemeToggle({ t, className = "" }: { t: ThemeToggleT; className?: string }) {
+export function ThemeToggle({
+  t,
+  className = "",
+  full = false,
+}: {
+  t: ThemeToggleT;
+  className?: string;
+  /** cez celú šírku (mobilné menu) */
+  full?: boolean;
+}) {
   const theme = useSyncExternalStore(
     (fn) => {
       themeListeners.add(fn);
@@ -75,13 +100,18 @@ export function ThemeToggle({ t, className = "" }: { t: ThemeToggleT; className?
       };
     },
     readTheme,
-    () => "dark" as const,
+    () => DEFAULT_THEME,
   );
-  const light = theme === "light";
+  // každý prepínač na stránke (počítač + mobilné menu) potrebuje vlastný
+  // „name" skupiny, inak by ich prehliadač bral ako jednu skupinu.
+  // useId = rovnaké ID na serveri aj v prehliadači (počítadlo v module by
+  // sa líšilo → chyba hydratácie).
+  const name = `bw-theme-${useId()}`;
 
-  const toggle = () => {
-    const next = light ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
+  const choose = (next: Theme) => {
+    // setAttribute (nie dataset.theme =): React Compiler nedovolí meniť
+    // objekt zvonku komponentu priamym priradením
+    document.documentElement.setAttribute("data-theme", next);
     try {
       window.localStorage.setItem(THEME_KEY, next);
     } catch {
@@ -90,24 +120,38 @@ export function ThemeToggle({ t, className = "" }: { t: ThemeToggleT; className?
     themeListeners.forEach((fn) => fn());
   };
 
+  const labels: Record<Theme, string> = {
+    original: t.themeOriginal,
+    dark: t.themeDark,
+    light: t.themeLight,
+  };
+
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={light}
-      onClick={toggle}
-      className={`inline-flex items-center gap-2 rounded-full border border-current/30 px-4 py-2 text-label transition-surface hover:border-current/70 ${className}`}
+    <fieldset
+      className={`${full ? "flex w-full" : "inline-flex"} items-center gap-0.5 rounded-full border border-current/30 p-1 text-label ${className}`}
     >
-      {/* krúžok = vzorka témy: plný (svetlá) / obrys (tmavá).
-          currentColor → sedí nad fotkou aj na pozadí stránky */}
-      <span
-        aria-hidden
-        className={`inline-block h-2.5 w-2.5 rounded-full border border-current transition-surface ${light ? "bg-current" : "bg-transparent"}`}
-      />
-      <span>
-        <span className="sr-only">{t.theme}: </span>
-        {light ? t.themeLight : t.themeDark}
-      </span>
-    </button>
+      <legend className="sr-only">{t.theme}</legend>
+      {THEMES.map((value) => {
+        const active = theme === value;
+        return (
+          <label
+            key={value}
+            className={`relative cursor-pointer rounded-full px-3 py-1 text-center transition-surface ${full ? "flex-1" : ""} ${
+              active ? "bg-accent-fill text-on-accent-fill" : "hover:bg-current/10"
+            } has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              checked={active}
+              onChange={() => choose(value)}
+              className="sr-only"
+            />
+            {labels[value]}
+          </label>
+        );
+      })}
+    </fieldset>
   );
 }

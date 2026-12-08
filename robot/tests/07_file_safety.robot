@@ -113,7 +113,7 @@ I upload a second photo and make it the main photo
 I upload a cut-out and remove it again
     ${cutout}=    A Test Cutout    1200    900
     ${uploaded}=    Promise To    Wait For Response
-    ...    matcher=(r) => r.url().endsWith("/api/admin/works/${WORK_ID}/cutout") && r.request().method() === "POST"
+    ...    matcher=(r) => r.url().includes("/api/admin/works/${WORK_ID}/photos/") && r.url().endsWith("/cutout") && r.request().method() === "POST"
     Upload File By Selector    css=input[type=file][accept="image/png,image/webp"]    ${cutout}
     ${response}=    Wait For    ${uploaded}
     Should Be Equal As Integers    ${response}[status]    201

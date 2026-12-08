@@ -6,6 +6,8 @@
 // portrét (zobrazí sa LEN po potvrdení súhlasu, lib/author.ts).
 // Celý objekt sa OVERÍ (review 2026-11-29 #5 — predtým sa ukladalo
 // čokoľvek); diela musia existovať a byť zverejnené.
+// 2026-12-08: fotka hero pre každú tému (heroPhotos) — fotka musí
+// existovať a patriť zverejnenému dielu.
 // Starý portrét sa po výmene zmaže z úložiska.
 // ============================================================
 
@@ -14,15 +16,16 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/index";
 import { homepageSettingsTable, type HomeContent } from "@/lib/db/schema";
 import { adminRoute, deleteFiles, revalidatePublic } from "@/lib/admin/route";
-import { publishedWorkIds } from "@/lib/admin/repo";
-import { EMPTY_CONTENT, validateHomeContent } from "@/lib/admin/validate";
+import { publishedPhotoIds, publishedWorkIds } from "@/lib/admin/repo";
+import { normalizeHomeContent, validateHomeContent } from "@/lib/admin/validate";
 import { fail, readJson } from "@/lib/admin/http";
 import { logActivity } from "@/lib/admin/activity";
 import { isOwnUpload } from "@/lib/uploads";
 
 async function current(): Promise<HomeContent> {
   const [row] = await db.select({ content: homepageSettingsTable.content }).from(homepageSettingsTable).where(eq(homepageSettingsTable.id, 1));
-  return row?.content ?? EMPTY_CONTENT;
+  // staršie uložené nastavenia nemajú heroPhotos → doplní null
+  return normalizeHomeContent(row?.content);
 }
 
 export const GET = adminRoute(async () => NextResponse.json({ content: await current() }));
@@ -36,6 +39,9 @@ export const PUT = adminRoute(async (req, ctx) => {
   const wanted = [...(c.heroWorkId ? [c.heroWorkId] : []), ...c.selectedWorkIds];
   const published = await publishedWorkIds(wanted);
   if (wanted.some((id) => !published.has(id))) return fail(400, "Vybrať sa dajú len zverejnené diela.");
+  const photoIds = Object.values(c.heroPhotos).filter((id): id is number => id !== null);
+  const okPhotos = await publishedPhotoIds(photoIds);
+  if (photoIds.some((id) => !okPhotos.has(id))) return fail(400, "Do hero sa dá dať len fotka zverejneného diela.");
 
   const before = await current();
   const [exists] = await db.select({ id: homepageSettingsTable.id }).from(homepageSettingsTable).where(eq(homepageSettingsTable.id, 1));
