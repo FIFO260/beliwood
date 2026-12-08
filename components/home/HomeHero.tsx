@@ -99,6 +99,14 @@ function cutoutStyle(work: HomeWork): React.CSSProperties | null {
 }
 
 /**
+ * Tmavé sklo pod malým textom nad fotkou — rovnaké ako sklenená karta
+ * (components/ui/GlassCard): tmavá vrstva + rozmazanie + jemný okraj.
+ * Rozmazanie zjednotí pestré pozadie (tráva, obloha), tmavá vrstva
+ * zníži jas → svetlý text má kontrast ≥ 4,5 : 1 na akejkoľvek fotke.
+ */
+const HERO_GLASS = "border border-on-photo/15 bg-black/30 backdrop-blur-md";
+
+/**
  * Šetrenie dát: pomalé pripojenie alebo zapnuté „Šetrič dát" (Save-Data)
  * → fotky ostatných tém sa NEnačítajú vopred, len pri prepnutí témy
  * (Filip 2026-12-08). navigator.connection nemajú všetky prehliadače
@@ -430,7 +438,7 @@ export default function HomeHero({
         <p
           data-enter
           data-fade-on-scroll
-          className="absolute top-[calc(var(--nav-h)+1.25rem)] left-5 hidden text-label text-on-photo/85 md:left-8 md:block"
+          className={`absolute top-[calc(var(--nav-h)+1.25rem)] left-5 hidden rounded-full px-3 py-1 text-label text-on-photo md:left-8 md:block ${HERO_GLASS}`}
         >
           [{t.heroPlace}]
         </p>
@@ -455,25 +463,25 @@ export default function HomeHero({
           </div>
         ))}
 
-        {/* krátky text v dvoch stĺpcoch (počítač) */}
+        {/* krátky text v dvoch stĺpcoch + „Scroll" (počítač) — na TMAVOM SKLE
+            ako karta vľavo (Filip 2026-12-08). Predtým text ležal priamo na
+            fotke: na svetlej lúke (Pôvodná) a stole (Tmavá) mal len ~3 : 1.
+            Sklo je nezávislé od témy aj fotky (DESIGN.md: svetlý text nad
+            fotkou vždy na tmavom skle). Spodok zarovnaný s kartou (9 %). */}
         <div
           data-enter
           data-fade-on-scroll
-          className="absolute right-8 bottom-[9%] hidden w-[min(36rem,40vw)] grid-cols-2 gap-8 text-label leading-relaxed text-on-photo/85 md:grid"
+          className={`absolute right-[5%] bottom-[9%] hidden w-[min(36rem,40vw)] rounded-md p-4 text-label leading-relaxed text-on-photo md:block md:p-5 ${HERO_GLASS}`}
         >
-          <p>{t.heroText1}</p>
-          <p>{t.heroText2}</p>
+          <div className="grid grid-cols-2 gap-8 text-pretty">
+            <p>{t.heroText1}</p>
+            <p>{t.heroText2}</p>
+          </div>
+          <a href={`#${nextId}`} className="mt-4 ml-auto flex w-fit items-center gap-2">
+            {t.heroScroll}
+            <Arrow dir="down" />
+          </a>
         </div>
-
-        {/* Scroll */}
-        <a
-          href={`#${nextId}`}
-          data-fade-on-scroll
-          className="absolute right-8 bottom-6 hidden items-center gap-2 text-label text-on-photo md:inline-flex"
-        >
-          {t.heroScroll}
-          <Arrow dir="down" />
-        </a>
       </div>
     </section>
   );

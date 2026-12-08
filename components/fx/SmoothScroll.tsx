@@ -33,7 +33,24 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
   useLayoutEffect(() => {
     setupGsap();
-    if (profile !== "full") return;
+    if (profile !== "full") {
+      // OPRAVA (Filip 2026-12-08: ~650 px prázdna plocha pod pätou na /sk).
+      // ScrollSmoother nastavuje <body style="height: …"> = výška obsahu
+      // VRÁTANE pripnutých scén (pin spacer hero pridá 0,75 výšky okna).
+      // Keď sa profil počas návštevy zníži z "full" na "lite" (meranie FPS
+      // v MotionProvider) alebo "reduced", smoother sa zruší, ale inline
+      // výška na <body> zostala → stránka bola dlhšia o starý pin.
+      // Bez smootheru <body> žiadnu vlastnú výšku mať nesmie.
+      // Zmazať nestačí raz: zrušený smoother má ešte zapísaný „scroller
+      // proxy" a najbližší prepočet ScrollTriggeru (refresh) cez neho
+      // výšku na <body> zapíše znova (overené v Chrome so spomaleným CPU).
+      // Preto ju mažeme aj po KAŽDOM prepočte, kým plynulý scroll nebeží.
+      const clearHeight = () => document.body.style.removeProperty("height");
+      ScrollTrigger.addEventListener("refresh", clearHeight);
+      clearHeight();
+      ScrollTrigger.refresh();
+      return () => ScrollTrigger.removeEventListener("refresh", clearHeight);
+    }
 
     const isDesktop = window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches;
     const smoother = ScrollSmoother.create({
