@@ -155,7 +155,8 @@ Three themes, set on `<html data-theme>` before the first paint and remembered o
 Each work can carry its own **tone**, computed from its photograph (admin, phase 4). It tints the photo's loading surface and the timeline marker for that piece and falls back to Fired Brick.
 
 ### On Photo
-- **On Photo** (`on-photo`): text over a photograph (hero, glass card, navigation over the hero) stays light in **every** theme (linen in Pôvodná, cream otherwise).
+- **On Photo** (`on-photo`): text over a photograph (hero, glass card, navigation over the hero) is light (linen in Pôvodná, cream in Tmavá and Svetlá) — **except the light hero**: in Svetlá, when a photo is chosen for it in the admin, the hero is light and the same tokens flip (see below).
+- **Light Glass** (Svetlá light hero only): Paper at 70 % with background blur, the counterpart of Dark Glass behind ink text.
 - **Dark Glass** (`glass-dark`, black 30 % with background blur): behind navigation pills, the hero card, the hero's side texts and `[Slovensko]`, and hover captions, so light text stays readable over any photograph — also a bright one like the meadow in Pôvodná (measured ≥ 4.97:1 for 95 % of the area on the bright sky, ≥ 5.1:1 everywhere behind the hero columns).
 
 ### Neutral
@@ -205,7 +206,8 @@ Full-width pages with a fluid gutter (`spacing.gutter`) and no outer max-width; 
 
 Home page scenes:
 1. **Hero:** a full-screen photograph in a softly rounded frame (`rounded.xl`, 8–12 px inset), with the navigation transparent over it. BELIWOOD spans the width; an optional **cut-out PNG** of the photo's subject (same canvas size) sits above the letters so the subject overlaps only the **bottom third** of them (depth like the JAPAN / TERRA references). The script word sits under the end of the word. Bottom-left: a glass card with `[Drevo] [Rok] [Rozmery] [Kategória]`; bottom-right: two short columns of text and "Scroll" together in **one dark-glass panel** (`rounded.md`, bottom aligned with the card); top-left `[Slovensko]` in a small glass pill.
-   - **Photo per theme** (2026-12-08): each theme can show a different photograph of a work, each with its own cut-out (chosen in the admin → Domov); Pôvodná shows the pen on a meadow (its green matches lime), Tmavá and Svetlá the pen on the desk. Switching the theme swaps photo, cut-out and card in place — no reload, no layout shift. Only the active theme's photo loads first; the others load in the background after the page has loaded, except with Save-Data or a slow connection (then on switch).
+   - **Light hero** (Svetlá, 2026-12-08): Svetlá has its own light photograph (the pen in a bright white living room). Over it the hero switches to **ink text** (`#111111`: BELIWOOD, the script word, `[Slovensko]`, the card, the bottom panel and the header with its logotype "Beli") on **Light Glass**, and the photograph is **not darkened** (the cut-out keeps full brightness). It applies only in Svetlá and only when a hero photo is chosen for it (otherwise Svetlá falls back to the dark desk photo and keeps light text). Implemented by flipping tokens (`--on-photo`, `--glass`, `--glass-nav`, `--hero-dim`, `--hero-bright`) under `[data-light-hero]` and `header[data-over-light-hero]`. On a desktop the script word moves left by 0.4 × the title size so it stays off the dark fireplace opening. The chosen Svetlá photo should be light: the flip assumes it.
+   - **Photo per theme** (2026-12-08): each theme can show a different photograph of a work, each with its own cut-out (chosen in the admin → Domov); Pôvodná shows the pen on a meadow (its green matches lime), Tmavá the pen on the desk, Svetlá the pen in a living room. Switching the theme swaps photo, cut-out and card in place — no reload, no layout shift. Only the active theme's photo loads first; the others load in the background after the page has loaded, except with Save-Data or a slow connection (then on switch).
 2. **Intro paragraph** in the headline size, revealed line by line.
 3. **Growth rings** (Filip 2026-12-07, replaces the species marquee): a log cross-section filling the screen. The BeliWood logo (Pôvodná: linen "Beli" + lime "Wood"; Tmavá: cream + brick; Svetlá: ink + brick; always on a transparent background) sits in a circle in the centre with a thin accent edge (lime / brick), fitted inside the circle with a margin, surrounded by irregular hairline rings; the species name (with `[character]` when it exists) runs around one or more rings, each ring a link to `/materialy/[druh]`. With one species its name appears on two rings (inner in foreground colour, outer muted); every further species gets its own ring. A `[Materiály]` label at the top left links to the overview. The composition is a square sized to the smaller of the free width and height, so it never overflows on a phone.
 4. **Selected work:** on desktop with full motion a pinned scene, one work per screen: title + `[wood] [year]` + pill link on the left, photo on the right, both vertically centred, a 01–05 progress list at the bottom. Elsewhere aligned photo + title pairs (desktop: title at the photo's bottom edge; mobile: photo above title).
@@ -318,9 +320,9 @@ In **full** only:
 ### Do:
 - **Do** open with a full-screen photograph and let BELIWOOD cross it, with the subject overlapping only the bottom third of the letters.
 - **Do** write metadata as `[Orech] [2025] [120 × 60 cm]`.
-- **Do** put light text over photos on dark glass, in every theme.
+- **Do** put light text over photos on dark glass; the one exception is the light hero in Svetlá (ink text on light glass, photo not darkened).
 - **Do** keep every motion effect optional and adapted to the device profile, with content visible without JavaScript.
-- **Do** check every text colour against AA (4.5:1) in all three themes, and over the brightest hero photo.
+- **Do** check every text colour against AA (4.5:1) in all three themes, over the brightest and the darkest hero photo (large type: 3:1).
 - **Do** keep giant words whole: size them to fit (`fitGiant`) instead of hyphenating.
 
 ### Don't:

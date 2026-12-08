@@ -50,7 +50,7 @@ export default function GlassCard({
   return (
     <aside
       aria-label={label}
-      className={`rounded-md border border-on-photo/15 bg-black/30 p-4 text-on-photo backdrop-blur-md md:p-5 ${
+      className={`rounded-md border border-on-photo/15 bg-glass p-4 text-on-photo backdrop-blur-md md:p-5 ${
         beside ? "md:border-line md:bg-transparent md:text-fg md:backdrop-blur-none" : ""
       } ${className}`}
       {...rest}

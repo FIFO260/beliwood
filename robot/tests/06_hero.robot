@@ -33,6 +33,17 @@ The hero cut-out sits exactly on the photo at every width
     And on a 1920 px window the cut-out covers the drawn photo exactly
     And on a 390 px window the cut-out covers the drawn photo exactly
 
+Svetlá with its own photo gets a light hero with dark text
+    [Documentation]    Since 8 Dec 2026: in Svetlá, with a hero photo chosen for it in Domov, the hero is light: ink
+    ...                text (#111111), light glass, the photo is not darkened and the header over it is ink too.
+    ...                Pôvodná stays light-on-dark.
+    Given the themes have their own hero photos
+    When a new visitor opens the home page
+    Then the hero text is light on a dark photo
+    When the visitor picks Svetlá in the theme pill
+    Then the hero text is ink on a light photo
+    And the header over the hero is ink
+
 Each theme shows its own hero photo and the choice survives a reload
     [Documentation]    Pôvodná (the default) shows the second photo; Tmavá and Svetlá share the first one with its
     ...                cut-out. Switching in the pill swaps the photo in place: no reload, the hero frame does not move.
@@ -133,6 +144,26 @@ The hero shows photo ${n}
     ${src}=    The visible hero photo
     Should Contain    ${src}    ${{ __import__("urllib.parse").parse.quote($url, safe="") }}
 
+the hero text is ${kind} on a ${tone} photo
+    # the theme change fades colours (transition-surface); wait until it has settled
+    Sleep    0.8s
+    ${m}=    Evaluate JavaScript    ${None}    () => {
+    ...      const c = (e) => getComputedStyle(e).color;
+    ...      const dim = getComputedStyle(document.querySelector("[data-hero-photo] > div[aria-hidden]")).backgroundColor;
+    ...      return { h1: c(document.querySelector("[data-hero-photo] h1")), dim };
+    ...    }
+    IF    "${kind}" == "ink"
+        Should Be Equal    ${m}[h1]    rgb(17, 17, 17)    msg=the hero title should be ink in Svetlá
+        Should Contain Any    ${m}[dim]    rgba(0, 0, 0, 0)    transparent    msg=the light hero must not be darkened
+    ELSE
+        Should Not Be Equal    ${m}[h1]    rgb(17, 17, 17)    msg=the hero title should be light
+        Should Not Contain    ${m}[dim]    rgba(0, 0, 0, 0)    msg=the dark hero is darkened
+    END
+
+the header over the hero is ink
+    ${c}=    Evaluate JavaScript    ${None}    () => getComputedStyle(document.querySelector("header")).color
+    Should Be Equal    ${c}    rgb(17, 17, 17)    msg=header over the light hero
+
 the visitor picks ${name} in the theme pill
     # a marker on window survives only if the page is NOT reloaded
     Evaluate JavaScript    ${None}    () => { window.__rfNoReload = true; }
@@ -160,7 +191,7 @@ on a ${width} px window the cut-out covers the drawn photo exactly
     New Context    viewport=${{ {"width": int($width), "height": 900} }}
     New Page    ${BASE_URL}/sk
     # the cut-out placed from the admin (not the full-size dev sample, which is object-cover)
-    Wait For Elements State    css=[data-hero-for] [data-intro-clip] img[aria-hidden]:not(.object-cover)    attached
+    Wait For Elements State    css=[data-hero-for] [data-intro-clip] img[aria-hidden]:not(.object-cover) >> nth=0    attached
     # the intro (first visit in a session) ends within ~3 s; the page forces the final state at 4.5 s
     Sleep    5s
     ${m}=    Evaluate JavaScript    ${None}

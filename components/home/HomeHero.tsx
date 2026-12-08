@@ -104,7 +104,7 @@ function cutoutStyle(work: HomeWork): React.CSSProperties | null {
  * Rozmazanie zjednotí pestré pozadie (tráva, obloha), tmavá vrstva
  * zníži jas → svetlý text má kontrast ≥ 4,5 : 1 na akejkoľvek fotke.
  */
-const HERO_GLASS = "border border-on-photo/15 bg-black/30 backdrop-blur-md";
+const HERO_GLASS = "border border-on-photo/15 bg-glass backdrop-blur-md";
 
 /**
  * Šetrenie dát: pomalé pripojenie alebo zapnuté „Šetrič dát" (Save-Data)
@@ -316,7 +316,13 @@ export default function HomeHero({
 
   return (
     // overflow-x-clip: odchádzajúce BELI / WOOD nesmú rozšíriť stránku
-    <section ref={rootRef} className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3">
+    // data-light-hero: je medzi podobami hero svetlá (tmavý text v téme Svetlá)?
+    // CSS (app/globals.css „Svetlý hero") ho použije len pri data-theme="light".
+    <section
+      ref={rootRef}
+      data-light-hero={variants.some((v) => v.light) ? "" : undefined}
+      className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3"
+    >
       {/* data-hero-photo: navigácia nad ňou prepne na svetlý text (Navbar) */}
       <div data-hero-photo className="relative h-full overflow-hidden rounded-xl [container-type:size]">
         {/* 1) fotka cez celý rám — jedna podoba na tému (Filip 2026-12-08).
@@ -347,7 +353,7 @@ export default function HomeHero({
           </div>
         ))}
         {/* 2) stmavenie — rovná vrstva, nie prechod (DESIGN.md: bez gradientov) */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/30" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--hero-dim)]" />
 
         {/* 3) obrie BELIWOOD */}
         <h1 className="pointer-events-none absolute inset-x-0 top-[calc(var(--nav-h)+16vh)] text-center text-hero font-medium text-on-photo md:top-[14%]">
@@ -372,7 +378,7 @@ export default function HomeHero({
 
         {/* 4) vyrezaný predmet NAD písmenami — rovnaký rozmer ako fotka
                a rovnaký box (object-cover), takže presne sedí. Stmavený
-               ako fotka pod vrstvou bg-black/30 (brightness 0.7), inak by
+               ako fotka pod vrstvou stmavenia (--hero-bright 0.7), inak by
                mal svetlejší okraj ako jeho okolie. */}
         {variants.map(({ themes, work }) => {
           if (!work.cutout) return null;
@@ -402,14 +408,14 @@ export default function HomeHero({
                       // lazy: výrez skrytej témy sa nestiahne (ako fotka)
                       loading="lazy"
                       fetchPriority="high"
-                      className="absolute max-w-none brightness-[0.7]"
+                      className="absolute max-w-none [filter:brightness(var(--hero-bright))]"
                       style={pos}
                     />
                   </div>
                 ) : (
                   // ukážka na vývoj: výrez má rovnaké rozmery ako fotka → presne sedí
                   // eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover)
-                  <img src={work.cutout} alt="" aria-hidden loading="lazy" className="h-full w-full object-cover brightness-[0.7]" />
+                  <img src={work.cutout} alt="" aria-hidden loading="lazy" className="h-full w-full object-cover [filter:brightness(var(--hero-bright))]" />
                 )}
               </div>
             </div>
@@ -426,7 +432,7 @@ export default function HomeHero({
         <p
           data-exit="right"
           aria-hidden
-          className="pointer-events-none absolute top-[calc(var(--nav-h)+16vh+var(--hero-size)*0.8)] left-[calc(50%+var(--hero-size)*2.32)] -translate-x-full font-script text-[calc(var(--hero-size)*0.58)] leading-none whitespace-nowrap text-on-photo md:top-[calc(14%+var(--hero-size)*0.8)]"
+          className="pointer-events-none absolute top-[calc(var(--nav-h)+16vh+var(--hero-size)*0.8)] left-[calc(50%+var(--hero-size)*2.32)] md:left-[calc(50%+var(--hero-size)*(2.32-var(--hero-script-shift,0)))] -translate-x-full font-script text-[calc(var(--hero-size)*0.58)] leading-none whitespace-nowrap text-on-photo md:top-[calc(14%+var(--hero-size)*0.8)]"
         >
           <span data-script className="inline-block px-[0.1em]">
             {t.heroScript}
