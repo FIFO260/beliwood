@@ -10,7 +10,7 @@
 // ============================================================
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import AdminThumb from "./AdminThumb";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
@@ -103,7 +103,7 @@ export default function WorksList({ works }: { works: WorkRow[] }) {
             <li key={w.id}>
               <Link href={`/admin/diela/${w.id}`} className="flex min-h-20 items-center gap-4 py-3 transition-surface hover:bg-surface/60">
                 <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-sm bg-surface">
-                  {w.cover && <Image src={w.cover} alt="" fill sizes="56px" className="object-cover" />}
+                  {w.cover && <AdminThumb src={w.cover} sizes="56px" className="object-cover" />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate ${w.name ? "" : "text-muted"}`}>{w.name || t.works.untitled}</span>

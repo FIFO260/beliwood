@@ -104,7 +104,10 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
       // ešte siaha pod jej spodný okraj. Meriame skutočnú polohu —
       // funguje aj s plynulým scrollom a s menšou fotkou na mobile.
       const hero = document.querySelector("[data-hero-photo]");
-      const over = !!hero && hero.getBoundingClientRect().bottom > 90;
+      // aj fotka, ktorá začína POD lištou (detail diela na výšku na počítači),
+      // nie je „pod navigáciou" — svetlý text by tam na ploche stránky nebolo vidno
+      const heroRect = hero?.getBoundingClientRect();
+      const over = !!heroRect && heroRect.bottom > 90 && heroRect.top < 72;
       setOverPhoto(over);
       setOverLightHero(over && !!hero?.closest("[data-light-hero]"));
       lastY = y;

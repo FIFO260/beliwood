@@ -129,11 +129,20 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
         {/* Tvar rámu určuje fotka (lib/photoFrame.ts): na výšku → rám na
             výšku (najviac 85svh) a karta VEDĽA nej na počítači; na šírku →
             široký rám cez celú obrazovku a sklenená karta na fotke. */}
-        <section className="p-2 md:p-3">
+        {/* NA VÝŠKU na počítači (Filip 2026-12-08): obsah začína POD
+            fixnou lištou (--nav-h + medzera), aby pilulky neprekrývali fotku
+            ani nadpis; vľavo fotka (najviac 85svh a vždy celá pod lištou,
+            pri dlhom texte sa drží na mieste), vpravo veľký názov, údaje,
+            popis a odkazy zvislo vycentrované voči fotke. */}
+        <section
+          className={
+            portrait ? "p-2 md:px-gutter md:pt-[calc(var(--nav-h)+1rem)] md:pb-10" : "p-2 md:p-3"
+          }
+        >
           <div
             className={
               portrait
-                ? "relative md:flex md:items-end md:gap-[var(--gutter)]"
+                ? "relative [--portrait-h:min(85svh,calc(100svh-var(--nav-h)-3rem))] md:flex md:items-start md:justify-center md:gap-[calc(var(--gutter)*3)]"
                 : "relative"
             }
           >
@@ -143,7 +152,7 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
               style={portrait ? { aspectRatio: `${firstRatio}` } : undefined}
               className={
                 portrait
-                  ? "relative w-full shrink-0 overflow-hidden rounded-xl md:h-[85svh] md:w-auto"
+                  ? "relative w-full shrink-0 overflow-hidden rounded-xl md:sticky md:top-[calc(var(--nav-h)+1rem)] md:h-[var(--portrait-h)] md:w-auto"
                   : "relative aspect-[4/5] overflow-hidden rounded-xl md:aspect-auto md:h-[calc(100svh-1.5rem)] md:min-h-[560px]"
               }
             >
@@ -175,32 +184,64 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
               )}
             </div>
             {portrait && (
-              <GlassCard
-                beside
-                data-work-enter
-                titleAs="h1"
-                label={t.cardLabel}
-                title={work.name}
-                titleLang={work.nameLang !== lang ? work.nameLang : undefined}
-                sampleLabel={work.sample ? dict.scenes.sample : undefined}
-                rows={rows}
-                soonLabel={dict.ui.soon}
-                // telefón: sklo na spodku fotky; počítač: stĺpec vedľa fotky
-                className="absolute inset-x-3 bottom-3 md:static md:w-[min(26rem,100%)] md:self-end"
-              />
+              // telefón: wrapper je „contents" → karta je sklo na spodku fotky;
+              // počítač: stĺpec vedľa fotky, zvislo na stred jej výšky
+              <div className="contents md:flex md:min-h-[var(--portrait-h)] md:min-w-0 md:max-w-[44rem] md:flex-1 md:flex-col md:justify-center">
+                <GlassCard
+                  beside
+                  data-work-enter
+                  titleAs="h1"
+                  label={t.cardLabel}
+                  title={work.name}
+                  titleLang={work.nameLang !== lang ? work.nameLang : undefined}
+                  sampleLabel={work.sample ? dict.scenes.sample : undefined}
+                  rows={rows}
+                  soonLabel={dict.ui.soon}
+                  className="absolute inset-x-3 bottom-3 md:static md:w-full"
+                >
+                  {/* popis a odkazy len na počítači; na telefóne ostáva popis
+                      v sekcii pod fotkou (karta na fotke má len údaje) */}
+                  <div className="hidden md:block">
+                    {work.description && (
+                      <p
+                        lang={work.descriptionLang !== lang ? work.descriptionLang : undefined}
+                        className="mt-10 max-w-[56ch] text-body"
+                      >
+                        {work.description}
+                      </p>
+                    )}
+                    <div className="mt-10 flex flex-wrap items-center gap-3">
+                      <BackLink href={`/${lang}/portfolio`} label={t.back} />
+                      {next && (
+                        <Link
+                          href={`/${lang}/portfolio/${next.id}`}
+                          className="inline-flex h-fit w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label text-fg transition-surface hover:border-fg"
+                        >
+                          {t.next}
+                          <Arrow />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </GlassCard>
+              </div>
             )}
           </div>
         </section>
 
         {/* ── 2) text + ďalšie fotky ──────────────────────────── */}
-        <section className="px-gutter pt-16 md:pt-24">
+        <section className={`px-gutter pt-16 ${portrait ? "md:pt-8" : "md:pt-24"}`}>
           <div className="grid gap-8 md:grid-cols-12">
-            <BackLink href={`/${lang}/portfolio`} label={t.back} className="md:col-span-3" />
+            <BackLink
+              href={`/${lang}/portfolio`}
+              label={t.back}
+              className={portrait ? "md:hidden" : "md:col-span-3"}
+            />
             {work.description && (
               <p
                 data-work-enter
                 lang={work.descriptionLang !== lang ? work.descriptionLang : undefined}
-                className="max-w-[60ch] text-lead md:col-span-7 md:col-start-5"
+                className={`max-w-[60ch] text-lead md:col-span-7 md:col-start-5 ${portrait ? "md:hidden" : ""}`}
               >
                 {work.description}
               </p>

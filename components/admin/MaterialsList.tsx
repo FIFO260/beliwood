@@ -8,7 +8,7 @@
 // ============================================================
 
 import { useState } from "react";
-import Image from "next/image";
+import AdminThumb from "./AdminThumb";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
@@ -65,7 +65,7 @@ export default function MaterialsList({ materials }: { materials: MaterialRow[] 
             <li key={m.id}>
               <Link href={`/admin/materialy/${m.id}`} className="flex min-h-20 items-center gap-4 py-3 transition-surface hover:bg-surface/60">
                 <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-sm bg-surface">
-                  {m.cover && <Image src={m.cover} alt="" fill sizes="56px" className="object-cover" />}
+                  {m.cover && <AdminThumb src={m.cover} sizes="56px" className="object-cover" />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{m.name}</span>

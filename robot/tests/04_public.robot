@@ -67,7 +67,70 @@ The mobile menu is an opaque full-screen panel and locks the page
     light
 
 
+A work's title is never hidden behind the header on a big screen
+    [Documentation]    Regression (8 Dec 2026): on a work whose first photo is portrait, the fixed header pills sat over
+    ...                the photo and the title. Every published work, at 1440 and 1920 px: the point in the middle of
+    ...                the title belongs to the title itself, not to the header or anything else on top of it.
+    [Template]    The title of every work is clear of the header at ${width} × ${height} px
+    1440    900
+    1920    1080
+
+A photo that fails to load shows no empty box and no "coming soon" label
+    [Documentation]    A missing file (404) used to leave the bare tone-coloured box and a broken-image icon. Now the
+    ...                stored blur (or the tone colour) stays, with no [čoskoro] label — a missing photo is not
+    ...                "coming soon" — and the screen reader still gets the alt text. The failure is forced in the
+    ...                page: the hero photo is pointed at an address that answers 404 (a work whose own first photo is
+    ...                already missing is skipped — it shows the fallback from the start).
+    New Context    viewport=${VIEWPORT}
+    ${ids}=    The ids of the published works
+    ${tried}=    Set Variable    ${0}
+    FOR    ${id}    IN    @{ids}
+        New Page    ${BASE_URL}/sk/portfolio/${id}
+        Wait For Load State    networkidle
+        ${loads}=    Evaluate JavaScript    ${None}
+        ...    () => { const i = document.querySelector("[data-hero-photo] img[data-nimg]"); return !!i && i.complete && i.naturalWidth > 0; }
+        IF    not ${loads}    CONTINUE
+        ${tried}=    Set Variable    ${1}
+        Evaluate JavaScript    ${None}
+        ...    () => { const i = document.querySelector("[data-hero-photo] img[data-nimg]"); i.removeAttribute("srcset"); i.src = "/_next/image?url=%2Fuploads%2Fnie-je-takyto-subor.jpg&w=640&q=75"; }
+        Wait For Elements State    css=[data-hero-photo] [data-photo-missing]    attached
+        ${state}=    Evaluate JavaScript    ${None}
+        ...    () => { const m = document.querySelector("[data-hero-photo] [data-photo-missing]"); const fig = m.closest("figure"); return { label: m.getAttribute("aria-label"), text: fig.innerText, brokenImg: !!fig.querySelector("img[data-nimg]") }; }
+        Should Not Contain    ${state}[text]    čoskoro    msg=a missing photo must not say "coming soon"
+        Should Not Be Empty    ${state}[label]    msg=the missing photo has no alt text for a screen reader
+        Should Not Be True    ${state}[brokenImg]    msg=the broken <img> is still on the page
+        BREAK
+    END
+    Should Be Equal As Integers    ${tried}    1    msg=no work with a loading first photo to try this on
+    [Teardown]    Close Context
+
+
 *** Keywords ***
+The ids of the published works
+    ${html}=    The HTML of    /sk/portfolio
+    ${ids}=    Evaluate    sorted(set(__import__("re").findall(r"/sk/portfolio/(\\d+)", $html)))
+    Should Not Be Empty    ${ids}    msg=no published work on /sk/portfolio
+    RETURN    ${ids}
+
+The title of every work is clear of the header at ${width} × ${height} px
+    ${ids}=    The ids of the published works
+    New Context    viewport=${{ {"width": ${width}, "height": ${height}} }}
+    FOR    ${id}    IN    @{ids}
+        New Page    ${BASE_URL}/sk/portfolio/${id}
+        Wait For Elements State    css=h1 >> nth=0    visible
+        Wait For Load State    networkidle
+        Sleep    1.5s    # the card and texts arrive quietly (WorkMotion)
+        ${r}=    Evaluate JavaScript    ${None}
+        ...    () => { const h = document.querySelector("h1").getBoundingClientRect(); const top = document.elementFromPoint(h.x + 6, h.y + h.height / 2); const hero = document.querySelector("[data-hero-photo]").getBoundingClientRect(); const bar = document.querySelector("header").getBoundingClientRect(); return { onTop: !!top?.closest("h1"), y: Math.round(h.y), by: top ? top.tagName + "." + String(top.className).slice(0, 40) : null, portrait: hero.height > hero.width, heroTop: Math.round(hero.top), barBottom: Math.round(bar.bottom) }; }
+        Should Be True    ${r}[onTop]    msg=work ${id} at ${width}×${height}: the title is covered by ${r}[by] (h1 at y=${r}[y])
+        # a portrait photo starts BELOW the header pills, not under them (landscape fills the screen on purpose)
+        IF    ${r}[portrait]
+            Should Be True    ${r}[heroTop] >= ${r}[barBottom]    msg=work ${id} at ${width}×${height}: the portrait photo starts at y=${r}[heroTop], under the header (bottom ${r}[barBottom])
+        END
+        Close Page
+    END
+    [Teardown]    Close Context
+
 The page ${path} shows a heading to a visitor
     New Context    viewport=${VIEWPORT}
     New Page    ${BASE_URL}${path}

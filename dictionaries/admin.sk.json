@@ -135,6 +135,7 @@
     "limit": "Dielo už má najviac 20 fotiek.",
     "limitSome": "Pridá sa len {n} fotiek — limit je 20.",
     "cover": "Hlavná fotka",
+    "missing": "súbor chýba",
     "makeCover": "Nastaviť ako hlavnú",
     "up": "Posunúť dopredu",
     "down": "Posunúť dozadu",

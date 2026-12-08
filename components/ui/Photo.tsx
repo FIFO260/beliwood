@@ -15,7 +15,7 @@
 // Do `children` sa dá vložiť prekrytie (napr. štítok).
 // ============================================================
 
-import Image from "next/image";
+import PhotoImage from "@/components/ui/PhotoImage";
 import { FRAME_BACKGROUND, frameRatios, resolveFrame, usesPhotoShape, type FrameBackground, type PlaceId } from "@/lib/photoFrame";
 import type { PhotoFrameMeta } from "@/lib/works";
 
@@ -140,9 +140,10 @@ export default function Photo({
         />
       )}
       {src ? (
-        <Image
+        <PhotoImage
           src={src}
           alt={alt}
+          blur={frame?.blur ?? null}
           fill
           sizes={sizes}
           priority={priority}
