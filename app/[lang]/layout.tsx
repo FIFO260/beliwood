@@ -32,6 +32,7 @@ import CartPanel from "@/components/Cart";
 import SmoothScroll from "@/components/fx/SmoothScroll";
 import MotionProvider from "@/components/fx/MotionProvider";
 import DevLinkCheck from "@/components/DevLinkCheck";
+import DevMenuDebug from "@/components/DevMenuDebug";
 import InlineScript from "@/components/InlineScript";
 import { HEAD_SCRIPT } from "@/lib/motion";
 import { SITE_URL } from "@/lib/seo";
@@ -110,6 +111,8 @@ export default async function LangLayout({
           </SmoothScroll>
           {/* LEN vývoj: varovanie v konzole, ak by boli odkazy v tmavej téme čierne */}
           {process.env.NODE_ENV === "development" && <DevLinkCheck />}
+          {/* LEN vývoj: štítok vľavo dole so stavom mobilného menu (ladenie na iPhone) */}
+          {process.env.NODE_ENV === "development" && <DevMenuDebug />}
         </MotionProvider>
       </body>
     </html>

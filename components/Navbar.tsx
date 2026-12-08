@@ -189,25 +189,72 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     const body = document.body;
     const smoother = getSmoother();
     const y = window.scrollY;
-    const prevHtml = html.style.overflow;
-    const prevBody = body.getAttribute("style");
-    html.style.overflow = "hidden";
-    if (smoother) {
-      smoother.paused(true);
-    } else {
-      body.style.position = "fixed";
-      body.style.top = `-${y}px`;
-      body.style.left = "0";
-      body.style.right = "0";
-      body.style.width = "100%";
-    }
+    // Meníme len tieto vlastnosti a pri zatvorení vrátime PRESNE ich
+    // pôvodné hodnoty (nie celý atribút style — ScrollSmoother si na <body>
+    // drží vlastnú výšku a tú nesmieme prepísať starou kópiou).
+    const set = (el: HTMLElement, props: Record<string, string>) => {
+      const prev: Record<string, string> = {};
+      for (const [k, v] of Object.entries(props)) {
+        prev[k] = el.style.getPropertyValue(k);
+        el.style.setProperty(k, v);
+      }
+      return () => {
+        for (const [k, v] of Object.entries(prev)) {
+          if (v) el.style.setProperty(k, v);
+          else el.style.removeProperty(k);
+        }
+      };
+    };
+    const restoreHtml = set(html, {
+      overflow: "hidden",
+      // bez „gumového" dobehu okna (iOS Safari 16+): pri ťahaní mimo panelu
+      // by sa inak hýbala celá stránka a pôsobilo to, že sa posúva
+      "overscroll-behavior": "none",
+    });
+    const restoreBody = set(
+      body,
+      smoother
+        ? { "overscroll-behavior": "none" }
+        : { "overscroll-behavior": "none", position: "fixed", top: `-${y}px`, left: "0", right: "0", width: "100%" },
+    );
+    if (smoother) smoother.paused(true);
+    // ZÁMOK DOTYKOV (Filip 2026-12-08, skutočný iPhone): samotné pripnutie
+    // <body> iOS Safari nemusí stačiť. Každý pohyb prsta (touchmove) mimo
+    // posúvateľného panelu sa zruší; vo vnútri panelu sa povolí, len kým sa
+    // panel naozaj môže posunúť tým smerom — na jeho hornom/dolnom okraji
+    // by sa ťah inak „prelial" na stránku (scroll chaining).
+    // { passive: false } je nutné, inak prehliadač preventDefault ignoruje.
+    let startY = 0;
+    const onTouchStart = (e: TouchEvent) => {
+      startY = e.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 1) return; // priblíženie dvoma prstami nechať
+      const panel = document.getElementById("mobile-menu");
+      const target = e.target as Node | null;
+      if (!panel || !target || !panel.contains(target)) {
+        e.preventDefault();
+        return;
+      }
+      const dy = (e.touches[0]?.clientY ?? 0) - startY; // > 0 = ťah nadol (scroll hore)
+      const atTop = panel.scrollTop <= 0;
+      const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+      const cannotScroll = panel.scrollHeight <= panel.clientHeight;
+      if (cannotScroll || (dy > 0 && atTop) || (dy < 0 && atBottom)) e.preventDefault();
+    };
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
+    (window as Window & { __menuTouchLock?: boolean }).__menuTouchLock = true;
+
     return () => {
-      html.style.overflow = prevHtml;
+      document.removeEventListener("touchstart", onTouchStart);
+      document.removeEventListener("touchmove", onTouchMove);
+      (window as Window & { __menuTouchLock?: boolean }).__menuTouchLock = false;
+      restoreHtml();
+      restoreBody();
       if (smoother) {
         smoother.paused(false);
       } else {
-        if (prevBody === null) body.removeAttribute("style");
-        else body.setAttribute("style", prevBody);
         window.scrollTo({ top: y, behavior: "instant" });
       }
     };
@@ -246,7 +293,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
       onClick={(e) => {
         if ((e.target as Element).closest("a")) closeMenu();
       }}
-      className="fixed inset-0 z-[55] flex h-dvh [transform:translateZ(0)] flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8 lg:hidden"
+      className="fixed inset-0 z-[55] flex h-dvh [transform:translateZ(0)] touch-pan-y flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8 lg:hidden"
     >
       <ul className="flex flex-col items-start gap-3">
         <li>
