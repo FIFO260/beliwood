@@ -14,7 +14,7 @@ colors:
   brick-light: "#C47A45"
   brick-deep: "#8A4A20"
   on-photo: "#F1ECE8"
-  glass-dark: "rgb(0 0 0 / 0.45)"
+  glass-dark: "rgb(0 0 0 / 0.30)"
   original-ink: "#0D1321"
   original-surface: "#141B2C"
   linen: "#FFEDDF"
@@ -156,7 +156,7 @@ Each work can carry its own **tone**, computed from its photograph (admin, phase
 
 ### On Photo
 - **On Photo** (`on-photo`): text over a photograph (hero, glass card, navigation over the hero) stays light in **every** theme (linen in Pôvodná, cream otherwise).
-- **Dark Glass** (`glass-dark`, black with background blur): behind navigation pills, the hero card, the hero's side texts and `[Slovensko]`, and hover captions, so light text stays readable over any photograph — also a bright one like the meadow in Pôvodná (measured ≥ 4.97:1 for 95 % of the area on the bright sky, ≥ 5.1:1 everywhere behind the hero columns).
+- **Dark Glass** (`glass-dark`, black 30 % with background blur): behind navigation pills, the hero card, the hero's side texts and `[Slovensko]`, and hover captions, so light text stays readable over any photograph — also a bright one like the meadow in Pôvodná (measured ≥ 4.97:1 for 95 % of the area on the bright sky, ≥ 5.1:1 everywhere behind the hero columns).
 
 ### Neutral
 - **Workshop Night** (`night`): dark theme background.
