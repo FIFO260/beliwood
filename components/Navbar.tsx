@@ -25,6 +25,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
 import { SALES_ENABLED } from "@/lib/features";
+import { getSmoother } from "@/components/fx/SmoothScroll";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { MotionToggle, ThemeToggle } from "@/components/nav/Toggles";
 import Logotype from "@/components/ui/Logotype";
@@ -65,6 +66,9 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   // …a je to SVETLÝ hero (tmavý text v téme Svetlá, globals.css „Svetlý hero")?
   const [overLightHero, setOverLightHero] = useState(false);
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  // je mobilné menu otvorené? (z udalosti „toggle" na <details>; menu funguje
+  // aj bez JS, tento stav len pridáva zámok scrollu a ochranu hlavičky)
+  const [menuOpen, setMenuOpen] = useState(false);
   // košík je vypnutý (lib/features.ts); hook voláme vždy kvôli pravidlám Reactu
   const { count, openCart } = useCartStore();
 
@@ -105,9 +109,13 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  // ── mobilné menu: zavrieť pri navigácii a klávesom Esc ───────
-  useEffect(() => {
+  // ── mobilné menu: zavrieť pri navigácii, klávese Esc, kliknutí na odkaz,
+  //    návrate späť a zväčšení okna ────────────────────────────────────
+  const closeMenu = () => {
     if (detailsRef.current) detailsRef.current.open = false;
+  };
+  useEffect(() => {
+    closeMenu();
   }, [pathname]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -116,9 +124,66 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
         detailsRef.current.querySelector("summary")?.focus();
       }
     };
+    // Späť (popstate) a návrat zo „zálohy stránok" prehliadača (pageshow
+    // s persisted — iPhone Safari vráti stránku aj s otvoreným menu a
+    // zamknutým scrollom) menu zavrú.
+    const onBack = () => closeMenu();
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) closeMenu();
+    };
+    // od 1024 px sa menu nezobrazuje → otvorené by držalo zámok scrollu
+    // neviditeľne (otočenie telefónu, zmena okna)
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onMq = () => mq.matches && closeMenu();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("popstate", onBack);
+    window.addEventListener("pageshow", onShow);
+    mq.addEventListener("change", onMq);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onBack);
+      window.removeEventListener("pageshow", onShow);
+      mq.removeEventListener("change", onMq);
+    };
   }, []);
+
+  // ── ZÁMOK SCROLLU stránky, kým je menu otvorené (Filip 2026-12-08:
+  //    na iPhone Safari bola stránka za menu vidno a dala sa posúvať) ──
+  // iOS Safari ignoruje samotné `overflow: hidden` na <body> (staršie
+  // verzie) → <body> sa PRIPEVNÍ (position: fixed) s posunom top = −scrollY,
+  // takže stránka vizuálne ostane na mieste; po zatvorení sa polohy vrátia
+  // a scroll sa obnoví presne na pôvodné miesto (bez skoku). Pri plynulom
+  // scrolle (ScrollSmoother, úzke okno s myšou) sa body neprichytáva —
+  // smoother si drží vlastnú výšku — ale sa pozastaví.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const smoother = getSmoother();
+    const y = window.scrollY;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.getAttribute("style");
+    html.style.overflow = "hidden";
+    if (smoother) {
+      smoother.paused(true);
+    } else {
+      body.style.position = "fixed";
+      body.style.top = `-${y}px`;
+      body.style.left = "0";
+      body.style.right = "0";
+      body.style.width = "100%";
+    }
+    return () => {
+      html.style.overflow = prevHtml;
+      if (smoother) {
+        smoother.paused(false);
+      } else {
+        if (prevBody === null) body.removeAttribute("style");
+        else body.setAttribute("style", prevBody);
+        window.scrollTo({ top: y, behavior: "instant" });
+      }
+    };
+  }, [menuOpen]);
 
   // Pilulka = matné sklo, aby bola čitateľná nad AKOUKOĽVEK fotkou:
   //  - nad fotkou: tmavé priesvitné sklo + svetlý text (--on-photo);
@@ -140,7 +205,9 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     <header
       data-over-light-hero={overLightHero ? "" : undefined}
       className={`fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out-expo ${
-        hidden ? "-translate-y-full" : "translate-none"
+        // otvorené menu hlavičku NIKDY neschová: menu je jej potomok, odsunutá
+        // hlavička by so sebou odniesla aj menu a odkryla stránku
+        hidden && !menuOpen ? "-translate-y-full" : "translate-none"
       } ${overPhoto ? "text-on-photo" : "text-fg"}`}
     >
       <nav
@@ -194,7 +261,11 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
         </div>
 
         {/* ── mobil / tablet: pilulka „Menu" → menu cez celú obrazovku ── */}
-        <details ref={detailsRef} className="group lg:hidden">
+        <details
+          ref={detailsRef}
+          onToggle={(e) => setMenuOpen(e.currentTarget.open)}
+          className="group lg:hidden"
+        >
           <summary
             className={`relative z-50 flex cursor-pointer list-none items-center gap-2 ${pill} ${pillIdle} group-open:text-fg [&::-webkit-details-marker]:hidden`}
           >
@@ -205,7 +276,17 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
               <span className="absolute inset-x-0 bottom-0 h-px bg-current transition-transform duration-300 group-open:-translate-y-[3px] group-open:-rotate-45" />
             </span>
           </summary>
-          <div className="fixed inset-0 z-40 flex flex-col justify-between bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8">
+          {/* NEPRIEHĽADNÝ panel cez celú obrazovku (bg-canvas = farba pozadia
+              témy, žiadne sklo): h-dvh sleduje skutočnú výšku okna aj pri
+              zbaľovaní lišty Safari; overflow-y-auto + overscroll-contain —
+              na nízkom okne sa posúva len panel, nie stránka za ním.
+              Klik na odkaz (aj na tú istú stránku) menu zavrie. */}
+          <div
+            onClick={(e) => {
+              if ((e.target as Element).closest("a")) closeMenu();
+            }}
+            className="fixed inset-x-0 top-0 z-40 flex h-dvh flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8"
+          >
             <ul className="flex flex-col items-start gap-3">
               <li>
                 <Link href={`/${lang}`} className="inline-block rounded-full border border-line px-6 py-3 text-headline">
