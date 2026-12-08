@@ -58,3 +58,11 @@ class fixture:  # noqa: N801
 
     def end_all_sessions_of_the_test_account(self) -> int:
         return run_fixture("end-sessions")["ended"]
+
+    def the_counted_views(self, path: str = "") -> int:
+        """Súčet zobrazení v page_stats_daily (celkom, alebo pre jednu cestu). Len číta."""
+        return int(run_fixture("stat-views", *([path] if path else []))["views"])
+
+    def an_unpublished_work_id(self) -> int | None:
+        """ID nezverejneného diela v dev DB, alebo None, ak žiadne nie je."""
+        return run_fixture("unpublished-work")["id"]

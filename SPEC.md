@@ -92,7 +92,7 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 - **Štatistiky návštev** (nová záložka):
   - Počet návštev za deň/týždeň/mesiac (graf v čase + súčty).
   - Najnavštevovanejšie stránky a diela (top N).
-  - (Nie je požadované zariadenie, krajina, referrer — nepridávať bez schválenia.)
+  - Podiel jazykov a hrubého typu zariadenia (mobil/tablet/počítač) — schválené 2026-12-08. Žiadni „unikátni návštevníci", krajina ani referrer — nepridávať bez schválenia.
 - Objednávky: záložka zmizne; tabuľka `orders` ostáva v DB len na čítanie/export, API vypnuté.
 - **Prihlásenie (fáza 4, Filip 2026-12-02):** **dva účty** (Filip, Matej) — meno + heslo (scrypt), účty vytvára Filip lokálne skriptom `npm run admin:user`, pri prvom prihlásení povinná zmena hesla (min. 12 znakov). Session uložená v DB (náhodný token, v DB len SHA-256), platnosť **30 dní posuvne**, odhlásenie, „Odhlásiť všade", rate limit (10 pokusov / 15 min na IP aj meno) v DB, bezpečné cookie (`httpOnly`, `sameSite=strict`, `secure`, v produkcii `__Host-`), kontrola `Origin` pri zápisoch. História zmien 90 dní. Starý spoločný `ADMIN_PASSWORD` login bol prechodne povolený a 2026-12-06 odstránený (nový login overený na produkcii pre oba účty).
 - **Admin pre mobil (Matej, Android):** spodná lišta Diela / Materiály / Domov / Účet; nové dielo „najprv fotky" (viac fotiek naraz, 3 paralelne, priebeh a opakovanie pre každú, max 20), koncept → zverejniť → archív → natrvalo zmazať len z archívu; tón z palety hlavnej fotky; výrez pre hero (priehľadné PNG, poloha ťahaním/pinchom v % fotky).
@@ -102,12 +102,16 @@ Stav: 2026-11-29. Autor: Filip (SK komunikácia, kód a UI texty podľa jazyka).
 
 ## 8. Návštevnosť — návrh dát
 
-- Nová tabuľka `page_views` (Drizzle): `id`, `created_at`, `path` (normalizovaná bez jazyka), `lang`, `visitor_hash` (denný hash), `work_id` (nullable, pre detail diela).
-- `visitor_hash` = `SHA-256(IP + User-Agent + denná soľ + tajný kľúč)`; IP ani UA sa **neukladajú**; soľ sa mení každý deň (nie je možné sledovať človeka naprieč dňami). Bez cookies a bez `localStorage` → cookie lišta netreba.
-- Zber cez ľahký endpoint (`POST /api/track` z klienta po načítaní, alebo server-side v `proxy.ts`) s ignorovaním botov, prefetch požiadaviek a `/admin`; rate limit.
-- Admin agreguje cez SQL (`date_trunc`, `count(distinct visitor_hash)`). „Návštevník" = unikátny hash za deň, „zobrazenia" = všetky riadky.
-- Retencia: surové riadky max 13 mesiacov, potom zmazať/agregovať (cron alebo pri zápise).
-- Právne: popísať v `/ochrana-udajov` (anonymné štatistiky, bez cookies, oprávnený záujem).
+**Právne rozhodnutie (Filip, 2026-12-08), nahrádza pôvodný návrh s `page_views` a `visitor_hash`:** neukladá sa **žiaden identifikátor návštevníka** — ani denný hash z IP/User-Agent, ani odtlačok prehliadača. Počítajú sa len zobrazenia stránok.
+
+- Tabuľka `page_stats_daily` (Drizzle, migrácia `0004_page_stats`): `day` (deň v čase Europe/Bratislava), `path` (bez jazyka), `lang`, `device` (`mobile`/`tablet`/`desktop`), `work_id` (nullable, pre detail diela), `views`. Primárny kľúč `(day, path, lang, device)`. Žiadne surové riadky; každé zobrazenie = upsert `views + 1`.
+- Typ zariadenia sa odvodí z User-Agent na serveri; UA ani IP sa **neukladajú**. Žiadne cookies ani `localStorage` pre štatistiky → cookie lišta netreba. Metrika „unikátni návštevníci" **neexistuje**, len zobrazenia.
+- Zber: `POST /api/track` z klienta (`components/StatsBeacon.tsx`, `sendBeacon` po načítaní a pri prechode na inú stránku). Server vždy odpovie 204. Ignoruje: roboty, iný pôvod (`Origin`/`Sec-Fetch-Site`), prihláseného admina, cesty mimo zoznamu verejných stránok, nezverejnené diela. Zapisuje sa len v produkcii (`VERCEL_ENV=production`); lokálne len s `STATS_DEV=1` (do dev databázy).
+- Ochrana pred zneužitím: limit 60 zobrazení / 10 min na IP **len v pamäti servera** (`lib/rateLimit.ts`), IP sa nikam nezapisuje.
+- Vlastné návštevy: admin sa nepočíta; prepínač „Nepočítať moje návštevy na tomto zariadení" v Účte (príznak `bw-no-stats` v `localStorage` len na zariadení admina, nikdy sa neposiela).
+- Admin `/admin/statistiky`: súčty (dnes / 7 d / 30 d / 12 mes.), graf v čase, top 10 stránok a diel, podiel jazykov a zariadení; obdobie `?obdobie=7d|30d|12m`.
+- Retencia: súhrny 13 mesiacov, staršie sa mažú pri otvorení stránky štatistík (`pruneStats`).
+- Právne: popísané v `/ochrana-udajov` (4 jazyky): anonymné štatistiky, bez cookies, IP len v pamäti na pár minút, oprávnený záujem.
 
 ## 9. Bezpečnosť a kvalita (chyby k oprave)
 
@@ -170,7 +174,7 @@ Filip je fyzická osoba bez živnosti a IČO; web je nekomerčné hobby portfól
 **GDPR / ochrana údajov** (`/ochrana-udajov`, 4 jazyky)
 - Prevádzkovateľ: Filip Kočiš, fyzická osoba, info@beliwood.sk (prevádzkuje web; autorom diel je Matej).
 - **Matej je na webe uvedený menom (a neskôr fotkou) → treba jeho súhlas** so zverejnením mena, fotky a textu „O mne"; ideálne písomne (stačí e-mail). Texty o ňom len od neho.
-- Uviesť len spracúvania, ktoré **naozaj** prebiehajú: e-mailová komunikácia (ak niekto napíše), anonymné štatistiky návštev (fáza 5: bez cookies, IP sa neukladá, len denný hash), technické logy hostingu, prihlásenie do adminu (Filip a Matej: meno účtu, hash hesla, zoznam prihlásení, hash IP pre limit pokusov, história zmien 90 dní).
+- Uviesť len spracúvania, ktoré **naozaj** prebiehajú: e-mailová komunikácia (ak niekto napíše), anonymné štatistiky zobrazení (fáza 5: bez cookies, IP a UA sa neukladajú, žiaden identifikátor návštevníka, len súhrnné počty; IP len v pamäti servera na pár minút pre limit zneužitia), technické logy hostingu, prihlásenie do adminu (Filip a Matej: meno účtu, hash hesla, zoznam prihlásení, hash IP pre limit pokusov, história zmien 90 dní).
 - Právny základ, doba uchovávania, práva dotknutej osoby, ÚOOÚ SR, sprostredkovatelia, ktorí sa reálne používajú (Vercel, Neon; Resend len ak sa ešte používa) a prenos mimo EÚ.
 - **Cookies:** len nevyhnutné (admin session). Žiadne analytické/marketingové cookies → cookie lišta netreba. Ak by pribudli, najprv súhlas.
 - **Žiadne požiadavky na tretie strany s IP návštevníka bez dôvodu:** fonty hostovať lokálne (`next/font`), žiadne Google Fonts CDN, žiadne embedy (YouTube, mapy, sociálne siete) bez súhlasu.

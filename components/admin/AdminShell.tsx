@@ -15,12 +15,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
-import { IconAccount, IconHome, IconMaterials, IconWorks } from "./icons";
+import { IconAccount, IconHome, IconMaterials, IconStats, IconWorks } from "./icons";
 
 const ITEMS = [
   { href: "/admin/diela", label: t.nav.works, Icon: IconWorks },
   { href: "/admin/materialy", label: t.nav.materials, Icon: IconMaterials },
   { href: "/admin/domov", label: t.nav.home, Icon: IconHome },
+  { href: "/admin/statistiky", label: t.nav.stats, Icon: IconStats },
   { href: "/admin/ucet", label: t.nav.account, Icon: IconAccount },
 ];
 
@@ -33,7 +34,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:pb-0"
       >
         <p className="hidden px-6 pt-7 pb-8 text-ui-sm font-medium tracking-wide md:block">{t.brand}</p>
-        <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-1 md:px-3">
+        <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1 md:px-3">
           {ITEMS.map(({ href, label, Icon }) => {
             const active = pathname.startsWith(href);
             return (

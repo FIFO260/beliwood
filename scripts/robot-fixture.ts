@@ -18,6 +18,10 @@
 //   share-photo <z> <do>     – skopíruje riadok prvej fotky diela <z> do
 //                              diela <do> (ten istý súbor v dvoch dielach;
 //                              LEN medzi dielami s názvom „RF …")
+//   stat-views [cesta]       – súčet zobrazení v page_stats_daily (celkom,
+//                              alebo len pre jednu cestu); LEN ČÍTA
+//   unpublished-work         – ID nejakého nezverejneného diela (alebo null);
+//                              LEN ČÍTA (test, že koncept sa nepočíta)
 // Výstup: jeden riadok JSON. Nikdy nevypisuje heslá ani adresu DB.
 //
 // POISTKY (Filip 2026-12-06) — pred AKÝMKOĽVEK príkazom:
@@ -195,6 +199,24 @@ async function main() {
         sortOrder: 0,
       });
       return { ok: true, url: photo.url };
+    }
+
+    case "stat-views": {
+      // fáza 5: LEN číta súhrnné počty (nič nemení)
+      const where = args[0] ? sql`where path = ${args[0]}` : sql``;
+      const rows = await db.execute<{ n: number }>(
+        sql`select coalesce(sum(views), 0)::int as n from page_stats_daily ${where}`,
+      );
+      return { ok: true, views: Number(rows[0]?.n ?? 0) };
+    }
+
+    case "unpublished-work": {
+      const [w] = await db
+        .select({ id: schema.worksTable.id })
+        .from(schema.worksTable)
+        .where(sql`${schema.worksTable.status} <> 'published'`)
+        .limit(1);
+      return { ok: true, id: w?.id ?? null };
     }
 
     default:
