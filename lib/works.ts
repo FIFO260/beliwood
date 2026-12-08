@@ -38,6 +38,13 @@ export interface PhotoFrameMeta extends FrameInput {
   blur: string | null;
 }
 
+/** Výrez fotky pre hero (2026-12-08: výrez patrí fotke, nie dielu). */
+export interface PhotoCutout {
+  url: string;
+  /** stred x, y a šírka v % fotky */
+  pos: { x: number; y: number; scale: number };
+}
+
 /** Dielo tak, ako ho potrebujú verejné stránky. */
 export interface Work {
   /** časť adresy /portfolio/<id>; null = zástupné dielo (ešte nie je v databáze) */
@@ -64,9 +71,14 @@ export interface Work {
   photos: string[];
   /** rámovanie k fotkám (rovnaké poradie ako `photos`; lib/photoFrame.ts) */
   frames: PhotoFrameMeta[];
+  /** id fotiek v DB (rovnaké poradie ako `photos`; zástupné diela []) —
+   *  podľa nich sa hľadá fotka hero zvolená pre tému */
+  photoIds: number[];
+  /** výrez ku každej fotke (rovnaké poradie ako `photos`; null = nemá) */
+  cutouts: (PhotoCutout | null)[];
   /** rozmery hlavnej fotky (pre výpočet polohy výrezu v hero) */
   photoSize: { width: number; height: number } | null;
-  /** výrez pre hero: priehľadné PNG */
+  /** výrez HLAVNEJ fotky pre hero: priehľadné PNG */
   cutout: string | null;
   /** poloha výrezu v % hlavnej fotky (stred x, y; šírka scale) */
   cutoutPos: { x: number; y: number; scale: number } | null;
@@ -91,6 +103,8 @@ function makeWork(p: Partial<Work> & { name: string }): Work {
     descriptionLang: "sk",
     photos: [],
     frames: [],
+    photoIds: [],
+    cutouts: [],
     photoSize: null,
     cutout: null,
     cutoutPos: null,
@@ -162,7 +176,12 @@ async function readNew(lang: Locale): Promise<Work[]> {
       const name = pickText(r, "name", lang);
       const desc = pickText(r, "description", lang);
       const mat = r.wood ? matByKey.get(r.wood) : undefined;
-      const hasCut = !!r.cutoutUrl && r.cutoutX !== null && r.cutoutY !== null && r.cutoutScale !== null;
+      // výrez každej fotky (len kompletný: súbor + poloha + veľkosť)
+      const cutouts = own.map((p): PhotoCutout | null =>
+        p.cutoutUrl && p.cutoutX !== null && p.cutoutY !== null && p.cutoutScale !== null
+          ? { url: p.cutoutUrl, pos: { x: p.cutoutX, y: p.cutoutY, scale: p.cutoutScale } }
+          : null,
+      );
       return makeWork({
         id: String(r.id),
         name: name.text ?? "—",
@@ -177,6 +196,8 @@ async function readNew(lang: Locale): Promise<Work[]> {
           focalY: p.focalY,
           blur: p.blurData,
         })),
+        photoIds: own.map((p) => p.id),
+        cutouts,
         photoSize: own[0] ? { width: own[0].width, height: own[0].height } : null,
         // zobrazený materiál: názov dreva (v jazyku stránky), inak voľný text
         wood: mat ? (pickText(mat, "name", lang).text ?? mat.nameSk) : r.materialNote || null,
@@ -187,8 +208,9 @@ async function readNew(lang: Locale): Promise<Work[]> {
         dimensions: r.dimensions,
         description: desc.text,
         descriptionLang: desc.lang,
-        cutout: hasCut ? r.cutoutUrl : null,
-        cutoutPos: hasCut ? { x: r.cutoutX!, y: r.cutoutY!, scale: r.cutoutScale! } : null,
+        // hero bez zvolenej fotky pre tému ukáže hlavnú fotku s jej výrezom
+        cutout: cutouts[0]?.url ?? null,
+        cutoutPos: cutouts[0]?.pos ?? null,
       });
     })
     .sort(byYearDesc);
@@ -331,4 +353,27 @@ export async function newIdForLegacy(raw: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Dielo „pohľadom" jednej jeho fotky: zvolená fotka (index `i`) sa stane
+ * hlavnou — img, prvé rámovanie, rozmery a výrez. Hero tak môže v každej
+ * téme ukázať inú fotku toho istého diela (Filip 2026-12-08: Pôvodná =
+ * pero na lúke, Tmavá a Svetlá = pero na stole) bez zmeny komponentu.
+ */
+export function workWithPhoto(w: Work, i: number): Work {
+  if (i <= 0 || i >= w.photos.length) return w;
+  const f = w.frames[i];
+  const cut = w.cutouts[i] ?? null;
+  return {
+    ...w,
+    img: w.photos[i],
+    photos: [w.photos[i], ...w.photos.filter((_, k) => k !== i)],
+    frames: [f, ...w.frames.filter((_, k) => k !== i)],
+    photoIds: [w.photoIds[i], ...w.photoIds.filter((_, k) => k !== i)],
+    cutouts: [cut, ...w.cutouts.filter((_, k) => k !== i)],
+    photoSize: f ? { width: f.width, height: f.height } : w.photoSize,
+    cutout: cut?.url ?? null,
+    cutoutPos: cut?.pos ?? null,
+  };
 }

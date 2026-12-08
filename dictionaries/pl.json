@@ -106,7 +106,7 @@
     "s6list": "Dostępu do swoich danych osobowych (art. 15 RODO)|Sprostowania nieprawidłowych lub niekompletnych danych (art. 16 RODO)|Usunięcia danych (art. 17 RODO)|Ograniczenia przetwarzania (art. 18 RODO)|Przenoszenia danych (art. 20 RODO)|Sprzeciwu wobec przetwarzania (art. 21 RODO)|Wniesienia skargi do właściwego organu nadzorczego",
     "s6end": "Aby skorzystać ze swoich praw, napisz do mnie na adres info@beliwood.sk.",
     "s7h": "7. Pliki cookie i pamięć przeglądarki",
-    "s7p": "Strona nie zapisuje odwiedzającym żadnych plików cookie — ani śledzących, ani analitycznych, ani reklamowych. Jeśli zmienisz motyw (ciemny/jasny) lub wyłączysz animacje, Twój wybór zostanie zapisany tylko w Twojej przeglądarce (localStorage, klucze bw-theme i bw-motion), aby obowiązywał także przy następnej wizycie. W sessionStorage zapisywana jest jedynie techniczna informacja o wydajności urządzenia (bw-fps-lite), według której strona upraszcza animacje, oraz czy animacja powitalna została już odtworzona (bw-intro); jest usuwana po zamknięciu okna. Nic z tego nie jest plikiem cookie i nic nie jest wysyłane na serwer — możesz usunąć te ustawienia, czyszcząc dane strony w przeglądarce. Jedynym plikiem cookie jest niezbędne cookie logowania do panelu administracyjnego, z którego korzysta tylko operator i autor prac. Zgoda na pliki cookie nie jest więc wymagana.",
+    "s7p": "Strona nie zapisuje odwiedzającym żadnych plików cookie — ani śledzących, ani analitycznych, ani reklamowych. Jeśli zmienisz motyw (oryginalny/ciemny/jasny) lub wyłączysz animacje, Twój wybór zostanie zapisany tylko w Twojej przeglądarce (localStorage, klucze bw-theme i bw-motion), aby obowiązywał także przy następnej wizycie. W sessionStorage zapisywana jest jedynie techniczna informacja o wydajności urządzenia (bw-fps-lite), według której strona upraszcza animacje, oraz czy animacja powitalna została już odtworzona (bw-intro); jest usuwana po zamknięciu okna. Nic z tego nie jest plikiem cookie i nic nie jest wysyłane na serwer — możesz usunąć te ustawienia, czyszcząc dane strony w przeglądarce. Jedynym plikiem cookie jest niezbędne cookie logowania do panelu administracyjnego, z którego korzysta tylko operator i autor prac. Zgoda na pliki cookie nie jest więc wymagana.",
     "s8h": "8. Zmiany polityki",
     "s8p": "Mogę aktualizować tę politykę, jeśli zmieni się sposób przetwarzania danych lub przepisy. Aktualna wersja jest zawsze dostępna na tej stronie.",
     "toc": "Spis treści"
@@ -122,6 +122,7 @@
     "mainNav": "Nawigacja główna",
     "home": "BELIWOOD — strona główna",
     "theme": "Motyw",
+    "themeOriginal": "Oryginalny",
     "themeDark": "Ciemny",
     "themeLight": "Jasny",
     "motion": "Ruch",

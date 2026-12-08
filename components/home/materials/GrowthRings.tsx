@@ -28,6 +28,7 @@ import { useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import logoDark from "@/public/brand/beliwood-znak-tmava.png";
 import logoLight from "@/public/brand/beliwood-znak-svetla.png";
+import logoOriginal from "@/public/brand/beliwood-znak-povodna-pruhladna.png";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { useSceneMotion } from "./useSceneMotion";
@@ -208,11 +209,13 @@ export default function GrowthRings({ items, labels }: { items: MaterialItem[]; 
           <circle data-disc-edge r={DISC} fill="none" className={css.discEdge} vectorEffect="non-scaling-stroke" />
         </svg>
 
-        {/* stred: logo BeliWood (HTML vrstva → next/image so srcset). Dve verzie
-            bez pozadia: tmavá téma krém + tehla, svetlá atrament + tehla.
+        {/* stred: logo BeliWood (HTML vrstva → next/image so srcset). Tri verzie
+            bez pozadia: Pôvodná ľan + limetka, Tmavá krém + tehla, Svetlá
+            atrament + tehla (prepína CSS podľa <html data-theme>).
             Ozdoba — názov BELIWOOD je na stránke ako nadpis, preto alt="". */}
         <div data-logo className={css.logoLayer} style={{ "--logo-w": LOGO_WIDTH } as React.CSSProperties}>
           {[
+            { src: logoOriginal, cls: css.logoOriginal },
             { src: logoDark, cls: css.logoDark },
             { src: logoLight, cls: css.logoLight },
           ].map(({ src, cls }) => (

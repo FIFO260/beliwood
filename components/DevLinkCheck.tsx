@@ -18,7 +18,9 @@ import { useEffect } from "react";
 
 function check(reason: string) {
   const html = document.documentElement;
-  if (html.dataset.theme === "light") return; // v svetlej téme je tmavý text v poriadku
+  // v svetlej téme je tmavý text v poriadku; Pôvodná (predvolená, aj bez
+  // atribútu) a Tmavá majú tmavé pozadie → tam sa kontroluje
+  if (html.dataset.theme === "light") return;
   const black = [...document.querySelectorAll("a")].filter((a) => {
     if (!a.getClientRects().length) return false; // skrytý odkaz
     const cs = getComputedStyle(a);

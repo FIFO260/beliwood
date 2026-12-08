@@ -14,7 +14,13 @@ colors:
   brick-light: "#C47A45"
   brick-deep: "#8A4A20"
   on-photo: "#F1ECE8"
-  glass-dark: "rgb(0 0 0 / 0.45)"
+  glass-dark: "rgb(0 0 0 / 0.30)"
+  original-ink: "#0D1321"
+  original-surface: "#141B2C"
+  linen: "#FFEDDF"
+  rose: "#86615C"
+  rose-light: "#A27B76"
+  lime: "#C5D86D"
 typography:
   hero:
     fontFamily: "Uncut Sans, Arial, sans-serif"
@@ -83,6 +89,11 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.full}"
     padding: "8px 16px"
+  theme-pill-active:
+    backgroundColor: "{colors.lime}"
+    textColor: "{colors.original-ink}"
+    rounded: "{rounded.full}"
+    padding: "4px 12px"
   button-pill:
     backgroundColor: "transparent"
     textColor: "{colors.cream}"
@@ -102,7 +113,7 @@ components:
     rounded: "{rounded.lg}"
 ---
 
-<!-- Updated 2026-12-01 after Filip approved the prototype: palette NEW (black + brick), hero and navigation (TERRA / JAPAN references), rounded corners, Dieste motion. Source of truth for values: app/globals.css. -->
+<!-- Updated 2026-12-01 after Filip approved the prototype: palette NEW (black + brick), hero and navigation (TERRA / JAPAN references), rounded corners, Dieste motion. Updated 2026-12-08 (Filip, at Matej's wish): three themes, the original palette "Pôvodná" is the default; hero photo per theme; hero text on dark glass. Source of truth for values: app/globals.css. -->
 
 # Design System: BELIWOOD
 
@@ -112,32 +123,40 @@ components:
 
 The site works like an archive of physical pieces: large photographs of the work and the wood, each one labelled quietly with what it is, what it is made of and when it was made. The photograph is the content. Type is large but calm, colour comes from the wood itself, and empty space gives each piece room. All pieces are by Matej; the site is run by Filip (PRODUCT.md).
 
-Density is low. A screen usually holds one photograph or one sentence, rarely both at full strength. The dark theme is the default because warm-lit wood reads best against near-black; a cool paper theme is available through a visible toggle. Motion follows eladiodieste.com: a short intro on the first visit, text that slides away to the sides on scroll, and a timeline that reveals photographs as you reach them. It adapts to the device and can be switched off by the visitor.
+Density is low. A screen usually holds one photograph or one sentence, rarely both at full strength. There are three themes (Filip 2026-12-08): **Pôvodná**, the original BeliWood palette (ink blue-black, linen, lime), is the default; **Tmavá** (warm near-black + brick) and **Svetlá** (cool paper) are a click away in a visible three-way toggle. Motion follows eladiodieste.com: a short intro on the first visit, text that slides away to the sides on scroll, and a timeline that reveals photographs as you reach them. It adapts to the device and can be switched off by the visitor.
 
 Nothing reads as a shop: no prices, badges, call-to-action blocks or promotional language (PRODUCT.md, "Show, never sell").
 
 **Key Characteristics:**
 - Photo-led: the home page opens on a full-screen photograph under a transparent navigation.
 - One typeface (Uncut Sans) at very different sizes, plus one decorative script word (Ephesis) in the hero.
-- Black + brick: warm near-black base, brick/brown accent taken from wood photos.
+- Three themes: Pôvodná (ink + linen + lime, default), Tmavá (near-black + brick), Svetlá (paper + brick).
 - Softly rounded: pill buttons and navigation, rounded photos and cards; hairline rules, no shadows.
 - Metadata in square brackets: [Orech] [2025] [120 × 60 cm].
 
 ## Colors
 
-A warm near-black and a cool grey paper, each paired with one brick/brown accent. Palette "New" was chosen by Filip on 2026-12-01 after a live comparison with the old ink/linen/lime/rose palette, which is removed.
+Three themes, set on `<html data-theme>` before the first paint and remembered only in the visitor's browser. **Pôvodná** (the original ink / linen / lime / rose palette, brought back on 2026-12-08 at Matej's wish) is the default: it applies without the attribute, so also without JavaScript. **Tmavá** (`data-theme="dark"`, warm near-black + brick, chosen 2026-12-01) and **Svetlá** (`data-theme="light"`, cool grey paper + brick) stay. The admin always uses Tmavá. Components use only tokens (`--bg`, `--fg`, `--accent`, …), never theme colours directly.
+
+### Pôvodná (default)
+- **Original Ink** (`original-ink`): background.
+- **Original Surface** (`original-surface`): placeholders and loading surfaces (one step lighter ink).
+- **Linen** (`linen`): primary text (16.3:1) and text over photographs.
+- **Lime** (`lime`): the accent, replacing brick one for one — lines, markers, links, small accent text (11.9:1), "Wood" in the logo, the growth-rings edge, focus rings, the active theme option. **Lime only in Pôvodná.** Lime and linen are never placed on each other (1.4:1); text on a lime fill is Original Ink.
+- **Rose** (`rose`): decoration only (hairlines, edges); on ink it reaches only 3.4:1, so **never text**.
+- **Rose Light** (`rose-light`): secondary text and metadata (5.0:1 on the background, 4.6:1 on the surface).
 
 ### Primary
 - **Fired Brick** (`brick`): the global accent for lines, markers and type of 24 px or more. Contrast on both backgrounds is about 4.0:1, so it is **never used for small text**. The value may still be retuned from Matej's photographs (`scripts/photo-tone.ts`, Filip approves).
 - **Lit Brick** (`brick-light`): accent for small text and links on the dark theme (5.9:1).
-- **Deep Brick** (`brick-deep`): accent for small text and links on the light theme (5.6:1).
+- **Deep Brick** (`brick-deep`): accent for small text and links on the light theme (5.6:1), and the **accent fill** with cream text in Tmavá and Svetlá (active theme option, text selection; 5.8:1 — cream on Fired Brick would be only 4.2:1).
 
 ### Work Tone (per piece)
 Each work can carry its own **tone**, computed from its photograph (admin, phase 4). It tints the photo's loading surface and the timeline marker for that piece and falls back to Fired Brick.
 
 ### On Photo
-- **On Photo** (`on-photo`): text over a photograph (hero, glass card, navigation over the hero) stays light in **both** themes, because the hero photo is dark and moody.
-- **Dark Glass** (`glass-dark`, black 45 %, with background blur): behind navigation pills, the hero card and hover captions, so light text stays readable over any photograph.
+- **On Photo** (`on-photo`): text over a photograph (hero, glass card, navigation over the hero) stays light in **every** theme (linen in Pôvodná, cream otherwise).
+- **Dark Glass** (`glass-dark`, black 30 % with background blur): behind navigation pills, the hero card, the hero's side texts and `[Slovensko]`, and hover captions, so light text stays readable over any photograph — also a bright one like the meadow in Pôvodná (measured ≥ 4.97:1 for 95 % of the area on the bright sky, ≥ 5.1:1 everywhere behind the hero columns).
 
 ### Neutral
 - **Workshop Night** (`night`): dark theme background.
@@ -185,9 +204,10 @@ Each work can carry its own **tone**, computed from its photograph (admin, phase
 Full-width pages with a fluid gutter (`spacing.gutter`) and no outer max-width; text blocks are limited by their measure instead. Sections are separated by large vertical space (`spacing.section`) on a 4 px base unit; the gap after the hero is short (about 2.5–3.5 rem) because the hero itself fills the screen.
 
 Home page scenes:
-1. **Hero:** a full-screen photograph in a softly rounded frame (`rounded.xl`, 8–12 px inset), with the navigation transparent over it. BELIWOOD spans the width; an optional **cut-out PNG** of the photo's subject (same canvas size) sits above the letters so the subject overlaps only the **bottom third** of them (depth like the JAPAN / TERRA references). The script word sits under the end of the word. Bottom-left: a glass card with `[Drevo] [Rok] [Rozmery] [Kategória]`; bottom-right: two short columns of text and "Scroll"; top-left `[Slovensko]`.
+1. **Hero:** a full-screen photograph in a softly rounded frame (`rounded.xl`, 8–12 px inset), with the navigation transparent over it. BELIWOOD spans the width; an optional **cut-out PNG** of the photo's subject (same canvas size) sits above the letters so the subject overlaps only the **bottom third** of them (depth like the JAPAN / TERRA references). The script word sits under the end of the word. Bottom-left: a glass card with `[Drevo] [Rok] [Rozmery] [Kategória]`; bottom-right: two short columns of text and "Scroll" together in **one dark-glass panel** (`rounded.md`, bottom aligned with the card); top-left `[Slovensko]` in a small glass pill.
+   - **Photo per theme** (2026-12-08): each theme can show a different photograph of a work, each with its own cut-out (chosen in the admin → Domov); Pôvodná shows the pen on a meadow (its green matches lime), Tmavá and Svetlá the pen on the desk. Switching the theme swaps photo, cut-out and card in place — no reload, no layout shift. Only the active theme's photo loads first; the others load in the background after the page has loaded, except with Save-Data or a slow connection (then on switch).
 2. **Intro paragraph** in the headline size, revealed line by line.
-3. **Growth rings** (Filip 2026-12-07, replaces the species marquee): a log cross-section filling the screen. The BeliWood logo (cream "Beli" + brick "Wood"; on the light theme ink "Beli" + brick "Wood", always on a transparent background) sits in a circle in the centre with a thin brick edge, fitted inside the circle with a margin, surrounded by irregular hairline rings; the species name (with `[character]` when it exists) runs around one or more rings, each ring a link to `/materialy/[druh]`. With one species its name appears on two rings (inner in foreground colour, outer muted); every further species gets its own ring. A `[Materiály]` label at the top left links to the overview. The composition is a square sized to the smaller of the free width and height, so it never overflows on a phone.
+3. **Growth rings** (Filip 2026-12-07, replaces the species marquee): a log cross-section filling the screen. The BeliWood logo (Pôvodná: linen "Beli" + lime "Wood"; Tmavá: cream + brick; Svetlá: ink + brick; always on a transparent background) sits in a circle in the centre with a thin accent edge (lime / brick), fitted inside the circle with a margin, surrounded by irregular hairline rings; the species name (with `[character]` when it exists) runs around one or more rings, each ring a link to `/materialy/[druh]`. With one species its name appears on two rings (inner in foreground colour, outer muted); every further species gets its own ring. A `[Materiály]` label at the top left links to the overview. The composition is a square sized to the smaller of the free width and height, so it never overflows on a phone.
 4. **Selected work:** on desktop with full motion a pinned scene, one work per screen: title + `[wood] [year]` + pill link on the left, photo on the right, both vertically centred, a 01–05 progress list at the bottom. Elsewhere aligned photo + title pairs (desktop: title at the photo's bottom edge; mobile: photo above title).
 5. **Timeline teaser** (Dieste): thin centre line with a travelling square marker, years on the line, photographs in a stepped mosaic touching the line from both sides; mobile: line on the left, photos full width.
 6. **About:** "Ahoj, som Matej." overlapping the portrait.
@@ -224,15 +244,15 @@ Every photo frame has a known aspect ratio before the image loads, so nothing sh
 ## Components
 
 ### Navigation (TERRA reference)
-- **Desktop:** pill links on the left (Portfólio, Materiály, O mne, Kontakt), the **BeliWood logotype** in a glass pill in the centre (Filip 2026-12-07, replaces the BELIWOOD text: "Beli" in the header's text colour — cream over the hero in both themes, cream / ink elsewhere — and "Wood" always in brick; the pill keeps the height of the other pills, the logotype is 1.5 × the label size), language (one pill with SK EN DE PL), theme and Motion on the right.
+- **Desktop:** pill links on the left (Portfólio, Materiály, O mne, Kontakt), the **BeliWood logotype** in a glass pill in the centre (Filip 2026-12-07, replaces the BELIWOOD text: "Beli" in the header's text colour — light over the hero in every theme, the theme's text colour elsewhere — and "Wood" in lime in Pôvodná, brick in Tmavá and Svetlá; the pill keeps the height of the other pills, the logotype is 1.5 × the label size), language (one pill with SK EN DE PL), the theme pill and Motion on the right.
 - **Over the hero photo:** light text (`on-photo`) on dark frosted glass; elsewhere the pills use frosted glass of the page background. The active page is a filled pill.
 - Hides on scroll down, returns on scroll up.
-- **Mobile:** logotype pill + "Menu" pill opening a full-screen menu of large pills; works without JavaScript (`<details>`).
+- **Mobile:** logotype pill + "Menu" pill opening a full-screen menu of large pills (the theme pill full width); works without JavaScript (`<details>`).
 
 ### Brand marks
-- **Logotype** (one line, `public/brand/beliwood-logo.svg` cream + brick, `beliwood-logo-svetla.svg` ink + brick): the header. Transparent background.
-- **Stacked logo** (Beli over Wood, `public/brand/beliwood-znak*.png`): the centre of the growth-rings scene and the site icons (browser tab, home screen) on Workshop Night.
-- The old logo in the ink / linen / lime palette (`public/logo.svg`) is only the shape source for the generator (`scripts/brand-logo.ts`); no page uses it.
+- **Logotype** (one line; the header draws it inline, coloured by the theme): `public/brand/beliwood-logo-povodna.svg` linen + lime, `beliwood-logo.svg` cream + brick, `beliwood-logo-svetla.svg` ink + brick. Transparent background.
+- **Stacked logo** (Beli over Wood): `public/brand/beliwood-znak-povodna-pruhladna.png` (linen + lime), `beliwood-znak-tmava.png`, `beliwood-znak-svetla.png` — the centre of the growth-rings scene, one per theme. The **site icons** (browser tab, home screen) cannot follow the visitor's theme, so they use the default Pôvodná: linen + lime on Original Ink.
+- Sources: `public/brand/beliwood-znak.png` (new palette), `beliwood-znak-povodna.png` and `beliwood-logo-povodna-pilulka.png` (original palette), `public/logo.svg` (shapes of the logotype). Everything is generated by `scripts/brand-logo.ts`.
 
 ### Buttons and Links
 - **Pill:** 1 px border, label type, 8 × 16 px padding; hover strengthens the border. Never a call-to-action.
@@ -266,12 +286,13 @@ Every photo frame has a known aspect ratio before the image loads, so nothing sh
 - **Lists:** rows with a 56 px thumbnail, name, `[group] [year]`, a status pill (verejné / koncept / archív); hairline dividers, no cards.
 - **Photos:** 2–4 column grid of square thumbnails; first = "Hlavná fotka" label; a drag handle (pointer events, works with a finger) plus up / down arrows and "Nastaviť ako hlavnú"; per-photo progress bar and retry while uploading.
 - **Photo framing:** per photo Auto / Výrez / Celá fotka (Auto by default, nothing to set) and a focal point set by tapping the photo; a live preview grid of every place (hero, Vybrané práce, timeline, card, detail, gallery) with a phone / desktop switch, rendered by the same component as the site. "Celá fotka" only affects fixed frames.
-- **Tone:** five round swatches from the cover photo (selected = `fg` ring) and a Reset pill. **Cut-out:** live hero preview, drag, two-finger pinch and a slider.
+- **Tone:** five round swatches from the cover photo (selected = `fg` ring) and a Reset pill. **Cut-out (per photo since 2026-12-08):** a row of photo thumbnails (a dot marks photos that have a cut-out), then for the chosen photo a live hero preview, drag, two-finger pinch and a slider; a cut-out on the photo's own canvas is placed at 50 / 50 / 100 % on upload.
+- **Domov → hero per theme:** three pickers (Pôvodná / Tmavá / Svetlá), each "Predvolené" (the main photo of the chosen hero work) or any photo of a published work, grouped by work.
 - **Languages:** one field with SK · EN · DE · PL tabs; a dot marks a filled language; Slovak is required.
 
 ### Toggles
-- **Theme:** pill with a small round swatch (filled = light).
-- **Motion:** pill with a ball in a capsule. Both are switches with visible labels; the choice stays in the visitor's browser only.
+- **Theme:** one glass pill with three words, Pôvodná · Tmavá · Svetlá; the active one is filled with the accent fill (lime + ink text in Pôvodná, Deep Brick + cream elsewhere). Real radio buttons (arrow keys move the choice, the group has a hidden "Téma" legend).
+- **Motion:** pill with a ball in a capsule (a switch with a visible label). Both choices stay in the visitor's browser only.
 
 ### Motion (eladiodieste.com, measured)
 Three profiles: **full** (desktop with a mouse and enough performance), **lite** (touch, narrow screen, weak hardware: simple fades only), **reduced** (system setting or Motion off: nothing moves). Without JavaScript everything is visible; every hidden start state exists only while a profile is set and has a CSS fail-safe.
@@ -297,14 +318,15 @@ In **full** only:
 ### Do:
 - **Do** open with a full-screen photograph and let BELIWOOD cross it, with the subject overlapping only the bottom third of the letters.
 - **Do** write metadata as `[Orech] [2025] [120 × 60 cm]`.
-- **Do** put light text over photos on dark glass, in both themes.
+- **Do** put light text over photos on dark glass, in every theme.
 - **Do** keep every motion effect optional and adapted to the device profile, with content visible without JavaScript.
-- **Do** check every text colour against AA (4.5:1) in both themes.
+- **Do** check every text colour against AA (4.5:1) in all three themes, and over the brightest hero photo.
 - **Do** keep giant words whole: size them to fit (`fitGiant`) instead of hyphenating.
 
 ### Don't:
 - **Don't** show prices, stock, "order", "made to measure" or any shop-like element (PRODUCT.md).
-- **Don't** use Fired Brick for text under 24 px.
+- **Don't** use Fired Brick for text under 24 px, or Rose for any text.
+- **Don't** use lime outside the Pôvodná theme, or lime and linen on each other.
 - **Don't** animate text colour; use `transition-surface`.
 - **Don't** add shadows, gradients or film grain.
 - **Don't** use a third typeface, or Ephesis on anything but the one hero word.

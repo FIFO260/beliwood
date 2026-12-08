@@ -36,7 +36,7 @@ import GlassCard from "@/components/ui/GlassCard";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
 import { INTRO_KEY } from "@/lib/motion";
-import type { HomeWork } from "@/lib/homeData";
+import type { HeroVariant, HomeWork } from "@/lib/homeData";
 
 interface HeroT {
   heroScript: string;
@@ -72,33 +72,111 @@ function heroSizes(photo: { width: number; height: number } | null | undefined):
   return `(max-aspect-ratio: ${photo.width}/${photo.height}) ${vh}vh, 100vw`;
 }
 
+/**
+ * Poloha výrezu z admina v ráme hero. Poloha a veľkosť sú v % FOTKY, nie
+ * rámu. Rám fotku orezáva (object-cover), preto polohu prepočítame
+ * rovnako ako prehliadač: zobrazená fotka má šírku Dw = max(šírka rámu,
+ * výška rámu × pomer strán), je vo vnútri rámu umiestnená podľa ohniska
+ * (predvolene stred) a výrez sa meria od jej okrajov.
+ * cqw / cqh = 1 % šírky / výšky rámu (rám je „container").
+ */
+function cutoutStyle(work: HomeWork): React.CSSProperties | null {
+  if (!work.cutoutPos || !work.photoSize) return null;
+  const ar = work.photoSize.width / work.photoSize.height;
+  const dw = `max(100cqw, calc(100cqh * ${ar}))`;
+  const dh = `calc(${dw} / ${ar})`;
+  // ohnisko fotky (object-position): prebytok fotky sa orezáva
+  // v pomere fx : (1 − fx); pri strede (50 %) je to staré „/ 2"
+  const fx = (work.frames[0]?.focalX ?? 50) / 100;
+  const fy = (work.frames[0]?.focalY ?? 50) / 100;
+  return {
+    left: `calc((100cqw - ${dw}) * ${fx} + ${dw} * ${work.cutoutPos.x / 100})`,
+    top: `calc((100cqh - ${dh}) * ${fy} + ${dh} * ${work.cutoutPos.y / 100})`,
+    width: `calc(${dw} * ${work.cutoutPos.scale / 100})`,
+    // stred výrezu = (left, top); `translate`, nie `transform` (pozri nižšie)
+    translate: "-50% -50%",
+  };
+}
+
+/**
+ * Tmavé sklo pod malým textom nad fotkou — rovnaké ako sklenená karta
+ * (components/ui/GlassCard): tmavá vrstva + rozmazanie + jemný okraj.
+ * Rozmazanie zjednotí pestré pozadie (tráva, obloha), tmavá vrstva
+ * zníži jas → svetlý text má kontrast ≥ 4,5 : 1 na akejkoľvek fotke.
+ */
+const HERO_GLASS = "border border-on-photo/15 bg-black/30 backdrop-blur-md";
+
+/**
+ * Šetrenie dát: pomalé pripojenie alebo zapnuté „Šetrič dát" (Save-Data)
+ * → fotky ostatných tém sa NEnačítajú vopred, len pri prepnutí témy
+ * (Filip 2026-12-08). navigator.connection nemajú všetky prehliadače
+ * (Safari, Firefox) → vtedy načítať vopred.
+ */
+function saveData(): boolean {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (!c) return false;
+  return c.saveData === true || ["slow-2g", "2g", "3g"].includes(c.effectiveType ?? "");
+}
+
 export default function HomeHero({
   t,
-  work,
+  variants,
   soonLabel,
   nextId,
   lang,
 }: {
   t: HeroT;
-  work: HomeWork;
+  /** podoby hero podľa témy (lib/homeData.ts → HeroVariant); prvá =
+   *  Pôvodná (predvolená téma) */
+  variants: HeroVariant[];
   soonLabel: string;
   nextId: string;
   lang: string;
 }) {
   const rootRef = useRef<HTMLElement>(null);
-  const photoRef = useRef<HTMLDivElement>(null);
-  const cutoutRef = useRef<HTMLDivElement>(null);
   const { profile } = useMotion();
 
   // Riadky karty. Pri zástupnom diele ukážeme všetky (aby bolo vidieť
   // vzhľad) s [čoskoro]; pri skutočnom len vyplnené údaje.
-  const rows: [string, string | number | null][] = [
-    [t.cardWood, work.wood],
-    [t.cardYear, work.year],
-    [t.cardSize, work.dimensions],
-    [t.cardCategory, work.category],
-  ];
-  const shownRows = work.id === null ? rows : rows.filter(([, v]) => v !== null);
+  const cardRows = (work: HomeWork) => {
+    const rows: [string, string | number | null][] = [
+      [t.cardWood, work.wood],
+      [t.cardYear, work.year],
+      [t.cardSize, work.dimensions],
+      [t.cardCategory, work.category],
+    ];
+    return work.id === null ? rows : rows.filter(([, v]) => v !== null);
+  };
+
+  // ── Fotky OSTATNÝCH tém vopred (Filip 2026-12-08) ────────────────
+  // Všetky fotky hero sú loading="lazy": skrytá (display: none) sa
+  // nestiahne, viditeľná áno. Aby prepnutie témy ukázalo fotku hneď,
+  // po načítaní stránky — keď prehliadač nemá čo robiť (idle) — prepneme
+  // skrytým fotkám (aj výrezom) loading na "eager" → stiahnu sa v pozadí.
+  // Pri šetrení dát (saveData) nie: stiahnu sa až po prepnutí témy.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || variants.length < 2 || saveData()) return;
+    // requestIdleCallback nemá Safari → náhrada setTimeout
+    let idleId = 0;
+    let timerId = 0;
+    const run = () => {
+      root.querySelectorAll<HTMLImageElement>('[data-hero-for] img[loading="lazy"]').forEach((img) => {
+        img.loading = "eager";
+      });
+    };
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === "function") idleId = window.requestIdleCallback(run, { timeout: 4000 });
+      else timerId = window.setTimeout(run, 1500);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (idleId) window.cancelIdleCallback(idleId);
+      window.clearTimeout(timerId);
+    };
+  }, [variants.length]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -213,8 +291,10 @@ export default function HomeHero({
         .to("[data-half='beli']", { x: () => -window.innerWidth * 0.75, y: () => -window.innerHeight * 0.28 }, 0)
         .to("[data-half='wood'], [data-exit='right']", { x: () => window.innerWidth * 0.8 }, 0)
         .to("[data-fade-on-scroll]", { opacity: 0, ease: "power1.out", duration: 0.45 }, 0)
-        // fotka aj výrez sa približujú SPOLU (inak by sa rozišli)
-        .to([photoRef.current, cutoutRef.current].filter(Boolean), { scale: 1.06, ease: "none" }, 0);
+        // fotka aj výrez sa približujú SPOLU (inak by sa rozišli) — vo
+        // všetkých podobách hero (skryté sa nekreslia, ale po prepnutí
+        // témy musia byť v rovnakom stave)
+        .to(root.querySelectorAll("[data-hero-layer]"), { scale: 1.06, ease: "none" }, 0);
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
     }, root);
@@ -239,24 +319,33 @@ export default function HomeHero({
     <section ref={rootRef} className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3">
       {/* data-hero-photo: navigácia nad ňou prepne na svetlý text (Navbar) */}
       <div data-hero-photo className="relative h-full overflow-hidden rounded-xl [container-type:size]">
-        {/* 1) fotka cez celý rám */}
-        {/* data-intro-clip: orez pre úvod (malá fotka → celý rám) */}
-        <div ref={photoRef} data-intro-clip className="absolute inset-0">
-          <Photo
-            src={work.img}
-            alt={work.img ? work.name : t.heroPhotoAlt}
-            soonLabel={soonLabel}
-            tone={work.tone}
-            // hero je vždy výrez na celú obrazovku; len ohnisko (lib/photoFrame.ts)
-            place="hero"
-            frame={work.frames[0] ?? null}
-            sizes={heroSizes(work.frames[0] ?? work.photoSize)}
-            priority
-            labelPlacement="none"
-            rounded={false}
-            className="h-full w-full"
-          />
-        </div>
+        {/* 1) fotka cez celý rám — jedna podoba na tému (Filip 2026-12-08).
+               data-hero-for = témy, v ktorých je podoba viditeľná; ostatné
+               skryje CSS (app/globals.css → „Hero podľa témy") → prepnutie
+               témy vymení fotku bez obnovenia stránky a bez posunu
+               rozloženia (všetky vrstvy sú absolútne v pevnom ráme).
+               Načítanie: lazy + vysoká priorita (pozri Photo → fetchPriority).
+               data-intro-clip: orez pre úvod (malá fotka → celý rám) */}
+        {variants.map(({ themes, work }) => (
+          <div key={themes.join("-")} data-hero-for={themes.join(" ")}>
+            <div data-intro-clip data-hero-layer className="absolute inset-0">
+              <Photo
+                src={work.img}
+                alt={work.img ? work.name : t.heroPhotoAlt}
+                soonLabel={soonLabel}
+                tone={work.tone}
+                // hero je vždy výrez na celú obrazovku; len ohnisko (lib/photoFrame.ts)
+                place="hero"
+                frame={work.frames[0] ?? null}
+                sizes={heroSizes(work.frames[0] ?? work.photoSize)}
+                fetchPriority="high"
+                labelPlacement="none"
+                rounded={false}
+                className="h-full w-full"
+              />
+            </div>
+          </div>
+        ))}
         {/* 2) stmavenie — rovná vrstva, nie prechod (DESIGN.md: bez gradientov) */}
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/30" />
 
@@ -285,58 +374,47 @@ export default function HomeHero({
                a rovnaký box (object-cover), takže presne sedí. Stmavený
                ako fotka pod vrstvou bg-black/30 (brightness 0.7), inak by
                mal svetlejší okraj ako jeho okolie. */}
-        {work.cutout && (
-          <div ref={cutoutRef} data-intro-clip className="pointer-events-none absolute inset-0">
-            {work.cutoutPos && work.photoSize ? (
-              // VÝREZ Z ADMINA (Matej ho v admine potiahne na miesto): poloha a
-              // veľkosť sú v % FOTKY, nie rámu. Rám fotku orezáva (object-cover),
-              // preto polohu prepočítame rovnako ako prehliadač: zobrazená fotka
-              // má šírku Dw = max(šírka rámu, výška rámu × pomer strán), je vo
-              // vnútri rámu umiestnená podľa ohniska (predvolene stred) a výrez
-              // sa meria od jej okrajov.
-              // cqw / cqh = 1 % šírky / výšky rámu (rám je „container", pozri vyššie).
-              //
-              // OBAL cez celý rám (Filip 2026-12-06, chyba na produkcii): úvodná
-              // animácia zväčšuje „[data-intro-clip] > *" (1,25 → 1) a na konci
-              // zmaže inline `transform` (clearProps). Keď bol priamym potomkom
-              // samotný <img>, GSAP mu prepísal a potom zmazal translate(-50%,-50%)
-              // → výrez sedel o polovicu svojej veľkosti vpravo a dole.
-              // Teraz animácia zväčšuje tento obal okolo stredu rámu — presne ako
-              // fotku — a <img> sa centruje vlastnosťou `translate` (nie
-              // `transform`), na ktorú GSAP nesiaha.
-              <div className="absolute inset-0">
-                {/* eslint-disable-next-line @next/next/no-img-element -- presná poloha s priehľadnosťou */}
-                <img
-                  src={work.cutout}
-                  alt=""
-                  aria-hidden
-                  data-hero-cutout
-                  className="absolute max-w-none brightness-[0.7]"
-                  style={(() => {
-                    const ar = work.photoSize.width / work.photoSize.height;
-                    const dw = `max(100cqw, calc(100cqh * ${ar}))`;
-                    const dh = `calc(${dw} / ${ar})`;
-                    // ohnisko fotky (object-position): prebytok fotky sa orezáva
-                    // v pomere fx : (1 − fx); pri strede (50 %) je to staré „/ 2"
-                    const fx = (work.frames[0]?.focalX ?? 50) / 100;
-                    const fy = (work.frames[0]?.focalY ?? 50) / 100;
-                    return {
-                      left: `calc((100cqw - ${dw}) * ${fx} + ${dw} * ${work.cutoutPos.x / 100})`,
-                      top: `calc((100cqh - ${dh}) * ${fy} + ${dh} * ${work.cutoutPos.y / 100})`,
-                      width: `calc(${dw} * ${work.cutoutPos.scale / 100})`,
-                      // stred výrezu = (left, top); `translate`, nie `transform` (pozri vyššie)
-                      translate: "-50% -50%",
-                    };
-                  })()}
-                />
+        {variants.map(({ themes, work }) => {
+          if (!work.cutout) return null;
+          const pos = cutoutStyle(work);
+          return (
+            <div key={themes.join("-")} data-hero-for={themes.join(" ")}>
+              <div data-intro-clip data-hero-layer className="pointer-events-none absolute inset-0">
+                {pos ? (
+                  // VÝREZ Z ADMINA (Matej ho v admine potiahne na miesto) —
+                  // poloha z cutoutStyle vyššie.
+                  //
+                  // OBAL cez celý rám (Filip 2026-12-06, chyba na produkcii): úvodná
+                  // animácia zväčšuje „[data-intro-clip] > *" (1,25 → 1) a na konci
+                  // zmaže inline `transform` (clearProps). Keď bol priamym potomkom
+                  // samotný <img>, GSAP mu prepísal a potom zmazal translate(-50%,-50%)
+                  // → výrez sedel o polovicu svojej veľkosti vpravo a dole.
+                  // Teraz animácia zväčšuje tento obal okolo stredu rámu — presne ako
+                  // fotku — a <img> sa centruje vlastnosťou `translate` (nie
+                  // `transform`), na ktorú GSAP nesiaha.
+                  <div className="absolute inset-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- presná poloha s priehľadnosťou */}
+                    <img
+                      src={work.cutout}
+                      alt=""
+                      aria-hidden
+                      data-hero-cutout
+                      // lazy: výrez skrytej témy sa nestiahne (ako fotka)
+                      loading="lazy"
+                      fetchPriority="high"
+                      className="absolute max-w-none brightness-[0.7]"
+                      style={pos}
+                    />
+                  </div>
+                ) : (
+                  // ukážka na vývoj: výrez má rovnaké rozmery ako fotka → presne sedí
+                  // eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover)
+                  <img src={work.cutout} alt="" aria-hidden loading="lazy" className="h-full w-full object-cover brightness-[0.7]" />
+                )}
               </div>
-            ) : (
-              // ukážka na vývoj: výrez má rovnaké rozmery ako fotka → presne sedí
-              // eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover)
-              <img src={work.cutout} alt="" aria-hidden className="h-full w-full object-cover brightness-[0.7]" />
-            )}
-          </div>
-        )}
+            </div>
+          );
+        })}
 
         {/* 5) ozdobné slovo (Ephesis) — ako „cotta" v TERRA: tesne POD
                spodnou hranou názvu (nedotýka sa jej), zarovnané na koniec
@@ -360,43 +438,50 @@ export default function HomeHero({
         <p
           data-enter
           data-fade-on-scroll
-          className="absolute top-[calc(var(--nav-h)+1.25rem)] left-5 hidden text-label text-on-photo/85 md:left-8 md:block"
+          className={`absolute top-[calc(var(--nav-h)+1.25rem)] left-5 hidden rounded-full px-3 py-1 text-label text-on-photo md:left-8 md:block ${HERO_GLASS}`}
         >
           [{t.heroPlace}]
         </p>
 
-        {/* 6) sklenená karta s údajmi o diele (components/ui/GlassCard) */}
-        <GlassCard
-          data-enter
-          data-fade-on-scroll
-          label={t.cardTitle}
-          title={work.name}
-          sampleLabel={work.sample ? t.sample : undefined}
-          rows={shownRows}
-          soonLabel={soonLabel}
-          link={work.id !== null ? { href: `/${lang}/portfolio/${work.id}`, label: t.heroView } : undefined}
-          className="absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-[9%] md:left-[5%] md:w-[min(23rem,32vw)]"
-        />
+        {/* 6) sklenená karta s údajmi o diele (components/ui/GlassCard) —
+               ku každej podobe hero, lebo fotka v inej téme môže patriť
+               inému dielu. Skrytá karta (display: none) nie je ani
+               v poradí klávesnice, ani pre čítačku. */}
+        {variants.map(({ themes, work }) => (
+          <div key={themes.join("-")} data-hero-for={themes.join(" ")}>
+            <GlassCard
+              data-enter
+              data-fade-on-scroll
+              label={t.cardTitle}
+              title={work.name}
+              sampleLabel={work.sample ? t.sample : undefined}
+              rows={cardRows(work)}
+              soonLabel={soonLabel}
+              link={work.id !== null ? { href: `/${lang}/portfolio/${work.id}`, label: t.heroView } : undefined}
+              className="absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-[9%] md:left-[5%] md:w-[min(23rem,32vw)]"
+            />
+          </div>
+        ))}
 
-        {/* krátky text v dvoch stĺpcoch (počítač) */}
+        {/* krátky text v dvoch stĺpcoch + „Scroll" (počítač) — na TMAVOM SKLE
+            ako karta vľavo (Filip 2026-12-08). Predtým text ležal priamo na
+            fotke: na svetlej lúke (Pôvodná) a stole (Tmavá) mal len ~3 : 1.
+            Sklo je nezávislé od témy aj fotky (DESIGN.md: svetlý text nad
+            fotkou vždy na tmavom skle). Spodok zarovnaný s kartou (9 %). */}
         <div
           data-enter
           data-fade-on-scroll
-          className="absolute right-8 bottom-[9%] hidden w-[min(36rem,40vw)] grid-cols-2 gap-8 text-label leading-relaxed text-on-photo/85 md:grid"
+          className={`absolute right-[5%] bottom-[9%] hidden w-[min(36rem,40vw)] rounded-md p-4 text-label leading-relaxed text-on-photo md:block md:p-5 ${HERO_GLASS}`}
         >
-          <p>{t.heroText1}</p>
-          <p>{t.heroText2}</p>
+          <div className="grid grid-cols-2 gap-8 text-pretty">
+            <p>{t.heroText1}</p>
+            <p>{t.heroText2}</p>
+          </div>
+          <a href={`#${nextId}`} className="mt-4 ml-auto flex w-fit items-center gap-2">
+            {t.heroScroll}
+            <Arrow dir="down" />
+          </a>
         </div>
-
-        {/* Scroll */}
-        <a
-          href={`#${nextId}`}
-          data-fade-on-scroll
-          className="absolute right-8 bottom-6 hidden items-center gap-2 text-label text-on-photo md:inline-flex"
-        >
-          {t.heroScroll}
-          <Arrow dir="down" />
-        </a>
       </div>
     </section>
   );

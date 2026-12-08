@@ -44,6 +44,7 @@ interface UiT {
   mainNav: string;
   home: string;
   theme: string;
+  themeOriginal: string;
   themeDark: string;
   themeLight: string;
   motion: string;
@@ -127,10 +128,14 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   // aktuálna stránka = plná pilulka (nad fotkou svetlá s tmavým textom)
   const pillActive = overPhoto ? "border-on-photo bg-on-photo text-black" : "border-fg bg-fg text-canvas";
 
+  // translate-none, NIE translate-y-0 (oprava 2026-12-08): akákoľvek
+  // hodnota CSS `translate` (aj 0) robí z hlavičky „containing block" pre
+  // position: fixed → mobilné menu (fixed inset-0) bolo vysoké len ako
+  // hlavička a pod ním presvitala stránka. `none` túto vlastnosť nemá.
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out-expo ${
-        hidden ? "-translate-y-full" : "translate-y-0"
+        hidden ? "-translate-y-full" : "translate-none"
       } ${overPhoto ? "text-on-photo" : "text-fg"}`}
     >
       <nav
@@ -218,7 +223,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
             </ul>
             <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
               <LanguageSwitcher currentLang={lang} label={ui.language} />
-              <ThemeToggle t={ui} />
+              <ThemeToggle t={ui} full />
               <MotionToggle t={ui} />
             </div>
           </div>

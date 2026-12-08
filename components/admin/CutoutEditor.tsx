@@ -15,6 +15,13 @@
 // Náhľad ukazuje celú fotku (bez orezania), aby poloha bola presná;
 // BELIWOOD v náhľade je približný (v hero závisí od tvaru obrazovky).
 // touch-action: none LEN na výreze — inde sa stránka scrolluje normálne.
+//
+// 2026-12-08: výrez patrí FOTKE, nie dielu. Každá fotka diela môže mať
+// vlastný — hero ukáže v každej téme fotku zvolenú v admine → Domov
+// (napr. Pôvodná = pero na lúke, Tmavá a Svetlá = pero na stole).
+// Hore sa vyberie fotka (malé náhľady, ● = fotka už má výrez), pod tým
+// je editor výrezu pre ňu. Výrez na ROVNAKOM PLÁTNE ako fotka (predmet
+// vyrezaný priamo z nej) server umiestni rovno na 50 / 50 / 100 %.
 // ============================================================
 
 import { useRef, useState } from "react";
@@ -29,20 +36,95 @@ export interface Cutout {
   scale: number;
 }
 
+/** Fotka diela, ku ktorej patrí výrez (z AdminWork.photos). */
+export interface CutoutPhoto {
+  id: number;
+  url: string;
+  width: number;
+  height: number;
+  cutout: Cutout | null;
+}
+
+/** Predvolená poloha orezaného predmetu (z galérie mobilu). */
 const DEFAULT = { x: 50, y: 60, scale: 45 };
+/** Výrez na rovnakom plátne ako fotka sedí presne takto. */
+const SAME_CANVAS = { x: 50, y: 50, scale: 100 };
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
+/**
+ * Výber fotky + editor jej výrezu. Stav výrezu drží rodič (WorkEditor)
+ * v `photos[].cutout`; po uložení dostane novú hodnotu cez onChange.
+ */
 export default function CutoutEditor({
   workId,
-  cover,
-  cutout,
+  photos,
   onChange,
 }: {
   workId: number;
-  cover: { url: string; width: number; height: number } | null;
-  cutout: Cutout | null;
+  photos: CutoutPhoto[];
+  onChange: (photoId: number, c: Cutout | null) => void;
+}) {
+  // predvolene prvá fotka, ktorá už výrez má, inak hlavná fotka
+  const [selectedId, setSelectedId] = useState<number | null>(
+    () => photos.find((p) => p.cutout)?.id ?? photos[0]?.id ?? null,
+  );
+  const photo = photos.find((p) => p.id === selectedId) ?? photos[0] ?? null;
+  if (!photo) return <Notice>{t.editor.cutoutNeedPhoto}</Notice>;
+  return (
+    <div>
+      {photos.length > 1 && (
+        <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t.editor.cutoutPickPhoto}>
+          {photos.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={p.id === photo.id}
+              onClick={() => setSelectedId(p.id)}
+              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-md border-2 ${
+                p.id === photo.id ? "border-fg" : "border-transparent"
+              }`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- malý náhľad v admine */}
+              <img src={p.url} alt="" className="h-full w-full object-cover" />
+              {/* bodka = fotka už má výrez */}
+              {p.cutout && <span aria-hidden className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full border border-black/40 bg-accent-text" />}
+              <span className="sr-only">
+                {t.framing.photoN.replace("{n}", String(i + 1))}
+                {p.cutout ? ` (${t.editor.cutoutHas})` : ""}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {/* key = id fotky → pri prepnutí fotky sa editor založí nanovo
+          (vlastný stav polohy, ťahania a chýb) */}
+      <PhotoCutoutEditor
+        key={photo.id}
+        workId={workId}
+        photo={photo}
+        onChange={(c) => onChange(photo.id, c)}
+      />
+    </div>
+  );
+}
+
+function PhotoCutoutEditor({
+  workId,
+  photo,
+  onChange,
+}: {
+  workId: number;
+  photo: CutoutPhoto;
   onChange: (c: Cutout | null) => void;
 }) {
+  const cover = photo;
+  const cutout = photo.cutout;
+  const base = `/api/admin/works/${workId}/photos/${photo.id}/cutout`;
+  // pomer strán výrezu (zistí sa po načítaní obrázka) → „Pôvodná poloha"
+  // vráti 50/50/100 pri výreze na rovnakom plátne, inak DEFAULT
+  const [cutAspect, setCutAspect] = useState<number | null>(null);
+  const resetPos =
+    cutAspect !== null && Math.abs(cutAspect - photo.width / photo.height) < 0.01 ? SAME_CANVAS : DEFAULT;
   const [pos, setPos] = useState(cutout ? { x: cutout.x, y: cutout.y, scale: cutout.scale } : DEFAULT);
   // keď príde nový výrez zvonka (nahratie), prevezmi jeho polohu
   const [lastUrl, setLastUrl] = useState(cutout?.url ?? null);
@@ -60,14 +142,12 @@ export default function CutoutEditor({
 
   const dirty = !!cutout && (pos.x !== cutout.x || pos.y !== cutout.y || pos.scale !== cutout.scale);
 
-  if (!cover) return <Notice>{t.editor.cutoutNeedPhoto}</Notice>;
-
   const upload = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true);
     setError(null);
     try {
-      const res = (await uploadWithProgress(`/api/admin/works/${workId}/cutout`, file, () => {}, 90_000)) as unknown as { cutout: Cutout };
+      const res = (await uploadWithProgress(base, file, () => {}, 90_000)) as unknown as { cutout: Cutout };
       onChange(res.cutout);
     } catch (e) {
       setError(e instanceof Error ? e.message : t.common.error);
@@ -80,10 +160,10 @@ export default function CutoutEditor({
   const save = async (next: { x: number; y: number; scale: number } | null) => {
     setBusy(true);
     setError(null);
-    const r = await api<{ work: { cutout: Cutout | null } }>(`/api/admin/works/${workId}`, { method: "PATCH", json: { cutout: next } });
+    const r = await api<{ cutout: Cutout | null }>(base, { method: "PATCH", json: { cutout: next } });
     setBusy(false);
     if (!r.ok) return setError(r.error ?? t.common.error);
-    onChange(r.data?.work.cutout ?? null);
+    onChange(r.data?.cutout ?? null);
     setSaved(true);
   };
 
@@ -165,6 +245,7 @@ export default function CutoutEditor({
               src={cutout.url}
               alt=""
               draggable={false}
+              onLoad={(e) => setCutAspect(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
               onPointerDown={down}
               onPointerMove={moveP}
               onPointerUp={up}
@@ -197,7 +278,7 @@ export default function CutoutEditor({
               disabled={busy}
               onClick={() => {
                 setSaved(false);
-                setPos(DEFAULT);
+                setPos(resetPos);
               }}
             >
               {t.editor.cutoutReset}

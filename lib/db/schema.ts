@@ -144,9 +144,17 @@ export const homepageSettingsTable = pgTable("homepage_settings", {
 /** Text v 4 jazykoch: slovenčina povinná, ostatné voliteľné (null = použije sa SK). */
 export type I18nText = { sk: string; en?: string | null; de?: string | null; pl?: string | null };
 
+/** Fotka v hero pre každú tému (id z work_photos; null = predvolené). */
+export type HeroPhotos = { original: number | null; dark: number | null; light: number | null };
+
 /** Obsah domovskej stránky (homepage_settings.content). */
 export type HomeContent = {
   heroWorkId: number | null;          // dielo v hero (null = najnovšie vybrané)
+  // Fotka v hero podľa témy (2026-12-08). Prázdna téma → hlavná fotka
+  // diela heroWorkId (správanie pred touto zmenou). Staršie uložené
+  // nastavenia toto pole nemajú → pri čítaní ho doplní
+  // normalizeHomeContent (lib/admin/validate.ts).
+  heroPhotos: HeroPhotos;
   selectedWorkIds: number[];          // „Vybrané práce", max 5, v poradí
   intro: I18nText | null;             // úvodný odsek (null = slovník)
   about: { p1: I18nText | null; p2: I18nText | null };
@@ -230,11 +238,16 @@ export const worksTable = pgTable("works", {
   // tón diela (#rrggbb) — z palety hlavnej fotky; toneManual = vybral človek
   tone:          varchar("tone", { length: 7 }),
   toneManual:    boolean("tone_manual").notNull().default(false),
-  // výrez pre hero: priehľadné PNG + poloha a veľkosť v % fotky
+  // ZMRAZENÉ (2026-12-08): výrez pre hero bol pôvodne na diele. Od
+  // migrácie 0003 je výrez na FOTKE (work_photos.cutout_*) — hodnoty sa
+  // skopírovali na hlavnú fotku diela. Tieto stĺpce sa už nečítajú ani
+  // nezapisujú; ostávajú ako záloha, kým sa produkcia neoverí. Potom ich
+  // zmaže samostatná migrácia (Filip). Súbory, na ktoré ukazujú, sa
+  // dovtedy nemažú (lib/admin/repo.ts → allReferencedUrls).
   cutoutUrl:     text("cutout_url"),
-  cutoutX:       real("cutout_x"),       // stred výrezu, % šírky fotky
-  cutoutY:       real("cutout_y"),       // stred výrezu, % výšky fotky
-  cutoutScale:   real("cutout_scale"),   // šírka výrezu, % šírky fotky
+  cutoutX:       real("cutout_x"),
+  cutoutY:       real("cutout_y"),
+  cutoutScale:   real("cutout_scale"),
   // pôvod pri presune zo starých tabuliek (staré adresy → 308)
   legacySource:  varchar("legacy_source", { length: 20 }),  // "products" | "portfolio_items"
   legacyId:      integer("legacy_id"),
@@ -262,6 +275,14 @@ export const workPhotosTable = pgTable("work_photos", {
   focalY:    real("focal_y").notNull().default(50),
   // malá (~32 px) rozmazaná kópia ako data URI — pozadie pod „celou fotkou"
   blurData:  text("blur_data"),
+  // VÝREZ PRE HERO (2026-12-08, predtým na diele): priehľadné PNG na
+  // rovnakom plátne ako táto fotka + poloha a veľkosť v % fotky. Každá
+  // fotka môže mať vlastný → hero v každej téme (Pôvodná / Tmavá /
+  // Svetlá) môže ukázať inú fotku diela aj s jej výrezom.
+  cutoutUrl:   text("cutout_url"),
+  cutoutX:     real("cutout_x"),       // stred výrezu, % šírky fotky
+  cutoutY:     real("cutout_y"),       // stred výrezu, % výšky fotky
+  cutoutScale: real("cutout_scale"),   // šírka výrezu, % šírky fotky
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("work_photos_work_idx").on(t.workId)]);
 

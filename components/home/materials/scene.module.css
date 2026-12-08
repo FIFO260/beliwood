@@ -83,7 +83,10 @@
 }
 
 /* Logo v strede kruhu: šírka = podiel rezu (--logo-w z GrowthRings, vpísané
-   do kruhu s okrajom). Dve verzie bez pozadia — prepína ich téma. */
+   do kruhu s okrajom). Tri verzie bez pozadia — prepína ich téma:
+   Pôvodná (predvolená, aj bez atribútu) ľan + limetka, Tmavá krém +
+   tehla, Svetlá atrament + tehla. Skryté verzie sa vďaka next/image
+   (loading="lazy") ani nestiahnu. */
 .logoLayer {
   position: absolute;
   inset: 0;
@@ -96,12 +99,15 @@
   width: calc(var(--size) * var(--logo-w));
   height: auto;
 }
+.logoDark,
 .logoLight {
   display: none;
 }
-:global(:root[data-theme="light"]) .logoDark {
+:global(:root[data-theme="dark"]) .logoOriginal,
+:global(:root[data-theme="light"]) .logoOriginal {
   display: none;
 }
+:global(:root[data-theme="dark"]) .logoDark,
 :global(:root[data-theme="light"]) .logoLight {
   display: block;
 }

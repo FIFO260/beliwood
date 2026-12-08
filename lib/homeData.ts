@@ -19,8 +19,10 @@
 import { eq } from "drizzle-orm";
 import { db } from "./db/index";
 import { homepageSettingsTable, type HomeContent } from "./db/schema";
+import { normalizeHomeContent } from "./admin/validate";
 import { getSpecies, type Species } from "./species";
-import { getWorks, pickI18n, placeholderWork, type Work } from "./works";
+import { getWorks, pickI18n, placeholderWork, workWithPhoto, type Work } from "./works";
+import { THEMES, type Theme } from "./motion";
 import { authorName } from "./author";
 import type { Locale } from "./i18n-config";
 import {
@@ -34,9 +36,21 @@ import {
 /** Dielo pre domovskú stránku = spoločný tvar z lib/works.ts. */
 export type HomeWork = Work;
 
+/**
+ * Jedna podoba hero pre jednu alebo viac tém (Filip 2026-12-08). Dielo
+ * má ako hlavnú fotku tú, ktorá sa v týchto témach ukáže (aj s jej
+ * výrezom). Témy s tou istou fotkou sa spoja do jednej podoby →
+ * fotka je v HTML len raz.
+ */
+export interface HeroVariant {
+  themes: Theme[];
+  work: HomeWork;
+}
+
 export interface HomeData {
-  /** dielo pre hero (prvé vybrané; v dev s vlastnou ukážkovou fotkou) */
-  hero: HomeWork;
+  /** podoby hero podľa témy (najmenej jedna; prvá patrí predvolenej
+   *  Pôvodnej téme). Prepína ich CSS podľa <html data-theme>. */
+  heroes: HeroVariant[];
   /** presne 5 diel pre scénu „Vybrané práce" (doplnené zástupnými) */
   works: HomeWork[];
   /** diela pre ukážku časovej osi, od najnovšieho roku */
@@ -64,7 +78,8 @@ const WORKS_COUNT = 5;
 export async function readHomeContent(): Promise<HomeContent | null> {
   try {
     const [row] = await db.select({ c: homepageSettingsTable.content }).from(homepageSettingsTable).where(eq(homepageSettingsTable.id, 1));
-    return row?.c ?? null;
+    // staršie uložené nastavenia nemajú heroPhotos → doplní null
+    return row?.c ? normalizeHomeContent(row.c) : null;
   } catch {
     return null;
   }
@@ -131,6 +146,31 @@ export async function getHomeData(
   const variant = SAMPLE_HEROES[heroVariant ?? ""] ?? SAMPLE_HEROES.bowl;
   const heroBase = withSample(heroWork, variant.img);
   const hero: HomeWork = heroBase.sample ? { ...heroBase, cutout: variant.cutout } : heroBase;
+
+  // ── HERO PODĽA TÉMY (Filip 2026-12-08) ──────────────────────────
+  // V admine → Domov sa pre každú tému dá zvoliť fotka (heroPhotos).
+  // Fotka určuje aj DIELO (karta v hero ukáže to dielo, ku ktorému
+  // fotka patrí). Téma bez voľby, alebo s fotkou, ktorá už nie je
+  // zverejnená (zmazaná, dielo v koncepte), ukáže `hero` vyššie —
+  // správanie pred touto zmenou.
+  const forTheme = (t: Theme): HomeWork => {
+    const photoId = content?.heroPhotos[t];
+    if (!photoId) return hero;
+    for (const w of real) {
+      const i = w.photoIds.indexOf(photoId);
+      if (i >= 0) return workWithPhoto(w, i);
+    }
+    return hero;
+  };
+  // Spojiť témy s rovnakou fotkou (napr. Tmavá a Svetlá = pero na stole).
+  // Poradie podľa THEMES → prvá podoba je vždy tá Pôvodnej témy.
+  const heroes: HeroVariant[] = [];
+  for (const t of THEMES) {
+    const w = forTheme(t);
+    const same = heroes.find((h) => h.work.id === w.id && h.work.img === w.img);
+    if (same) same.themes.push(t);
+    else heroes.push({ themes: [t], work: w });
+  }
   const shownWorks = works.map((w, i) => withSample(w, SAMPLE_WORKS[i % SAMPLE_WORKS.length]));
 
   let shownTimeline = timeline;
@@ -155,7 +195,7 @@ export async function getHomeData(
   }
 
   return {
-    hero,
+    heroes,
     works: shownWorks,
     timeline: shownTimeline,
     materials: sp.list,

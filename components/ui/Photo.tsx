@@ -32,6 +32,11 @@ interface PhotoProps {
   sizes: string;
   /** najdôležitejšia fotka stránky (LCP) → načítať hneď */
   priority?: boolean;
+  /** priorita sťahovania BEZ predbežného načítania (preload). Hero podľa
+   *  témy (Filip 2026-12-08): fotiek je viac a vidno len jednu → všetky
+   *  ostanú „lazy" (skrytá sa nestiahne) a viditeľná dostane „high".
+   *  Postup odporúča dokumentácia next/image pre obrázky podľa témy. */
+  fetchPriority?: "high" | "low" | "auto";
   className?: string;
   imgClassName?: string;
   /** štítok [čoskoro]: "bottom" (predvolene), "top" (keď spodok prekrýva
@@ -67,6 +72,7 @@ export default function Photo({
   tone,
   sizes,
   priority = false,
+  fetchPriority,
   className = "",
   imgClassName = "",
   labelPlacement = "bottom",
@@ -140,6 +146,7 @@ export default function Photo({
           fill
           sizes={sizes}
           priority={priority}
+          fetchPriority={fetchPriority}
           style={posStyle}
           className={`${fitClass} ${
             posStyle ? "[object-position:var(--op-p)] md:[object-position:var(--op-d)]" : ""

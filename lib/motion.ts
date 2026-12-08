@@ -43,6 +43,22 @@ export type MotionPref = "on" | "off" | null;
 /** Kľúče v localStorage — rovnaké používa hlavičkový skript nižšie. */
 export const MOTION_KEY = "bw-motion";
 export const THEME_KEY = "bw-theme";
+
+/**
+ * TÉMY (Filip 2026-12-08). Poradie = poradie v prepínači.
+ *  - "original" — Pôvodná (atrament + ľan + limetka), PREDVOLENÁ:
+ *    platí aj bez atribútu data-theme (nová návšteva, vypnutý JS)
+ *  - "dark"     — Tmavá (nočná + tehlová)
+ *  - "light"    — Svetlá (papier)
+ * Hodnoty "dark" a "light" boli v úložisku aj predtým (len po kliknutí
+ * na prepínač) → kto si tému vybral, ostane pri nej.
+ */
+export const THEMES = ["original", "dark", "light"] as const;
+export type Theme = (typeof THEMES)[number];
+export const DEFAULT_THEME: Theme = "original";
+/** Je reťazec platná téma? (úložisko môže obsahovať čokoľvek) */
+export const isTheme = (v: unknown): v is Theme =>
+  typeof v === "string" && (THEMES as readonly string[]).includes(v);
 /** sessionStorage: úvod v hero (malá fotka → celý rám) už prebehol. */
 export const INTRO_KEY = "bw-intro";
 /** sessionStorage: výsledok merania FPS, aby sa nemeral na každej stránke. */
@@ -199,7 +215,7 @@ export function restoreHtmlAttributes(): boolean {
   if (!d.hasAttribute("data-theme")) {
     try {
       const t = window.localStorage.getItem(THEME_KEY);
-      if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
+      if (isTheme(t)) d.setAttribute("data-theme", t);
     } catch {}
   }
   if (!d.hasAttribute("data-motion")) {
@@ -209,4 +225,4 @@ export function restoreHtmlAttributes(): boolean {
   return false;
 }
 
-export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var p=null;try{p=localStorage.getItem("${MOTION_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("motion");if(q==="on"||q==="off")p=q;var m=window.matchMedia,n=navigator,f=false;try{f=sessionStorage.getItem("${FPS_KEY}")==="low"}catch(e){}var w=m("(pointer: coarse)").matches||innerWidth<768||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||(n.connection&&n.connection.saveData===true)||f;var r=m("(prefers-reduced-motion: reduce)").matches;var pr=p==="off"||(p!=="on"&&r)?"reduced":w?"lite":"full";d.setAttribute("data-motion",pr);try{if(pr==="full"&&sessionStorage.getItem("${INTRO_KEY}")!=="1")d.setAttribute("data-intro","1")}catch(e){}})()`;
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("${THEME_KEY}");if(t==="original"||t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var p=null;try{p=localStorage.getItem("${MOTION_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("motion");if(q==="on"||q==="off")p=q;var m=window.matchMedia,n=navigator,f=false;try{f=sessionStorage.getItem("${FPS_KEY}")==="low"}catch(e){}var w=m("(pointer: coarse)").matches||innerWidth<768||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||(n.connection&&n.connection.saveData===true)||f;var r=m("(prefers-reduced-motion: reduce)").matches;var pr=p==="off"||(p!=="on"&&r)?"reduced":w?"lite":"full";d.setAttribute("data-motion",pr);try{if(pr==="full"&&sessionStorage.getItem("${INTRO_KEY}")!=="1")d.setAttribute("data-intro","1")}catch(e){}})()`;

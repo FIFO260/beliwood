@@ -72,6 +72,7 @@ async function audit(sql: postgres.TransactionSql, fp: string) {
 
     const refs = await sql<{ source: string; id: string; url: string }[]>`
       select 'works.photo' as source, (work_id::text || '/' || id::text) as id, url from work_photos
+      union all select 'works.photo-cutout', (work_id::text || '/' || id::text), cutout_url from work_photos where cutout_url is not null
       union all select 'works.cutout', id::text, cutout_url from works where cutout_url is not null
       union all select 'materials.photo', (material_id::text || '/' || id::text), url from material_photos
       union all select 'products.img', id::text, img from products where img is not null and img <> ''

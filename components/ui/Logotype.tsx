@@ -5,16 +5,15 @@
 // sú z pôvodného logotypu (public/logo.svg), farby z novej palety;
 // dáta generuje scripts/brand-logo.ts (logotype.generated.ts).
 //  - „Beli" = currentColor → sleduje farbu navigácie: nad fotkou hero
-//    krémová (--on-photo) v oboch témach, inak farba textu témy
-//    (krém v tmavej, atrament v svetlej),
-//  - „Wood" = tehlová značky #A55F2D (rovnaká v oboch témach).
+//    svetlá (--on-photo) vo všetkých témach, inak farba textu témy
+//    (ľan v Pôvodnej, krém v Tmavej, atrament v Svetlej),
+//  - „Wood" = var(--logo-wood) z app/globals.css: limetka v Pôvodnej
+//    (ako pôvodné logo, Filip 2026-12-08), tehlová v Tmavej a Svetlej.
 // Inline SVG (nie <img>): žiadna ďalšia požiadavka a farba ide z CSS.
 // Ozdoba — názov nesie odkaz okolo (aria-label), preto aria-hidden.
 // ============================================================
 
 import { LOGOTYPE_BELI, LOGOTYPE_VIEWBOX, LOGOTYPE_WOOD } from "./logotype.generated";
-
-const BRICK = "#A55F2D";
 
 export default function Logotype({ className = "" }: { className?: string }) {
   return (
@@ -26,7 +25,8 @@ export default function Logotype({ className = "" }: { className?: string }) {
           </g>
         ))}
       </g>
-      <g fill={BRICK}>
+      {/* fill cez style: atribút fill="var(...)" SVG nepozná, CSS áno */}
+      <g style={{ fill: "var(--logo-wood)" }}>
         {LOGOTYPE_WOOD.map((s, i) => (
           <g key={i} transform={s.transform}>
             <path d={s.d} />

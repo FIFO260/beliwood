@@ -23,7 +23,7 @@ import type { AdminWork } from "@/lib/admin/repo";
 import type { I18nText } from "@/lib/db/schema";
 import PhotoManager from "./PhotoManager";
 import PhotoFramingEditor from "./PhotoFramingEditor";
-import CutoutEditor, { type Cutout } from "./CutoutEditor";
+import CutoutEditor from "./CutoutEditor";
 import I18nField from "./I18nField";
 import { Button, Field, Notice, api, inputClass } from "./ui";
 import StickyBar from "./StickyBar";
@@ -284,11 +284,14 @@ export default function WorkEditor({ initial, materials }: { initial: AdminWork;
         <h2 id="cut-h" className="mb-2 text-ui font-medium">
           {t.editor.cutoutTitle}
         </h2>
+        {/* výrez má každá fotka zvlášť (2026-12-08); ktorá fotka je
+            v hero pre ktorú tému, sa volí v admine → Domov */}
         <CutoutEditor
           workId={work.id}
-          cover={cover ? { url: cover.url, width: cover.width, height: cover.height } : null}
-          cutout={work.cutout}
-          onChange={(c: Cutout | null) => setWork((w) => ({ ...w, cutout: c }))}
+          photos={work.photos}
+          onChange={(photoId, c) =>
+            setWork((w) => ({ ...w, photos: w.photos.map((p) => (p.id === photoId ? { ...p, cutout: c } : p)) }))
+          }
         />
       </section>
 
