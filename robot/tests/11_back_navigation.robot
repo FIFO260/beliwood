@@ -1,0 +1,113 @@
+*** Settings ***
+Documentation       Back / forward must return to exactly where the visitor was (9 Dec 2026, desktop trackpad
+...                 swipe-back, the browser ← button, iPhone swipe): after opening a work from the home page and going
+...                 back, the home page is at the same scroll position — also inside the pinned "Vybrané práce" — the
+...                 intro does not replay, nothing in the page blocks the browser's swipe-back gesture
+...                 (no overscroll-behavior on html/body at rest), and the mobile menu's scroll lock is released when
+...                 the page is hidden (pagehide / bfcache). Only reads — runs on next dev and the production build.
+Test Tags           public    navigation
+Resource            ../resources/public.resource
+Suite Setup         Start The Public Suite
+Suite Teardown      Close Browser
+
+
+*** Test Cases ***
+Back returns to the same place on the home page
+    [Template]    Back from a work returns to the same place on a ${kind} screen
+    wide
+    phone
+
+Forward and back again still return to the same place
+    Open the home page and scroll to the selected works    wide
+    ${before}=    The scroll state
+    Open the work under the selected works photo
+    Go Back
+    Wait For Function    () => location.pathname === "/sk"
+    Sleep    2.5s
+    Go Forward
+    Wait For Function    () => /^[/]sk[/]portfolio[/][0-9]+$/.test(location.pathname)
+    Sleep    1s
+    Go Back
+    Wait For Function    () => location.pathname === "/sk"
+    Sleep    2.5s
+    ${after}=    The scroll state
+    Should Be True    abs(${after}[y] - ${before}[y]) <= 20    msg=after forward and back again: y=${after}[y], was ${before}[y]
+    [Teardown]    Close Context
+
+Nothing at rest blocks the browser's swipe-back gesture
+    [Documentation]    overscroll-behavior(-x) other than "auto" on html/body turns the horizontal swipe-back gesture off
+    ...                in Chrome/Zen/Safari. It is only allowed while the mobile menu is open.
+    New Context    viewport=${VIEWPORT}
+    New Page    ${BASE_URL}/sk
+    Wait For Load State    networkidle
+    ${o}=    Evaluate JavaScript    ${None}
+    ...    () => ({ html: getComputedStyle(document.documentElement).overscrollBehaviorX, body: getComputedStyle(document.body).overscrollBehaviorX })
+    Should Be Equal    ${o}[html]    auto    msg=<html> blocks the swipe-back gesture
+    Should Be Equal    ${o}[body]    auto    msg=<body> blocks the swipe-back gesture
+    [Teardown]    Close Context
+
+The mobile menu's scroll lock is released when the page is hidden
+    New Context    viewport=${{ {"width": 390, "height": 844} }}    isMobile=${True}    hasTouch=${True}
+    New Page    ${BASE_URL}/sk
+    Wait For Load State    networkidle
+    Wait For Elements State    css=header details summary    visible
+    Click    css=header details summary
+    Wait For Elements State    css=#mobile-menu    visible
+    ${locked}=    Evaluate JavaScript    ${None}    () => document.body.style.position === "fixed" || getComputedStyle(document.documentElement).overflow === "hidden"
+    Should Be True    ${locked}    msg=the menu did not lock the page (the test would prove nothing)
+    # the page goes into the browser's back/forward cache (iPhone swipe, ← button to another site)
+    Evaluate JavaScript    ${None}    () => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }))
+    Sleep    0.6s
+    ${after}=    Evaluate JavaScript    ${None}
+    ...    () => ({ open: document.querySelector("header details").open, pos: getComputedStyle(document.body).position, ov: getComputedStyle(document.documentElement).overflow, obx: getComputedStyle(document.documentElement).overscrollBehaviorX })
+    Should Not Be True    ${after}[open]    msg=the menu is still open after pagehide
+    Should Not Be Equal    ${after}[pos]    fixed    msg=<body> is still pinned (scroll lock not released)
+    Should Not Be Equal    ${after}[ov]    hidden    msg=<html> still has overflow hidden
+    Should Be Equal    ${after}[obx]    auto    msg=overscroll-behavior stayed on after the lock
+    [Teardown]    Close Context
+
+
+*** Keywords ***
+Open the home page and scroll to the selected works
+    [Arguments]    ${kind}
+    IF    "${kind}" == "wide"
+        New Context    viewport=${{ {"width": 1440, "height": 900} }}
+    ELSE
+        New Context    viewport=${{ {"width": 390, "height": 844} }}    isMobile=${True}    hasTouch=${True}
+    END
+    New Page    ${BASE_URL}/sk
+    Wait For Load State    networkidle
+    Sleep    1.5s
+    # The position a visitor would scroll to: wide = 900 px into the pinned section (the 3rd work or so), phone =
+    # 600 px into the stacked list. Set through the smoother / window, like scrolling does (Playwright's own
+    # scrollIntoView would move the smoother's wrapper element instead of the window).
+    Evaluate JavaScript    ${None}
+    ...    () => { const top = document.querySelector(".works").getBoundingClientRect().top + scrollY; const y = Math.round(top + ${{ 900 if "${kind}" == "wide" else 600 }}); if (window.__smoother) window.__smoother.scrollTo(y, false); else window.scrollTo({ top: y, behavior: "instant" }); }
+    Sleep    2s
+
+Open the work under the selected works photo
+    [Documentation]    A real click on the photo link of the work on screen; done in the page so nothing scrolls first.
+    Evaluate JavaScript    ${None}    () => (document.querySelector('.work[data-active="true"] .work-photo-link') || document.querySelector(".work-photo-link")).click()
+    Wait For Function    () => /^[/]sk[/]portfolio[/][0-9]+$/.test(location.pathname)
+
+The scroll state
+    ${s}=    Evaluate JavaScript    ${None}
+    ...    () => ({ y: Math.round(scrollY), active: [...document.querySelectorAll(".work")].findIndex((w) => w.dataset.active === "true"), intro: document.querySelectorAll(".is-intro").length, introAttr: document.documentElement.hasAttribute("data-intro") })
+    RETURN    ${s}
+
+Back from a work returns to the same place on a ${kind} screen
+    Open the home page and scroll to the selected works    ${kind}
+    ${before}=    The scroll state
+    Should Be True    ${before}[y] > 300    msg=the test did not scroll the home page (y=${before}[y])
+    Open the work under the selected works photo
+    Sleep    1.5s
+    Go Back
+    Wait For Function    () => location.pathname === "/sk"
+    Sleep    2.5s    # the position is re-applied until the pinned sections have their final height
+    ${after}=    The scroll state
+    Should Be True    abs(${after}[y] - ${before}[y]) <= 20    msg=${kind}: back landed at y=${after}[y], was ${before}[y]
+    IF    "${kind}" == "wide"
+        Should Be Equal As Integers    ${after}[active]    ${before}[active]    msg=a different work is on screen after back
+    END
+    Should Be Equal As Integers    ${after}[intro]    0    msg=the intro played again on back
+    [Teardown]    Close Context

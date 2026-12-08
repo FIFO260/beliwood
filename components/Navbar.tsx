@@ -169,11 +169,15 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     window.addEventListener("keydown", onKey);
     window.addEventListener("popstate", onBack);
     window.addEventListener("pageshow", onShow);
+    // odchod zo stránky (aj do „zálohy stránok" — bfcache): menu zavrieť HNEĎ,
+    // aby sa zámok scrollu uvoľnil ešte pred uložením stránky, nielen po návrate
+    window.addEventListener("pagehide", onBack);
     mq.addEventListener("change", onMq);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("popstate", onBack);
       window.removeEventListener("pageshow", onShow);
+      window.removeEventListener("pagehide", onBack);
       mq.removeEventListener("change", onMq);
     };
   }, []);
