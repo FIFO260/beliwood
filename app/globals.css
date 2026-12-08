@@ -543,6 +543,29 @@ html[data-intro] [data-intro-clip]:not(.is-intro) {
 .works[data-mode="pin"] .work {
   grid-template-rows: minmax(0, 1fr);
 }
+/* Fotka je aj odkaz na detail diela (Filip 2026-12-09). V režime pin
+   dedí výšku scény; vo „stack" má výšku fotky. Bez tieňa: nápovedou je
+   ukazovateľ a jemné priblíženie fotky, tlačidlo „Pozrieť dielo" dostane
+   obrys ako pri vlastnom hoveri. Len kde je hover (myš), nie na dotyku. */
+.work-photo-link {
+  display: block;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.works[data-mode="pin"] .work-photo-link {
+  height: 100%;
+}
+@media (hover: hover) {
+  .work:has(.work-photo-link:hover) .work-cta {
+    border-color: var(--color-fg);
+  }
+  html:not([data-motion="reduced"]) .work-photo-link [data-photo] img {
+    transition: transform 0.7s var(--curve-out-expo);
+  }
+  html:not([data-motion="reduced"]) .work-photo-link:hover [data-photo] img {
+    transform: scale(1.025);
+  }
+}
 /* fotka aktívneho diela sa odhalí zdola nahor (clip-path) */
 .works[data-mode="pin"] .work .work-photo {
   clip-path: inset(100% 0 0 0);
@@ -563,7 +586,8 @@ html[data-motion="lite"] .timeline [data-year-row]:not(.is-current) .tl-year {
   transition: opacity 0.4s var(--curve-out-expo);
 }
 /* aktuálny rok ukazuje štítok pri štvorčeku → rok v riadku sa skryje */
-html[data-motion="full"] .timeline [data-year-row].is-current .tl-year {
+html[data-motion="full"] .timeline [data-year-row].is-current .tl-year,
+html[data-motion="lite"] .timeline [data-year-row].is-current .tl-year {
   opacity: 0;
 }
 

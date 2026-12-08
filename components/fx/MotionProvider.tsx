@@ -128,17 +128,43 @@ export default function MotionProvider({ children }: { children: React.ReactNode
       const v = window.sessionStorage.getItem(FPS_KEY);
       measured = v === "low" || v === "ok";
     } catch {}
+    // Jedno pomalé meranie hneď po načítaní (hydratácia, obrázky, v `next dev`
+    // aj kompilácia) ešte neznamená slabé zariadenie — a „lite" by sa
+    // zapamätalo na celú návštevu (časová os, pripnuté scény, plynulý scroll
+    // by stáli). Preto sa NÍZKY výsledok najprv overí druhým meraním o chvíľu
+    // neskôr; zníži sa len keď vyjdú obe nízke. Dobrý výsledok platí hneď.
+    let probing = false;
+    const store = (low: boolean) => {
+      measured = true;
+      try {
+        window.sessionStorage.setItem(FPS_KEY, low ? "low" : "ok");
+      } catch {}
+    };
     const measure = () => {
-      if (cancelled || measured || currentProfile() !== "full") return;
+      if (cancelled || measured || probing || currentProfile() !== "full") return;
+      probing = true;
       probeLowFps().then((res) => {
-        if (cancelled || !res) return; // neférové meranie → skúsi sa neskôr
-        measured = true;
-        // zapamätá sa len výsledok z férového merania
-        try {
-          window.sessionStorage.setItem(FPS_KEY, res.low ? "low" : "ok");
-        } catch {}
-        if (res.low) apply(detectProfile());
-        logProfile("po meraní FPS", `${res.fps} snímok/s${res.low ? " → lite" : ""}`);
+        if (cancelled || !res) {
+          probing = false; // neférové meranie → skúsi sa neskôr
+          return;
+        }
+        if (!res.low) {
+          probing = false;
+          store(false);
+          logProfile("po meraní FPS", `${res.fps} snímok/s`);
+          return;
+        }
+        // nízke: overiť po ~2,5 s, keď sa stránka usadila
+        window.setTimeout(() => {
+          if (cancelled) return;
+          probeLowFps().then((again) => {
+            probing = false;
+            if (cancelled || !again) return;
+            store(again.low);
+            if (again.low) apply(detectProfile());
+            logProfile("po overení FPS", `${res.fps} → ${again.fps} snímok/s${again.low ? " → lite" : ""}`);
+          });
+        }, 2500);
       });
     };
     measure();
