@@ -56,15 +56,6 @@ interface HeroT {
 }
 
 /**
- * Najväčšia šírka (CSS px) z `sizes`, ktorú si telefón vyžiada. Prehliadač
- * `sizes` násobí hustotou pixelov: 680 px × 3 = 2040 → variant 2048 px (nie 3840).
- * Bez stropu si telefón (okno 390×823, hustota 1,75–3) pýtal variant 3840 px
- * (220 KiB pre jednu fotku; Lighthouse 2026-12-09). Fotka hero je pod stmavením
- * a názvom, 2048 px na telefóne stačí (výrez rámu je len ~30 % jej šírky).
- */
-const PHONE_MAX_PX = 680;
-
-/**
  * `sizes` pre fotku hero (Filip 2026-12-07). Rám je celá obrazovka a fotka
  * ho VYPĹŇA (object-cover). Keď je okno užšie ako pomer strán fotky (telefón
  * na výšku, ale aj úzke okno), fotka sa kreslí podľa VÝŠKY: šírka ≈ výška
@@ -72,25 +63,31 @@ const PHONE_MAX_PX = 680;
  * ~3× menšiu verziu (390 px okno, fotka 4:3 sa kreslí ~1 120 px široká).
  *
  * Podmienka (max-aspect-ratio: šírka/výška fotky) = okno je „užšie" ako
- * fotka → `<pomer × 100>vh`, najviac však PHONE_MAX_PX; inak 100vw. Mediálna
- * podmienka namiesto max() v `sizes`, lebo ju podporujú všetky prehliadače.
- * vh namiesto svh: jednotky v `sizes` sa majú držať jednoduché.
+ * fotka → `<pomer × 100>vh`; inak 100vw. Mediálna podmienka namiesto
+ * max() v `sizes`, lebo ju podporujú všetky prehliadače. vh namiesto svh:
+ * jednotky v `sizes` sa majú držať jednoduché.
+ *
+ * ŽIADNY strop tu: telefón si pýta aspoň kreslenú šírku (Filip 2026-12-09:
+ * „aspoň tak široká, ako sa kreslí, najviac 2048 px, aby hero nebolo
+ * rozmazané"). Najväčší variant obmedzuje `images.deviceSizes` v
+ * next.config.ts (2048, nie 3840): pri hustote 3 prehliadač nad 2048
+ * dostane práve 2048, nikdy menší než potrebuje do toho limitu.
  */
 function heroSizes(photo: { width: number; height: number } | null | undefined): string {
   if (!photo?.width || !photo.height) return "100vw";
   const vh = Math.ceil((photo.width / photo.height) * 100);
-  return `(max-aspect-ratio: ${photo.width}/${photo.height}) min(${vh}vh, ${PHONE_MAX_PX}px), 100vw`;
+  return `(max-aspect-ratio: ${photo.width}/${photo.height}) ${vh}vh, 100vw`;
 }
 
 /**
  * `sizes` pre výrez z admina: kreslí sa v šírke fotky × mierka výrezu
- * (viď cutoutStyle). V užšom okne (kreslí sa podľa výšky) `<pomer × mierka>vh`
- * s tým istým stropom ako fotka, inak mierka × šírka okna.
+ * (viď cutoutStyle). V užšom okne (kreslí sa podľa výšky) `<pomer × mierka>vh`,
+ * inak mierka × šírka okna. Strop 2048 px dáva next.config.ts (deviceSizes).
  */
 function cutoutSizes(photo: { width: number; height: number }, scalePct: number): string {
   const k = scalePct / 100;
   const vh = ((photo.width / photo.height) * k * 100).toFixed(1);
-  return `(max-aspect-ratio: ${photo.width}/${photo.height}) min(${vh}vh, ${PHONE_MAX_PX}px), calc(100vw * ${k.toFixed(3)})`;
+  return `(max-aspect-ratio: ${photo.width}/${photo.height}) ${vh}vh, calc(100vw * ${k.toFixed(3)})`;
 }
 
 /**

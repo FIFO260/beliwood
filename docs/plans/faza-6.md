@@ -5,7 +5,7 @@
 > Vetva na realizáciu: `faza-6-kvalita` z `main` (po schválení).
 >
 > **Rýchle výhry hotové 2026-12-09 (vetva `hero-telefon`, rozhodol Filip):** výrezy cez `next/image` (WebP s
-> priehľadnosťou, žiadny holý PNG z Blob), strop `sizes` hero na telefóne (najviac 2048 px, nie 3840),
+> priehľadnosťou, žiadny holý PNG z Blob), najväčší vygenerovaný variant obrázkov 2048 px (`images.deviceSizes` v next.config.ts, nie 3840); `sizes` hero ostáva presné — telefón dostane aspoň kreslenú šírku, najviac 2048 px,
 > `aria-label` na úvodnom `<p>` preč (`SplitText aria: "none"`), štítok `[čoskoro]` na dlaždiciach ≥ 6,9 : 1,
 > hero dim 0,45 len v Pôvodnej (hlavička ≥ 4,5 : 1). `preconnect` na Blob netreba: prehliadač už nehovorí
 > s Blobom priamo (všetko ide cez `/_next/image`). **Lokálny produkčný build /sk po týchto zmenách:**

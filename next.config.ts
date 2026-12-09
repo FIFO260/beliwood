@@ -58,6 +58,11 @@ const nextConfig: NextConfig = {
     // poistka — keby sa cudzia URL dostala do DB, next/image ju odmietne
     // optimalizovať a nezobrazí ju. Pred odstránením bolo overené (read-only SQL),
     // že žiadny riadok v DB na tieto domény neodkazuje.
+    // NAJVÄČŠÍ vygenerovaný variant je 2048 px (predvolene by bol aj 3840): telefón s
+    // hustotou 3 a fotkou kreslenou ~1 100 px (hero je cover) by si inak vypýtal 3840 px
+    // (220 KiB na fotku, Lighthouse 2026-12-09). `sizes` ostáva presné — prehliadač si
+    // pýta aspoň kreslenú šírku — a nad 2048 dostane práve 2048. (Filip 2026-12-09)
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     remotePatterns: [
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
