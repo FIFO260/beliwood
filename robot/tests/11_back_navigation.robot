@@ -6,6 +6,7 @@ Documentation       Back / forward must return to exactly where the visitor was 
 ...                 (no overscroll-behavior on html/body at rest), and the mobile menu's scroll lock is released when
 ...                 the page is hidden (pagehide / bfcache). Only reads — runs on next dev and the production build.
 Test Tags           public    navigation
+# Firefox/Zen: npm run test:robot:firefox runs this suite (and 09_home_timeline) in Playwright's Firefox
 Resource            ../resources/public.resource
 Suite Setup         Start The Public Suite
 Suite Teardown      Close Browser
@@ -44,6 +45,24 @@ Nothing at rest blocks the browser's swipe-back gesture
     ...    () => ({ html: getComputedStyle(document.documentElement).overscrollBehaviorX, body: getComputedStyle(document.body).overscrollBehaviorX })
     Should Be Equal    ${o}[html]    auto    msg=<html> blocks the swipe-back gesture
     Should Be Equal    ${o}[body]    auto    msg=<body> blocks the swipe-back gesture
+    [Teardown]    Close Context
+
+A horizontal trackpad swipe is left to the browser, a vertical scroll is still handled
+    [Documentation]    Firefox/Zen (and Chrome on a Mac) start the two-finger swipe-back from horizontal wheel events the
+    ...                page does not cancel. The smooth scroll's normaliser cancels every wheel event it sees, so
+    ...                horizontal ones must not reach it. A cancelable wheel event is dispatched: dispatchEvent returns
+    ...                false when somebody called preventDefault(). The vertical one MUST come back cancelled, otherwise
+    ...                the normaliser is off and the horizontal "not cancelled" proves nothing.
+    New Context    viewport=${VIEWPORT}
+    New Page    ${BASE_URL}/sk
+    Wait For Load State    networkidle
+    Sleep    1.5s
+    ${r}=    Evaluate JavaScript    ${None}
+    ...    () => { const fire = (dx, dy) => document.body.dispatchEvent(new WheelEvent("wheel", { deltaX: dx, deltaY: dy, bubbles: true, cancelable: true })); return { smoother: !!window.__smoother, horizontal: fire(80, 0), diagonal: fire(50, 10), vertical: fire(0, 80) }; }
+    Skip If    not ${r}[smoother]    msg=no smooth scroll on this screen (the normaliser is off, nothing to check)
+    Should Not Be True    ${r}[vertical]    msg=a vertical wheel event was not handled — the normaliser is off, this test proves nothing
+    Should Be True    ${r}[horizontal]    msg=a horizontal wheel event was cancelled — the browser's swipe-back gesture cannot start
+    Should Be True    ${r}[diagonal]    msg=a mostly-horizontal wheel event was cancelled — the swipe-back gesture cannot start
     [Teardown]    Close Context
 
 The mobile menu's scroll lock is released when the page is hidden

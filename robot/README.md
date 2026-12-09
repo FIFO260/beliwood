@@ -39,7 +39,7 @@ doesn't come from a signed-in person on this site.
 | `05_security` | Without a session: admin pages → sign-in, API → 401; a write from a foreign Origin → 403 even with a valid session; the 11th wrong sign-in in 15 minutes → 429 |
 | `06_hero` | The home page cut-out (dragged in the admin over **a photo**; since 8 Dec 2026 each photo has its own) covers the drawn photo exactly at 1440, 1920 and 390 px, after the intro animation (regression of 6 Dec 2026: the intro cleared the cut-out's centring and it sat half its size off); **each site theme shows its own hero photo** (Domov → heroPhotos): a new visitor gets Pôvodná, picking Tmavá in the pill swaps the photo without a reload or a shift, and the choice survives a reload; a phone downloads the hero photo at least as wide as it is drawn in the tall frame (`sizes`, 7 Dec 2026) |
 | `09_home_timeline` | The timeline square travels down the line, the line above it brightens and the current year is highlighted — in the full profile and in a forced "lite" session, on `/portfolio` and on the home teaser; timeline photos stay inside the content width; on the home page the photo of a selected work opens its detail (wide: pinned, phone: stacked) and is not a second focusable link |
-| `11_back_navigation` | Home → open a work from "Vybrané práce" → back (and forward, back again): the home page is within 20 px of where it was, also inside the pinned section, on a wide screen and a phone; the intro does not replay; nothing at rest sets `overscroll-behavior` (it would block the browser's swipe-back); the mobile menu's scroll lock is released on `pagehide` |
+| `11_back_navigation` | Home → open a work from "Vybrané práce" → back (and forward, back again): the home page is within 20 px of where it was, also inside the pinned section, on a wide screen and a phone; the intro does not replay; nothing at rest sets `overscroll-behavior` (it would block the browser's swipe-back); the mobile menu's scroll lock is released on `pagehide` | A horizontal wheel event (trackpad swipe-back) is not cancelled by the page while a vertical one still is (Firefox/Zen start the swipe from horizontal wheel events the page leaves alone) |
 | `07_file_safety` | Photo files are deleted only in their own environment (the running dev server refuses production and preview Blob URLs) and only when no other row still uses them (two works sharing a file: deleting one keeps it) |
 | `10_production_build` | Only in `npm run test:robot:prod`: `/dev/framing`, `/api/dev/db-fingerprint` and `/api/dev/delete-policy` are 404; a visitor's browser makes **no requests to other sites** |
 
@@ -136,3 +136,15 @@ Dependencies: Robot Framework 7.5.1 and Browser library 21.0.0 (Playwright under
 as the Muro2 suite. Every package, direct and transitive, was at least 14 days old when pinned. Test photos are small
 PNGs generated with the standard library (`libraries/images.py`), so the suite has no real or stock photos and no
 image dependency.
+
+## Firefox / Zen
+
+The suite runs in any Playwright browser: `--variable BROWSER:firefox` (default `chromium`).
+`npm run test:robot:firefox` runs the back-navigation and timeline suites (tags `navigation`, `timeline`) in Playwright's
+Firefox — the Gecko engine behind Zen. Needs Firefox installed in the library: `robot/setup.sh` installs
+`chromium firefox` together (**`rfbrowser init` deletes browsers that are not named in the same call** — running
+`rfbrowser init firefox` alone removes Chromium). On the Mac this was written on (Darwin 27.2), Playwright's Firefox 157
+refuses to start with any profile folder ("Could not find profile folder"), so the Firefox run has **not** been
+executed there; the logic it checks (restore after back, wheel events) is engine-independent JavaScript and is covered
+in Chromium.
+

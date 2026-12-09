@@ -92,6 +92,21 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     }
 
     const isDesktop = window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches;
+
+    // GESTO SPÄŤ na trackpade (Filip 2026-12-09, Zen/Firefox, Chrome na Macu):
+    // normalizeScroll počúva KAŽDÉ wheel udalosť (non-passive) a volá
+    // preventDefault — aj vodorovnú. Prehliadač potom nezačne gesto
+    // „potiahnutie dvoma prstami = Späť" (Firefox ho spúšťa z vodorovných
+    // wheel udalostí, ktoré stránka nezruší). Vodorovné (|deltaX| > |deltaY|)
+    // preto zachytíme vo FÁZE ZACHYTENIA na okne ešte pred GSAPom a ďalej
+    // ich nepustíme — GSAP ich nevidí, nezruší ich, a prehliadač naloží s nimi
+    // po svojom. Zvislé ostávajú pod normalizerom ako doteraz. Poslucháč sa
+    // registruje PRED vytvorením smootheru, aby bol vždy prvý.
+    const letSwipeThrough = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.stopImmediatePropagation();
+    };
+    if (isDesktop) window.addEventListener("wheel", letSwipeThrough, { capture: true, passive: true });
+
     const smoother = ScrollSmoother.create({
       wrapper: wrapperRef.current!,
       content: contentRef.current!,
@@ -103,6 +118,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     window.__smoother = smoother;
 
     return () => {
+      window.removeEventListener("wheel", letSwipeThrough, { capture: true });
       smoother.kill();
       window.__smoother = null;
     };

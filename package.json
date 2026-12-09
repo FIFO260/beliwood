@@ -20,6 +20,7 @@
     "test:unit": "tsx --test 'lib/**/*.test.ts'",
     "test:robot:unit": "robot/.venv/bin/python -m unittest discover -s robot/libraries -p \"test_*.py\"",
     "test:robot": "npm run test:robot:unit && robot/.venv/bin/robot --name \"BeliWood acceptance\" --pythonpath robot/libraries --exclude prod --outputdir robot/results robot/tests",
+    "test:robot:firefox": "robot/.venv/bin/robot --name \"BeliWood acceptance (Firefox)\" --pythonpath robot/libraries --variable BROWSER:firefox --include navigation --include timeline --outputdir robot/results/firefox robot/tests",
     "test:robot:prod": "npm run test:robot:unit && robot/run-prod.sh"
   },
   "dependencies": {
