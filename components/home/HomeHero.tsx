@@ -36,7 +36,6 @@ import GlassCard from "@/components/ui/GlassCard";
 import { useMotion } from "@/components/fx/MotionProvider";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/fx/gsap";
 import { INTRO_KEY } from "@/lib/motion";
-import { computeSplit, cutoutBox } from "@/lib/heroSplit";
 import type { HeroVariant, HomeWork } from "@/lib/homeData";
 
 interface HeroT {
@@ -54,6 +53,9 @@ interface HeroT {
   heroView: string;
   sample: string;
 }
+
+/** Rozloženie názvu na telefóne: "line" (jeden riadok) alebo "stack" (BELI / WOOD pod sebou). */
+const PHONE_TITLE: "line" | "stack" = "line";
 
 /**
  * `sizes` pre fotku hero (Filip 2026-12-07). Rám je celá obrazovka a fotka
@@ -178,94 +180,6 @@ export default function HomeHero({
       window.clearTimeout(timerId);
     };
   }, [variants.length]);
-
-  // ── TELEFÓN: názov rozdelený okolo výrezu (Filip 2026-12-09) ─────
-  // Na 390 px prekrylo pero „I" a „W" („BEL  VOOD"). Zmeriame skutočný názov
-  // a nepriehľadnú plochu výrezu vo výške názvu (variants[i].cutoutBands zo
-  // servera) a podľa lib/heroSplit.ts:
-  //   split — „BELI" vľavo od pera, „WOOD" vpravo, názov menší (CSS premenné
-  //           na ráme, atribút data-hero-split na <section>),
-  //   front — pero sa nezmestí do medzery / tvar nepoznáme → názov PRED perom
-  //           (data-hero-front),
-  //   none  — pero názov neprekrýva → bez zmeny.
-  // Len pod 768 px; od 768 px sa všetko zruší (počítač ostáva ako bol).
-  // Prepočet pri zmene veľkosti rámu, témy (iná fotka a výrez) a načítaní písma.
-  useEffect(() => {
-    const root = rootRef.current;
-    const frame = root?.querySelector<HTMLElement>("[data-hero-photo]");
-    const h1 = frame?.querySelector<HTMLElement>("h1");
-    if (!root || !frame || !h1) return;
-    const mq = window.matchMedia("(max-width: 767.98px)");
-    // --text-hero se vyhodnotí už na :root (Tailwind), preto sa musí prepísať aj ono
-    const vars = ["--hero-size", "--text-hero", "--split-left", "--split-gap", "--split-right"];
-    const clear = () => {
-      root.removeAttribute("data-hero-split");
-      root.removeAttribute("data-hero-front");
-      vars.forEach((v) => frame.style.removeProperty(v));
-    };
-    const measure = () => {
-      clear();
-      if (!mq.matches) return;
-      // viditeľná podoba hero (iné témy majú display: none)
-      const shown = [...root.querySelectorAll<HTMLElement>("[data-variant]")].find(
-        (el) => getComputedStyle(el).display !== "none",
-      );
-      if (!shown) return; // žiadny výrez → nič neprekrýva názov
-      const v = variants[Number(shown.dataset.variant)];
-      if (!v?.work.cutout) return;
-      const halves = h1.querySelectorAll<HTMLElement>("[data-half]");
-      if (halves.length !== 2) return;
-      const frameW = frame.clientWidth;
-      const frameH = frame.clientHeight;
-      const photo = v.work.photoSize;
-      const bands = v.cutoutBands;
-      // tvar výrezu (alebo veľkosť fotky) nepoznáme → bezpečný záložný režim
-      if (!bands || !photo) {
-        root.setAttribute("data-hero-front", "");
-        return;
-      }
-      const res = computeSplit({
-        frameW,
-        baseSize: parseFloat(getComputedStyle(h1).fontSize),
-        beliW: halves[0].offsetWidth,
-        woodW: halves[1].offsetWidth,
-        titleTop: h1.offsetTop,
-        titleHeight: h1.offsetHeight,
-        box: cutoutBox({
-          frameW,
-          frameH,
-          photoAspect: photo.width / photo.height,
-          fx: (v.work.frames[0]?.focalX ?? 50) / 100,
-          fy: (v.work.frames[0]?.focalY ?? 50) / 100,
-          pos: v.work.cutoutPos,
-          bandsAspect: bands.aspect,
-        }),
-        bands,
-      });
-      if (res.mode === "front") root.setAttribute("data-hero-front", "");
-      if (res.mode === "split") {
-        root.setAttribute("data-hero-split", "");
-        frame.style.setProperty("--hero-size", `${res.size.toFixed(2)}px`);
-        frame.style.setProperty("--text-hero", `${res.size.toFixed(2)}px`);
-        frame.style.setProperty("--split-left", `${res.left.toFixed(1)}px`);
-        frame.style.setProperty("--split-gap", `${res.gap.toFixed(1)}px`);
-        frame.style.setProperty("--split-right", `${res.right.toFixed(1)}px`);
-      }
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(frame);
-    const mo = new MutationObserver(measure);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    mq.addEventListener("change", measure);
-    void document.fonts?.ready.then(measure);
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-      mq.removeEventListener("change", measure);
-      clear();
-    };
-  }, [variants]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -410,6 +324,10 @@ export default function HomeHero({
     <section
       ref={rootRef}
       data-light-hero={variants.some((v) => v.light) ? "" : undefined}
+      // NÁZOV NA TELEFÓNE (< 768 px, Filip 2026-12-09): veľký a PRED perom
+      // (výrez ho neprekrýva), pozri app/globals.css „Hero na telefóne".
+      // "line" = BELIWOOD v jednom riadku na celú šírku, "stack" = BELI nad WOOD.
+      data-hero-phone={PHONE_TITLE}
       className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3"
     >
       {/* data-hero-photo: navigácia nad ňou prepne na svetlý text (Navbar) */}
@@ -469,11 +387,11 @@ export default function HomeHero({
                a rovnaký box (object-cover), takže presne sedí. Stmavený
                ako fotka pod vrstvou stmavenia (--hero-bright 0.7), inak by
                mal svetlejší okraj ako jeho okolie. */}
-        {variants.map(({ themes, work }, vi) => {
+        {variants.map(({ themes, work }) => {
           if (!work.cutout) return null;
           const pos = cutoutStyle(work);
           return (
-            <div key={themes.join("-")} data-hero-for={themes.join(" ")} data-variant={vi}>
+            <div key={themes.join("-")} data-hero-for={themes.join(" ")}>
               <div data-intro-clip data-hero-layer className="pointer-events-none absolute inset-0">
                 {pos ? (
                   // VÝREZ Z ADMINA (Matej ho v admine potiahne na miesto) —
@@ -520,8 +438,9 @@ export default function HomeHero({
                  koniec slova ≈ stred + 2,3 em (BELIWOOD má šírku ~4,55 em) */}
         <p
           data-exit="right"
+          data-hero-script
           aria-hidden
-          className="pointer-events-none absolute top-[calc(var(--nav-h)+16vh+var(--hero-size)*0.8)] left-[var(--split-right,calc(50%+var(--hero-size)*2.32))] md:left-[calc(50%+var(--hero-size)*(2.32-var(--hero-script-shift,0)))] -translate-x-full font-script text-[calc(var(--hero-size)*0.58)] leading-none whitespace-nowrap text-on-photo md:top-[calc(14%+var(--hero-size)*0.8)]"
+          className="pointer-events-none absolute top-[calc(var(--nav-h)+16vh+var(--hero-size)*0.8)] left-[calc(50%+var(--hero-size)*2.32)] md:left-[calc(50%+var(--hero-size)*(2.32-var(--hero-script-shift,0)))] -translate-x-full font-script text-[calc(var(--hero-size)*0.58)] leading-none whitespace-nowrap text-on-photo md:top-[calc(14%+var(--hero-size)*0.8)]"
         >
           <span data-script className="inline-block px-[0.1em]">
             {t.heroScript}

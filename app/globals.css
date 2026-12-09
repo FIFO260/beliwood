@@ -794,21 +794,43 @@ html[data-restoring] *::after {
   transition: none !important;
 }
 
-/* ── Hero na telefóne: názov okolo výrezu (components/home/HomeHero.tsx, lib/heroSplit.ts) ──
-   data-hero-split: „BELI" vľavo od pera, „WOOD" vpravo (premenné nastaví JS podľa
-   skutočného tvaru výrezu). data-hero-front: záloha — názov leží PRED perom.
-   Len pod 768 px; počítač sa nemení. */
+/* ── Hero na telefóne (< 768 px): názov VEĽKÝ a PRED perom (Filip 2026-12-09) ──
+   Pero (výrez) na 390 px prekrývalo „I" a „W" („BEL  VOOD"), rozdelenie názvu
+   okolo pera pôsobilo lacno. Na telefóne preto leží názov nad výrezom (ten
+   ostáva za písmenami, vidno ho okolo nich) — bez tieňa a skla, len tokeny.
+   data-hero-phone na <section>: "line" = jeden riadok na celú šírku (pôvodná
+   veľkosť), "stack" = BELI nad WOOD, každé čo najväčšie do šírky.
+   Počítač sa nemení (všetko v media query). */
 @media (max-width: 767.98px) {
-  [data-hero-split] h1 {
-    text-align: left;
-  }
-  [data-hero-split] h1 [data-assemble] {
-    margin-left: var(--split-left, 0);
-  }
-  [data-hero-split] h1 [data-half="beli"] {
-    margin-right: var(--split-gap, 0);
-  }
-  [data-hero-front] h1 {
+  [data-hero-phone] h1 {
     z-index: 10;
+  }
+  /* Svetlá (atramentový názov): kde názov kríži tmavé pero, by sa splynul s ním.
+     Tenký obrys v tokene papiera (--bg) VONKU okolo písmen (paint-order) ich oddelí;
+     žiadny tieň ani rozmazanie. Na svetlej fotke je obrys takmer nevidno. */
+  :root[data-theme="light"] [data-light-hero] h1 {
+    -webkit-text-stroke: 0.05em var(--bg);
+    paint-order: stroke fill;
+  }
+  /* STACK: WOOD je 2,92 em široké → veľkosť = (šírka rámu − okraje) / 2,92.
+     --text-hero sa vyhodnotí už na :root (Tailwind), preto sa prepisuje aj ono. */
+  [data-hero-phone="stack"] [data-hero-photo] {
+    --stack-size: calc((100vw - 16px - 28px) / 2.92);
+    --hero-size: var(--stack-size);
+    --text-hero: var(--stack-size);
+  }
+  [data-hero-phone="stack"] h1 {
+    text-align: left;
+    padding-inline: 14px;
+  }
+  [data-hero-phone="stack"] h1 [data-assemble],
+  [data-hero-phone="stack"] h1 [data-half] {
+    display: block;
+  }
+  /* „masív" pod koncom WOOD: dva riadky názvu (2 × 0,8 em + odsadenie) */
+  [data-hero-phone="stack"] [data-hero-script] {
+    top: calc(var(--nav-h) + 16vh + var(--hero-size) * 1.7);
+    left: calc(100% - 14px);
+    font-size: calc(var(--hero-size) * 0.4);
   }
 }
