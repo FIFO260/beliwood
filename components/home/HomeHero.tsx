@@ -54,9 +54,6 @@ interface HeroT {
   sample: string;
 }
 
-/** Rozloženie názvu na telefóne: "line" (jeden riadok) alebo "stack" (BELI / WOOD pod sebou). */
-const PHONE_TITLE: "line" | "stack" = "line";
-
 /**
  * `sizes` pre fotku hero (Filip 2026-12-07). Rám je celá obrazovka a fotka
  * ho VYPĹŇA (object-cover). Keď je okno užšie ako pomer strán fotky (telefón
@@ -324,11 +321,11 @@ export default function HomeHero({
     <section
       ref={rootRef}
       data-light-hero={variants.some((v) => v.light) ? "" : undefined}
-      // NÁZOV NA TELEFÓNE (< 768 px, Filip 2026-12-09): veľký a PRED perom
-      // (výrez ho neprekrýva), pozri app/globals.css „Hero na telefóne".
-      // "line" = BELIWOOD v jednom riadku na celú šírku, "stack" = BELI nad WOOD.
-      data-hero-phone={PHONE_TITLE}
-      className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3"
+      // NÁZOV NA TELEFÓNE (< 768 px, Filip 2026-12-09): BELI nad WOOD, veľký
+      // a PRED perom, pozri app/globals.css „Hero na telefóne". Rozloženie je
+      // čisté CSS (media query) nad touto STATICKOU triedou — žiadny atribút,
+      // ktorý by sa mohol líšiť medzi serverom a prehliadačom (hydratácia).
+      className="hero-home relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3"
     >
       {/* data-hero-photo: navigácia nad ňou prepne na svetlý text (Navbar) */}
       <div data-hero-photo className="relative h-full overflow-hidden rounded-xl [container-type:size]">
@@ -438,7 +435,6 @@ export default function HomeHero({
                  koniec slova ≈ stred + 2,3 em (BELIWOOD má šírku ~4,55 em) */}
         <p
           data-exit="right"
-          data-hero-script
           aria-hidden
           className="pointer-events-none absolute top-[calc(var(--nav-h)+16vh+var(--hero-size)*0.8)] left-[calc(50%+var(--hero-size)*2.32)] md:left-[calc(50%+var(--hero-size)*(2.32-var(--hero-script-shift,0)))] -translate-x-full font-script text-[calc(var(--hero-size)*0.58)] leading-none whitespace-nowrap text-on-photo md:top-[calc(14%+var(--hero-size)*0.8)]"
         >
