@@ -58,6 +58,8 @@ A phone downloads the hero photo wide enough for the tall frame
     [Documentation]    The photo fills a full-screen frame (object-cover); in a tall phone frame it is drawn by height,
     ...                about 3× wider than the window. `sizes` must say so, or the phone gets a too small, blurry version
     ...                (before 7 Dec 2026: "100vw" → 640 px for a photo drawn ~1 125 px wide on a 390 px phone).
+    ...                Since 9 Dec 2026 the request is capped at 680 css px in a tall frame (a phone never asks for a
+    ...                3840 px file): "at least" means min(drawn width, 680 px, the original).
     [Template]    On a ${width} px window the hero downloads at least the drawn width
     390
     1440
@@ -227,7 +229,11 @@ On a ${width} px window the hero downloads at least the drawn width
     ${width_px}    ${height_px}=    Split String    ${PHOTO}    ×
     # drawn width (object-cover) in device pixels; nobody needs more than the original photo
     ${drawn}=    Evaluate    max($m["frame"][0], $m["frame"][1] * (${PHOTO_RATIO}))
-    ${needed}=    Evaluate    min(${drawn}, ${width_px})
+    # in a TALL frame (drawn by height) `sizes` caps the request at 680 css px (HomeHero PHONE_MAX_PX, 9 Dec 2026:
+    # a phone used to ask for a 3840 px file, 220 KiB); a window as wide as the photo has no cap
+    ${tall}=    Evaluate    $m["frame"][0] < $m["frame"][1] * (${PHOTO_RATIO})
+    ${cap}=    Set Variable If    ${tall}    ${680}    ${100000}
+    ${needed}=    Evaluate    min(${drawn}, ${width_px}, ${cap})
     Log    ${width} px: downloaded ${m}[downloaded] px, drawn ${drawn} px (sizes: ${m}[sizes])
     Should Be True    ${m}[downloaded] >= ${needed}    msg=${width} px: downloaded ${m}[downloaded] px, but the photo is drawn ${drawn} px wide
     [Teardown]    Close Context
