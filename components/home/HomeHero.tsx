@@ -64,9 +64,6 @@ interface HeroT {
  */
 const PHONE_MAX_PX = 680;
 
-/** Najviac akú časť šírky písmena smie na telefóne zakryť pero, aby išlo PRED názov. */
-const PEN_MAX_HIDDEN = 0.35;
-
 /**
  * `sizes` pre fotku hero (Filip 2026-12-07). Rám je celá obrazovka a fotka
  * ho VYPĹŇA (object-cover). Keď je okno užšie ako pomer strán fotky (telefón
@@ -201,94 +198,6 @@ export default function HomeHero({
       window.clearTimeout(timerId);
     };
   }, [variants.length]);
-
-  // ── TELEFÓN: môže pero ísť PRED veľký názov? (Filip 2026-12-09) ──────
-  // Predvolene je názov pred perom (vždy čitateľný, aj bez JS). Efekt zmeria, koľko
-  // zo ŠÍRKY každého písmena by pero zakrylo; ak žiadne viac než PEN_MAX_HIDDEN
-  // (35 %), nastaví na sekcii data-pen-over a CSS dá pero pred názov (hĺbka ako
-  // na počítači). Výrez ide cez next/image (rovnaký pôvod) → canvas ho smie čítať.
-  // Zakrytie = podiel stĺpcov písmena, kde pero pokrýva aspoň polovicu jeho výšky
-  // (stredných 70 %). Pri nepodarenom meraní ostáva názov pred perom.
-  useEffect(() => {
-    const root = rootRef.current;
-    const frame = root?.querySelector<HTMLElement>("[data-hero-photo]");
-    const h1 = frame?.querySelector<HTMLElement>("h1");
-    if (!root || !frame || !h1) return;
-    const mq = window.matchMedia("(max-width: 767.98px)");
-    let token = 0;
-    let gone = false;
-    const set = (over: boolean) => root.toggleAttribute("data-pen-over", over);
-    const cutouts = () => [...root.querySelectorAll<HTMLImageElement>("[data-hero-cutout]")];
-    const measure = async () => {
-      const my = ++token;
-      if (!mq.matches) return set(false);
-      const shown = cutouts().find((el) => getComputedStyle(el.closest("[data-hero-for]")!).display !== "none");
-      if (!shown) return set(false);
-      try {
-        await shown.decode();
-      } catch {
-        return set(false);
-      }
-      if (gone || my !== token) return;
-      try {
-        const fr = frame.getBoundingClientRect();
-        const ir = shown.getBoundingClientRect();
-        const k = 0.5;
-        const cv = document.createElement("canvas");
-        cv.width = Math.max(1, Math.round(ir.width * k));
-        cv.height = Math.max(1, Math.round(ir.height * k));
-        const cx = cv.getContext("2d", { willReadFrequently: true });
-        if (!cx) return set(false);
-        cx.drawImage(shown, 0, 0, cv.width, cv.height);
-        let worst = 0;
-        h1.querySelectorAll<HTMLElement>(".ch").forEach((ch) => {
-          // poloha písmena z rozloženia (nie z getBoundingClientRect): animácia skladania
-          // ho posúva transformáciou; offset* ju ignoruje
-          const left = fr.left + h1.offsetLeft + ch.offsetLeft;
-          const top = fr.top + h1.offsetTop + ch.offsetTop;
-          const x1 = Math.max(0, Math.floor((left - ir.left) * k));
-          const x2 = Math.min(cv.width, Math.ceil((left + ch.offsetWidth - ir.left) * k));
-          const y1 = Math.max(0, Math.floor((top + ch.offsetHeight * 0.15 - ir.top) * k));
-          const y2 = Math.min(cv.height, Math.ceil((top + ch.offsetHeight * 0.85 - ir.top) * k));
-          if (x2 <= x1 || y2 <= y1) return;
-          const w = x2 - x1;
-          const h = y2 - y1;
-          const d = cx.getImageData(x1, y1, w, h).data;
-          let covered = 0;
-          for (let x = 0; x < w; x++) {
-            let n = 0;
-            for (let y = 0; y < h; y++) if (d[(y * w + x) * 4 + 3] >= 48) n++;
-            if (n >= h * 0.5) covered++;
-          }
-          worst = Math.max(worst, covered / w);
-        });
-        set(worst <= PEN_MAX_HIDDEN);
-      } catch {
-        set(false); // canvas nedostupný (iný pôvod) → bezpečne názov pred perom
-      }
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(frame);
-    const mo = new MutationObserver(measure);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    mq.addEventListener("change", measure);
-    cutouts().forEach((el) => el.addEventListener("load", measure));
-    void document.fonts?.ready.then(measure);
-    // po skončení úvodnej animácie (písmená, výrez) ešte raz
-    const t1 = window.setTimeout(measure, 1500);
-    const t2 = window.setTimeout(measure, 5000);
-    return () => {
-      gone = true;
-      ro.disconnect();
-      mo.disconnect();
-      mq.removeEventListener("change", measure);
-      cutouts().forEach((el) => el.removeEventListener("load", measure));
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      root.removeAttribute("data-pen-over");
-    };
-  }, [variants]);
 
   useEffect(() => {
     const root = rootRef.current;

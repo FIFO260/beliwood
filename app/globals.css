@@ -807,24 +807,20 @@ html[data-restoring] *::after {
   transition: none !important;
 }
 
-/* ── Hero na telefóne (< 768 px): názov BELI nad WOOD, VEĽKÝ a PRED perom ──
-   (Filip 2026-12-09). Pero (výrez) na 390 px prekrývalo „I" a „W" („BEL  VOOD"),
-   rozdelenie názvu okolo pera pôsobilo lacno. Na telefóne preto názov leží nad
-   výrezom (ten ostáva za písmenami a vidno ho okolo nich) — bez tieňa a skla,
-   len tokeny. Každá polovica je čo najväčšia do šírky: WOOD je 2,92 em široké →
-   veľkosť = (šírka rámu − okraje) / 2,92. Počítač sa nemení (všetko v media query).
+/* ── Hero na telefóne (< 768 px): názov BELI nad WOOD, VEĽKÝ, pero PRED ním ──
+   (Filip 2026-12-09). Na 390 px by pero rozdelené okolo názvu pôsobilo lacno, preto
+   je názov na telefóne naskladaný a veľký, každá polovica čo najväčšia do šírky:
+   WOOD je 2,92 em široké → veľkosť = (šírka rámu − okraje) / 2,92. Pero (výrez) ide
+   PRED názov ako na počítači (poradie v DOM: názov je pred výrezom, žiadny z-index).
+   Názov je na telefóne dekoratívny — logotyp v hlavičke už hovorí názov a čítačka
+   dostane `BELIWOOD` zo skrytého textu (<span class="sr-only"> v h1). Bez tieňa,
+   skla a obrysu, len tokeny. Počítač sa nemení (všetko v media query).
    Selektory idú cez STATICKÚ triedu .hero-home a existujúci atribút data-exit
    (nie nové atribúty → server a prehliadač vykreslia rovnaké HTML). */
 @media (max-width: 767.98px) {
   .hero-home h1 {
-    z-index: 10; /* predvolene názov PRED perom (čitateľné vždy, aj bez JS) */
     text-align: left;
     padding-inline: 14px;
-  }
-  /* HomeHero zmeria, koľko zo šírky každého písmena by pero zakrylo; ak najviac ~35 %,
-     nastaví na sekcii data-pen-over a pero ide PRED názov (efekt hĺbky ako na počítači). */
-  .hero-home[data-pen-over] h1 {
-    z-index: auto;
   }
   /* --text-hero sa vyhodnotí už na :root (Tailwind), preto sa prepisuje aj ono */
   .hero-home [data-hero-photo] {
@@ -841,13 +837,6 @@ html[data-restoring] *::after {
     top: calc(var(--nav-h) + 16vh + var(--hero-size) * 1.7);
     left: calc(100% - 14px);
     font-size: calc(var(--hero-size) * 0.4);
-  }
-  /* Svetlá (atramentový názov): kde názov kríži tmavé pero, by splynul s ním.
-     Jemný obrys v tokene papiera (--bg) VONKU okolo písmen (paint-order) ich
-     oddelí; žiadny tieň ani rozmazanie. Na svetlej fotke je obrys takmer nevidno. */
-  :root[data-theme="light"] .hero-home[data-light-hero] h1 {
-    -webkit-text-stroke: 0.03em var(--bg);
-    paint-order: stroke fill;
   }
 }
 
