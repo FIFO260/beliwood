@@ -29,6 +29,13 @@
       "when": 1796740070206,
       "tag": "0003_photo_cutout",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796767642068,
+      "tag": "0004_page_stats",
+      "breakpoints": true
     }
   ]
 }

@@ -12,7 +12,7 @@
 
 import {
   pgTable, pgEnum,
-  serial, integer, varchar, text, boolean, timestamp, json, real, index,
+  serial, integer, varchar, text, boolean, timestamp, json, real, index, date, primaryKey,
 } from "drizzle-orm/pg-core";
 
 // ─── ENUMY ──────────────────────────────────────────────────
@@ -323,3 +323,25 @@ export const materialPhotosTable = pgTable("material_photos", {
   sortOrder:  integer("sort_order").notNull().default(0),
   createdAt:  timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("material_photos_material_idx").on(t.materialId)]);
+
+// ─── Štatistiky návštev (fáza 5) ────────────────────────────
+
+// Hrubý typ zariadenia — odvodený z User-Agent na serveri, UA sa NEUKLADÁ.
+export const deviceEnum = pgEnum("device_type", ["mobile", "tablet", "desktop"]);
+
+// PAGE_STATS_DAILY — LEN súhrnné počty zobrazení (Filip 2026-12-08, právne
+// rozhodnutie): deň × stránka × jazyk × zariadenie → počet. Žiadny
+// odtlačok návštevníka, IP ani UA, žiadne surové riadky — z počtu sa nedá
+// zistiť, kto stránku videl. Každé zobrazenie je upsert „views + 1".
+// Uchováva sa 13 mesiacov (lib/stats/queries.ts → pruneStats).
+export const pageStatsDailyTable = pgTable("page_stats_daily", {
+  day:    date("day", { mode: "string" }).notNull(),      // deň v čase Europe/Bratislava
+  path:   varchar("path", { length: 120 }).notNull(),     // bez jazyka, napr. "/portfolio/12"
+  lang:   varchar("lang", { length: 2 }).notNull(),
+  device: deviceEnum("device").notNull(),
+  workId: integer("work_id").references(() => worksTable.id, { onDelete: "set null" }),
+  views:  integer("views").notNull().default(1),
+}, (t) => [
+  primaryKey({ columns: [t.day, t.path, t.lang, t.device] }),
+  index("page_stats_daily_day_idx").on(t.day),
+]);

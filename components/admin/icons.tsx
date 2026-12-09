@@ -47,3 +47,13 @@ export const IconAccount = () => (
     <path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
   </svg>
 );
+
+/** Štatistiky — stĺpcový graf */
+export const IconStats = () => (
+  <svg {...base}>
+    <path d="M4 20h16" />
+    <rect x="5.5" y="12" width="3" height="8" rx="0.5" />
+    <rect x="10.5" y="6" width="3" height="14" rx="0.5" />
+    <rect x="15.5" y="9" width="3" height="11" rx="0.5" />
+  </svg>
+);

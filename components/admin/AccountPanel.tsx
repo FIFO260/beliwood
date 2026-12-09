@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import t from "@/dictionaries/admin.sk.json";
 import PasswordForm from "./PasswordForm";
+import NoStatsToggle from "./NoStatsToggle";
 import { Button, Notice, api } from "./ui";
 
 type Session = { id: string; userAgent: string | null; lastSeenAt: string; current: boolean };
@@ -158,6 +159,8 @@ export default function AccountPanel({ username }: { username: string }) {
           </ul>
         )}
       </section>
+
+      <NoStatsToggle />
 
       <section aria-labelledby="mnt-h" className="mt-10 border-t border-line pt-8 pb-6">
         <h2 id="mnt-h" className="mb-4 font-medium">
