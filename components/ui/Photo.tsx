@@ -159,7 +159,9 @@ export default function Photo({
         <div role="img" aria-label={alt} className="absolute inset-0">
           {labelPlacement !== "none" && (
             <span
-              className={`absolute left-3 text-label text-muted md:left-4 ${
+              // text-fg/85 (nie text-muted): na tóne dlaždice mal štítok 2,68 : 1 (Lighthouse
+              // color-contrast, 2026-12-09); cieľ ≥ 4,5 : 1 vo všetkých troch témach
+              className={`absolute left-3 text-label text-fg/85 md:left-4 ${
                 labelPlacement === "top" ? "top-3 md:top-4" : "bottom-3 md:bottom-4"
               }`}
             >

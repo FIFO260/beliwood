@@ -62,6 +62,11 @@ typography:
     fontSize: "clamp(1.0625rem, 1.2vw, 1.25rem)"
     fontWeight: 400
     lineHeight: 1.55
+  nav:
+    fontFamily: "Uncut Sans, Arial, sans-serif"
+    fontSize: "clamp(1rem, 1.15vw, 1.0625rem)"
+    fontWeight: 400
+    lineHeight: 1.3
   label:
     fontFamily: "Uncut Sans, Arial, sans-serif"
     fontSize: "0.8125rem"
@@ -77,23 +82,19 @@ spacing:
   unit: "4px"
   gutter: "clamp(1rem, 2.5vw, 2rem)"
   section: "clamp(6rem, 14vw, 14rem)"
+  section-phone: "3.75rem"
   nav-h: "4.5rem"
 components:
-  nav-pill:
-    backgroundColor: "{colors.glass-dark}"
+  nav-link:
+    backgroundColor: "transparent"
     textColor: "{colors.on-photo}"
-    rounded: "{rounded.full}"
-    padding: "8px 16px"
-  nav-pill-active:
-    backgroundColor: "{colors.on-photo}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    padding: "8px 16px"
-  theme-pill-active:
-    backgroundColor: "{colors.lime}"
-    textColor: "{colors.original-ink}"
-    rounded: "{rounded.full}"
-    padding: "4px 12px"
+    typography: "{typography.nav}"
+    padding: "8px 0"
+  nav-link-active:
+    backgroundColor: "transparent"
+    textColor: "{colors.on-photo}"
+    typography: "{typography.nav}"
+    padding: "8px 0"
   button-pill:
     backgroundColor: "transparent"
     textColor: "{colors.cream}"
@@ -113,7 +114,7 @@ components:
     rounded: "{rounded.lg}"
 ---
 
-<!-- Updated 2026-12-01 after Filip approved the prototype: palette NEW (black + brick), hero and navigation (TERRA / JAPAN references), rounded corners, Dieste motion. Updated 2026-12-08 (Filip, at Matej's wish): three themes, the original palette "Pôvodná" is the default; hero photo per theme; hero text on dark glass. Source of truth for values: app/globals.css. -->
+<!-- Updated 2026-12-01 after Filip approved the prototype: palette NEW (black + brick), hero and navigation (TERRA / JAPAN references), rounded corners, Dieste motion. Updated 2026-12-08 (Filip, at Matej's wish): three themes, the original palette "Pôvodná" is the default; hero photo per theme; hero text on dark glass. Source of truth for values: app/globals.css. Updated 2026-12-09 (Filip): phone spacing (60 px step), stacked phone hero title, header as plain words (no pills, from 1280 px, Nav type size), Pôvodná hero dim 0.45. -->
 
 # Design System: BELIWOOD
 
@@ -131,7 +132,7 @@ Nothing reads as a shop: no prices, badges, call-to-action blocks or promotional
 - Photo-led: the home page opens on a full-screen photograph under a transparent navigation.
 - One typeface (Uncut Sans) at very different sizes, plus one decorative script word (Ephesis) in the hero.
 - Three themes: Pôvodná (ink + linen + lime, default), Tmavá (near-black + brick), Svetlá (paper + brick).
-- Softly rounded: pill buttons and navigation, rounded photos and cards; hairline rules, no shadows.
+- Softly rounded: pill buttons and filters, rounded photos and cards (the header is plain words); hairline rules, no shadows.
 - Metadata in square brackets: [Orech] [2025] [120 × 60 cm].
 
 ## Colors
@@ -157,7 +158,7 @@ Each work can carry its own **tone**, computed from its photograph (admin, phase
 ### On Photo
 - **On Photo** (`on-photo`): text over a photograph (hero, glass card, navigation over the hero) is light (linen in Pôvodná, cream in Tmavá and Svetlá) — **except the light hero**: in Svetlá, when a photo is chosen for it in the admin, the hero is light and the same tokens flip (see below).
 - **Light Glass** (Svetlá light hero only): Paper at 70 % with background blur, the counterpart of Dark Glass behind ink text.
-- **Dark Glass** (`glass-dark`, black 30 % with background blur): behind navigation pills, the hero card, the hero's side texts and `[Slovensko]`, and hover captions, so light text stays readable over any photograph — also a bright one like the meadow in Pôvodná (measured ≥ 4.97:1 for 95 % of the area on the bright sky, ≥ 5.1:1 everywhere behind the hero columns).
+- **Dark Glass** (`glass-dark`, black 30 % with background blur): behind the hero card, the hero's side texts and `[Slovensko]`, and hover captions, so light text stays readable over any photograph — also a bright one like the meadow in Pôvodná (measured ≥ 4.97:1 for 95 % of the area on the bright sky, ≥ 5.1:1 everywhere behind the hero columns).
 
 ### Neutral
 - **Workshop Night** (`night`): dark theme background.
@@ -191,7 +192,8 @@ Each work can carry its own **tone**, computed from its photograph (admin, phase
 - **Display** (400, 3–8 rem, lh 1.15) and **Headline** (400, 2–4 rem, lh 1.15): titles; line height at least 1.15 so masked line reveals do not clip Ľ, Č, Ż or Ü.
 - **Lead** (400, 1.25–2.25 rem, lh 1.25): one large paragraph per page.
 - **Body** (400, ~17–20 px, lh 1.55, max 65ch): descriptions.
-- **Label** (500, 13 px): navigation pills, metadata in square brackets, captions.
+- **Nav** (400, 16–17 px, fluid `clamp(1rem, 1.15vw, 1.0625rem)`): every word of the header — links, language, theme, Motion — one comfortable size (Filip 2026-12-09, no tiny labels).
+- **Label** (500, 13 px): metadata in square brackets, captions, pills outside the header.
 
 ### Named Rules
 **The Normal Case Rule.** Headings use normal sentence case. Capitals only for proper names and the BELIWOOD wordmark.
@@ -202,10 +204,10 @@ Each work can carry its own **tone**, computed from its photograph (admin, phase
 
 ## Layout
 
-Full-width pages with a fluid gutter (`spacing.gutter`) and no outer max-width; text blocks are limited by their measure instead. Sections are separated by large vertical space (`spacing.section`) on a 4 px base unit; the gap after the hero is short (about 2.5–3.5 rem) because the hero itself fills the screen.
+Full-width pages with a fluid gutter (`spacing.gutter`) and no outer max-width; text blocks are limited by their measure instead. Sections are separated by large vertical space (`spacing.section`) on a 4 px base unit; **on a phone (< 768 px) one 60 px step (`spacing.section-phone`)** instead of the 96–224 px, the same step between every pair of sections (the contact section and the growth-rings scene take their natural height there instead of a full screen, and nothing is reserved after the last stacked selected work); the gap after the hero is short (about 2.5–3.5 rem) because the hero itself fills the screen.
 
 Home page scenes:
-1. **Hero:** a full-screen photograph in a softly rounded frame (`rounded.xl`, 8–12 px inset), with the navigation transparent over it. BELIWOOD spans the width; an optional **cut-out PNG** of the photo's subject (same canvas size) sits above the letters so the subject overlaps only the **bottom third** of them (depth like the JAPAN / TERRA references). The script word sits under the end of the word. **On a phone (< 768 px, Filip 2026-12-09)** the pen would cross the title ("BEL  VOOD") and splitting the title around it looked cheap, so the title is **big and in front of the cut-out** (the pen stays behind the letters and shows around them), with no shadow or glass, only the existing tokens. Two layouts exist behind `data-hero-phone` in `HomeHero.tsx`: `line` (one line across the width) and `stack` (BELI over WOOD, each as large as the width allows, "masív" under WOOD). In the light hero (Svetlá, ink title) the title gets a thin paper-coloured outline (`-webkit-text-stroke` in `--bg`, painted outside the fill) so ink letters crossing the dark pen don't merge with it. Desktop is unchanged. Bottom-left: a glass card with `[Drevo] [Rok] [Rozmery] [Kategória]`; bottom-right: two short columns of text and "Scroll" together in **one dark-glass panel** (`rounded.md`, bottom aligned with the card); top-left `[Slovensko]` in a small glass pill.
+1. **Hero:** a full-screen photograph in a softly rounded frame (`rounded.xl`, 8–12 px inset), with the navigation transparent over it. BELIWOOD spans the width; an optional **cut-out PNG** of the photo's subject (same canvas size) sits above the letters so the subject overlaps only the **bottom third** of them (depth like the JAPAN / TERRA references). The script word sits under the end of the word. **On a phone (< 768 px, Filip 2026-12-09)** the pen would cross the title ("BEL  VOOD") and splitting the title around it looked cheap, so the title is **stacked, big and in front of the cut-out**: BELI over WOOD, each as large as the width allows (`(100vw − 44 px) / 2.92`), "masív" under the end of WOOD; the pen stays behind the letters and shows around them. No shadow, no glass, only the existing tokens. It is pure CSS over the static class `.hero-home` (no attribute that script adds, so the server and browser HTML match). In the light hero (Svetlá, ink title) the title gets a subtle paper-coloured outline (`-webkit-text-stroke: 0.03em` in `--bg`, painted outside the fill) so ink letters crossing the dark pen don't merge with it. Desktop is unchanged. **Hero dim (Filip 2026-12-09):** the flat dark layer over the photo is **0.45 in Pôvodná only** (so the header words over the pale sky reach at least 4.5 : 1; the cut-out is darkened to match, brightness 0.55), 0.30 in Tmavá and Svetlá, none in the light hero. Bottom-left: a glass card with `[Drevo] [Rok] [Rozmery] [Kategória]`; bottom-right: two short columns of text and "Scroll" together in **one dark-glass panel** (`rounded.md`, bottom aligned with the card); top-left `[Slovensko]` in a small glass pill.
    - **Light hero** (Svetlá, 2026-12-08): Svetlá has its own light photograph (the pen in a bright white living room). Over it the hero switches to **ink text** (`#111111`: BELIWOOD, the script word, `[Slovensko]`, the card, the bottom panel and the header with its logotype "Beli") on **Light Glass**, and the photograph is **not darkened** (the cut-out keeps full brightness). It applies only in Svetlá and only when a hero photo is chosen for it (otherwise Svetlá falls back to the dark desk photo and keeps light text). Implemented by flipping tokens (`--on-photo`, `--glass`, `--glass-nav`, `--hero-dim`, `--hero-bright`) under `[data-light-hero]` and `header[data-over-light-hero]`. On a desktop the script word moves left by 0.4 × the title size so it stays off the dark fireplace opening. The chosen Svetlá photo should be light: the flip assumes it.
    - **Photo per theme** (2026-12-08): each theme can show a different photograph of a work, each with its own cut-out (chosen in the admin → Domov); Pôvodná shows the pen on a meadow (its green matches lime), Tmavá the pen on the desk, Svetlá the pen in a living room. Switching the theme swaps photo, cut-out and card in place — no reload, no layout shift. Only the active theme's photo loads first; the others load in the background after the page has loaded, except with Save-Data or a slow connection (then on switch).
 2. **Intro paragraph** in the headline size, revealed line by line.
@@ -239,17 +241,18 @@ Softly rounded everywhere (Filip 2026-12-01: "square design" rejected). One radi
 - `rounded.md` (0.875 rem): cards (hero glass card, e-mail row).
 - `rounded.lg` (1.25 rem): photographs.
 - `rounded.xl` (1.75 rem): the hero frame.
-- `rounded.full`: pills (navigation, buttons, toggles, captions) and round markers; the timeline marker is a small square with 2 px corners.
+- `rounded.full`: pills (buttons, filters, captions) and round markers — **not the header**, which is plain words; the timeline marker is a small square with 2 px corners.
 
 Every photo frame has a known aspect ratio before the image loads, so nothing shifts. The ratio is either fixed by the layout or taken from the photo itself (see Photo → Framing).
 
 ## Components
 
 ### Navigation (TERRA reference)
-- **Desktop:** pill links on the left (Portfólio, Materiály, O mne, Kontakt), the **BeliWood logotype** in a glass pill in the centre (Filip 2026-12-07, replaces the BELIWOOD text: "Beli" in the header's text colour — light over the hero in every theme, the theme's text colour elsewhere — and "Wood" in lime in Pôvodná, brick in Tmavá and Svetlá; the pill keeps the height of the other pills, the logotype is 1.5 × the label size), language (one pill with SK EN DE PL), the theme pill and Motion on the right.
-- **Over the hero photo:** light text (`on-photo`) on dark frosted glass; elsewhere the pills use frosted glass of the page background. The active page is a filled pill.
+**Plain words, no pills, circles, dots or borders anywhere in the header** (Filip 2026-12-09, reference: a travel site with a centred logotype and airy plain links).
+- **Desktop (from 1280 px):** the links on the left (Portfólio, Materiály, O mne, Kontakt), the **BeliWood logotype in the centre** exactly as before (no pill behind it: "Beli" in the header's text colour, "Wood" in lime in Pôvodná and brick in Tmavá and Svetlá, 1.5 × the nav size), and on the right "SK EN DE PL", "Pôvodná Tmavá Svetlá" and "Pohyb". All in the **Nav** size, 32 px between groups. **Active item = a thin underline** (current page, current language, current theme, Pohyb when on); the others are not dimmed (dimming made them fail contrast). Pohyb off = dimmed, not underlined. Below 1280 px the row would run into the logotype, so tablets and narrow windows use the phone header.
+- **Over the hero photo:** the header is fully transparent and relies on the hero's flat dim layer; text is `on-photo`. Header words reach at least 4.5 : 1 in Pôvodná (4.6 on a desktop, 5.4 on a phone), Tmavá 9.9, Svetlá 7.1 (measured on the real photos). **After scrolling off the hero** (header returns on scroll up) a **flat bar** in the page colour at 90 % with blur sits behind it, so bare text never sits over content; at the very top of a plain page it is transparent. No gradients, no shadows.
 - Hides on scroll down, returns on scroll up.
-- **Mobile:** logotype pill + "Menu" pill opening a full-screen menu of large pills (the theme pill full width); works without JavaScript (`<details>`). The menu is an **opaque** panel in the theme background (no glass, no hero showing through) covering the whole screen (`100dvh`), rendered into `<body>` (a portal, so no transformed ancestor can clip or de-fix it on iOS) with the logotype and the Close pill above it (without JavaScript it stays inside the `<details>`), and while it is open the page behind is **locked** (the body is pinned and the scroll position restored exactly on close; without JavaScript the page's scroll is disabled by CSS). The header never hides while the menu is open. It closes on Escape, on a link tap, on Back and when the window grows past the breakpoint.
+- **Phone:** the logotype on the left and a plain "Menu" word with two thin lines on the right (no pills), opening a full-screen menu of large plain words (the current page underlined, then language, theme and Pohyb as words); works without JavaScript (`<details>`). The menu is an **opaque** panel in the theme background (no glass, no hero showing through) covering the whole screen (`100dvh`), rendered into `<body>` (a portal, so no transformed ancestor can clip or de-fix it on iOS) with the logotype and "Zavrieť" above it (without JavaScript it stays inside the `<details>`), and while it is open the page behind is **locked** (the body is pinned and the scroll position restored exactly on close; without JavaScript the page's scroll is disabled by CSS). The header never hides while the menu is open. It closes on Escape, on a link tap, on Back, when the page is hidden (pagehide) and when the window grows past the breakpoint.
 
 ### Brand marks
 - **Logotype** (one line; the header draws it inline, coloured by the theme): `public/brand/beliwood-logo-povodna.svg` linen + lime, `beliwood-logo.svg` cream + brick, `beliwood-logo-svetla.svg` ink + brick. Transparent background.
@@ -293,8 +296,8 @@ Every photo frame has a known aspect ratio before the image loads, so nothing sh
 - **Languages:** one field with SK · EN · DE · PL tabs; a dot marks a filled language; Slovak is required.
 
 ### Toggles
-- **Theme:** one glass pill with three words, Pôvodná · Tmavá · Svetlá; the active one is filled with the accent fill (lime + ink text in Pôvodná, Deep Brick + cream elsewhere). Real radio buttons (arrow keys move the choice, the group has a hidden "Téma" legend).
-- **Motion:** pill with a ball in a capsule (a switch with a visible label). Both choices stay in the visitor's browser only.
+- **Theme:** three plain words, Pôvodná · Tmavá · Svetlá; the current one underlined. Real radio buttons (arrow keys move the choice, the group has a hidden "Téma" legend).
+- **Motion:** the plain word "Pohyb" as a switch (`role="switch"`): on = underlined, off = dimmed; a hidden "zapnutý / vypnutý" tells screen readers. Both choices stay in the visitor's browser only.
 
 ### Motion (eladiodieste.com, measured)
 Three profiles: **full** (desktop with a mouse and enough performance), **lite** (touch, narrow screen, weak hardware: simple fades only), **reduced** (system setting or Motion off: nothing moves). Without JavaScript everything is visible; every hidden start state exists only while a profile is set and has a CSS fail-safe.
@@ -304,7 +307,7 @@ In **full** only:
 - **Hero on scroll:** BELI slides out up and to the left, WOOD and the script word to the right; the photograph stays and zooms in slightly; card and labels fade out.
 - **Growth rings:** pinned for about one extra screen (0.5 screen per species, at most 2.5); with the scroll the logo circle grows and the rings grow outward from the centre one by one. Independently of the scroll, the name rings keep turning slowly while the scene is on screen and the tab is visible — alternate directions, a different speed each (about 2–4°/s); scrolling adds a short burst of speed that eases back. Lite: rings turn at half speed with no burst and the scene fades in once instead of pinning; reduced: everything stands still. Only the rings' `transform` changes per frame.
 - **Selected work:** pinned, one work per screen, title letters scramble, the photo reveals bottom-up, the progress list fills.
-- **Timeline:** the square marker travels down the line and the line above it brightens; the current year is bright and the others dim; a not-yet-reached photograph is a dark surface that the photo fills from top to bottom; hovering a photograph dims the others, scales it to 0.97 and shows its title beside it in a glass pill.
+- **Timeline:** the square marker travels down the line and the line above it brightens; the current year is bright and the others dim (on a phone the year is the row heading only; the small label beside the marker is desktop-only, so a year shows once); a not-yet-reached photograph is a dark surface that the photo fills from top to bottom; hovering a photograph dims the others, scales it to 0.97 and shows its title beside it in a glass pill.
 - **Page titles, about heading:** letters assemble (stretched → settle, staggered); lite: fade.
 - **Contact:** "Napíš" slides in from the left and "mi." from the right with the scroll, then the e-mail row rises; the copy button pulses gently on hover.
 - **Work detail:** the first photograph zooms to 1.06 with the scroll; later photographs reveal bottom-up once. **Grids** (swatches, related works, "Ako pracujem") rise 24 px and fade in, row by row.
@@ -320,6 +323,7 @@ In **full** only:
 ### Do:
 - **Do** open with a full-screen photograph and let BELIWOOD cross it, with the subject overlapping only the bottom third of the letters.
 - **Do** write metadata as `[Orech] [2025] [120 × 60 cm]`.
+- **Do** keep the header as plain words (no pills, borders or backgrounds) and measure its contrast on every hero photo (≥ 4.5 : 1).
 - **Do** put light text over photos on dark glass; the one exception is the light hero in Svetlá (ink text on light glass, photo not darkened).
 - **Do** keep every motion effect optional and adapted to the device profile, with content visible without JavaScript.
 - **Do** check every text colour against AA (4.5:1) in all three themes, over the brightest and the darkest hero photo (large type: 3:1).

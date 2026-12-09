@@ -3,6 +3,15 @@
 > **Stav: návrh (2026-12-09), nič z toho nie je opravené.** Vychádza z auditu Lighthouse na produkcii
 > (len čítanie). Podľa SPEC §11 bod 6: SEO, WCAG 2.2 AA, výkon, CSP; „Definícia hotovo" SPEC §12.
 > Vetva na realizáciu: `faza-6-kvalita` z `main` (po schválení).
+>
+> **Rýchle výhry hotové 2026-12-09 (vetva `hero-telefon`, rozhodol Filip):** výrezy cez `next/image` (WebP s
+> priehľadnosťou, žiadny holý PNG z Blob), strop `sizes` hero na telefóne (najviac 2048 px, nie 3840),
+> `aria-label` na úvodnom `<p>` preč (`SplitText aria: "none"`), štítok `[čoskoro]` na dlaždiciach ≥ 6,9 : 1,
+> hero dim 0,45 len v Pôvodnej (hlavička ≥ 4,5 : 1). `preconnect` na Blob netreba: prehliadač už nehovorí
+> s Blobom priamo (všetko ide cez `/_next/image`). **Lokálny produkčný build /sk po týchto zmenách:**
+> mobil výkon 75 → 93 (LCP 8,1 → 3,2 s, váha 2 401 → 1 139 KiB), prístupnosť 93 → 100, agentic 50 → 100;
+> počítač výkon 95 → 94 (šum), prístupnosť 97 → 100, váha 2 345 → 917 KiB. Zvyšok (body 3.2, 3.3 okrem
+> výrezov a písma, 5, 6 a 7–8 z tabuľky nižšie) ostáva vo fáze 6.
 
 ## 1. Ako sa merialo
 
