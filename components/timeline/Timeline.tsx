@@ -295,7 +295,7 @@ export default function Timeline({
         {/* aktuálny rok vedľa štvorčeka (vypĺňa ho JS len vo full) */}
         <span
           ref={yearRef}
-          className="tl-dot-year absolute top-1/2 left-4 -translate-y-1/2 rounded-full bg-canvas/80 px-2.5 py-0.5 text-label whitespace-nowrap text-fg tabular-nums backdrop-blur-md empty:hidden"
+          className="tl-dot-year absolute top-1/2 left-4 max-md:hidden -translate-y-1/2 rounded-full bg-canvas/80 px-2.5 py-0.5 text-label whitespace-nowrap text-fg tabular-nums backdrop-blur-md empty:hidden"
         />
       </span>
 
