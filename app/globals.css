@@ -66,7 +66,7 @@
   --on-photo-inv: #000000;        /* text na plnej „on-photo" ploche (aktívna pilulka) */
 
   /* rozmery */
-  --nav-h: 4.5rem; /* výška lišty s pilulkami */
+  --nav-h: 5.5rem; /* výška lišty hlavičky (88 px: viac vzduchu nad a pod slovami; bolo 4,5 rem = 72 px, Filip 2026-12-09) */
   --gutter: clamp(1rem, 2.5vw, 2rem);
   --section: clamp(6rem, 14vw, 14rem);
   /* „giant" — obrie písmo mimo hero (Napíš mi.); dlhšie slová v iných
@@ -817,9 +817,14 @@ html[data-restoring] *::after {
    (nie nové atribúty → server a prehliadač vykreslia rovnaké HTML). */
 @media (max-width: 767.98px) {
   .hero-home h1 {
-    z-index: 10;
+    z-index: 10; /* predvolene názov PRED perom (čitateľné vždy, aj bez JS) */
     text-align: left;
     padding-inline: 14px;
+  }
+  /* HomeHero zmeria, koľko zo šírky každého písmena by pero zakrylo; ak najviac ~35 %,
+     nastaví na sekcii data-pen-over a pero ide PRED názov (efekt hĺbky ako na počítači). */
+  .hero-home[data-pen-over] h1 {
+    z-index: auto;
   }
   /* --text-hero sa vyhodnotí už na :root (Tailwind), preto sa prepisuje aj ono */
   .hero-home [data-hero-photo] {

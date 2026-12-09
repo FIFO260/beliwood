@@ -90,7 +90,38 @@ From 1280 px the full row shows; below it the Menu button does
     [Teardown]    Close Context
 
 
+The header has breathing room from the edges and the logotype keeps its place
+    [Documentation]    Words sit one gutter inside the hero frame: 24 px from the screen edge on a phone (frame inset 8 +
+    ...                gutter 16) and 44 px on a desktop (12 + 32); the text is centred in an 88 px row. The logotype is
+    ...                at the centre on a desktop and at the left padding on a phone.
+    [Template]    The header spacing at ${width} px
+    390
+    1440
+
 *** Keywords ***
+The header spacing at ${width} px
+    IF    ${width} < 500
+        New Context    viewport=${{ {"width": ${width}, "height": 844} }}    isMobile=${True}    hasTouch=${True}
+    ELSE
+        New Context    viewport=${{ {"width": ${width}, "height": 900} }}
+    END
+    New Page    ${BASE_URL}/sk
+    Wait For Load State    networkidle
+    Sleep    1.5s
+    ${g}=    Evaluate JavaScript    ${None}
+    ...    () => { const r = (e) => e.getBoundingClientRect(); const nav = document.querySelector("header nav"); const items = [...nav.querySelectorAll("a, summary, label, button")].filter((e) => r(e).width > 0 && !e.closest("details > div")); const logo = r(nav.querySelector("a[aria-label]")); const frame = r(document.querySelector("[data-hero-photo]")); return { left: Math.round(Math.min(...items.map((e) => r(e).left))), right: Math.round(innerWidth - Math.max(...items.map((e) => r(e).right))), frameLeft: Math.round(frame.left), logoCentre: (logo.left + logo.right) / 2, vw: innerWidth, logoLeft: Math.round(logo.left), centreY: Math.round(r(items[0]).top + r(items[0]).height / 2), h: Math.round(r(document.querySelector("header")).height) }; }
+    ${edge}=    Set Variable If    ${width} < 500    ${24}    ${44}
+    Should Be True    abs(${g}[left] - ${edge}) <= 1    msg=the header starts ${g}[left] px from the edge (expected ${edge}): ${g}
+    Should Be True    abs(${g}[right] - ${edge}) <= 1    msg=the header ends ${g}[right] px from the edge (expected ${edge}): ${g}
+    Should Be True    ${g}[left] - ${g}[frameLeft] >= 16    msg=the words are closer than one gutter to the hero frame edge: ${g}
+    Should Be True    abs(${g}[centreY] - 44) <= 1    msg=the header words are not centred in the 88 px row: ${g}
+    IF    ${width} >= 500
+        Should Be True    abs(${g}[logoCentre] - ${g}[vw] / 2) <= 2    msg=the logotype is not centred: ${g}
+    ELSE
+        Should Be True    abs(${g}[logoLeft] - ${edge}) <= 1    msg=the phone logotype is not at the left padding: ${g}
+    END
+    [Teardown]    Close Context
+
 The header controls at 1440 px in the ${theme} theme are plain words
     New Context    viewport=${{ {"width": 1440, "height": 900} }}
     New Page    ${BASE_URL}/sk
@@ -117,5 +148,5 @@ The header row at ${width} px has the logotype centred and no overlap
     Should Be True    abs(${g}[logo][c] - ${g}[vw] / 2) <= 3    msg=the logotype is not centred: ${g}
     Should Be True    ${g}[left][r] < ${g}[logo][l] - 16    msg=the links run into the logotype: ${g}
     Should Be True    ${g}[logo][r] < ${g}[right][l] - 16    msg=the controls run into the logotype: ${g}
-    Should Be Equal As Integers    ${g}[h]    72    msg=the header row wrapped (height ${g}[h])
+    Should Be Equal As Integers    ${g}[h]    88    msg=the header row wrapped or changed height (${g}[h])
     [Teardown]    Close Context

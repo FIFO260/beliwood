@@ -55,6 +55,28 @@ On a desktop the hero title is not touched
     Should Be Empty    ${s}[stackSize]    msg=the phone stack size leaked to the desktop
     [Teardown]    Close Context
 
+The pen goes in front of the title only when it hides at most 35 percent of any letter
+    [Documentation]    By default the title is in front of the pen (z 10, readable always). The page measures how much of
+    ...                each letter's width the pen would hide (canvas on the real cut-out); only if no letter loses more
+    ...                than 35 % does it set data-pen-over and the pen goes in front (like on desktop). With the photo in
+    ...                the dev data the pen covers "L" 81–91 %, so the title stays in front; the test moves the pen away
+    ...                from the letters and expects the switch, then puts it back and expects the title in front again.
+    New Context    viewport=${{ {"width": 390, "height": 844} }}    isMobile=${True}    hasTouch=${True}
+    New Page    ${BASE_URL}/sk
+    Wait For Load State    networkidle
+    Sleep    5.6s
+    ${before}=    Evaluate JavaScript    ${None}    () => ({ over: document.querySelector("section.hero-home").hasAttribute("data-pen-over"), z: getComputedStyle(document.querySelector("h1")).zIndex })
+    Evaluate JavaScript    ${None}    () => { const i = [...document.querySelectorAll("[data-hero-cutout]")].find((e) => getComputedStyle(e.closest("[data-hero-for]")).display !== "none"); window.__penLeft = i.style.left; i.style.left = "900px"; const d = document.documentElement; d.setAttribute("data-theme", d.getAttribute("data-theme") || "original"); }
+    Sleep    0.9s
+    ${away}=    Evaluate JavaScript    ${None}    () => ({ over: document.querySelector("section.hero-home").hasAttribute("data-pen-over"), z: getComputedStyle(document.querySelector("h1")).zIndex })
+    Should Be True    ${away}[over]    msg=the pen is clear of the letters but did not go in front
+    Should Be Equal    ${away}[z]    auto    msg=the title is still raised above a pen that is clear of it
+    Evaluate JavaScript    ${None}    () => { const i = [...document.querySelectorAll("[data-hero-cutout]")].find((e) => getComputedStyle(e.closest("[data-hero-for]")).display !== "none"); i.style.left = window.__penLeft; const d = document.documentElement; d.setAttribute("data-theme", d.getAttribute("data-theme") || "original"); }
+    Sleep    0.9s
+    ${back}=    Evaluate JavaScript    ${None}    () => ({ over: document.querySelector("section.hero-home").hasAttribute("data-pen-over"), z: getComputedStyle(document.querySelector("h1")).zIndex })
+    Should Be Equal    ${back}[over]    ${before}[over]    msg=the decision did not return to the original after the pen moved back
+    [Teardown]    Close Context
+
 The hero HTML has no attribute that script adds
     [Documentation]    Regression (9 Dec 2026, "attributes didn't match … won't be patched up"): attributes that exist
     ...                in the browser but not in the HTML from the server. The hero section and the "masív" word must
@@ -83,9 +105,10 @@ The stacked title on a ${width} × ${height} phone in the ${theme} theme is whol
     Wait For Load State    networkidle
     Sleep    4.5s    # the letters finish assembling
     ${r}=    Evaluate JavaScript    ${None}
-    ...    () => { const frame = document.querySelector("[data-hero-photo]"); const fr = frame.getBoundingClientRect(); const chars = [...document.querySelectorAll("h1 .ch")].map((c) => c.getBoundingClientRect()); const s = document.querySelector('[data-exit="right"]').getBoundingClientRect(); return { theme: document.documentElement.dataset.theme, z: getComputedStyle(document.querySelector("h1")).zIndex, size: parseFloat(getComputedStyle(document.querySelector("h1")).fontSize), left: Math.min(...chars.map((c) => c.left)) - fr.left, right: fr.right - Math.max(...chars.map((c) => c.right)), scriptRight: fr.right - s.right, scriptLeft: s.left - fr.left }; }
+    ...    () => { const frame = document.querySelector("[data-hero-photo]"); const fr = frame.getBoundingClientRect(); const chars = [...document.querySelectorAll("h1 .ch")].map((c) => c.getBoundingClientRect()); const s = document.querySelector('[data-exit="right"]').getBoundingClientRect(); return { over: frame.closest("section").hasAttribute("data-pen-over"), theme: document.documentElement.dataset.theme, z: getComputedStyle(document.querySelector("h1")).zIndex, size: parseFloat(getComputedStyle(document.querySelector("h1")).fontSize), left: Math.min(...chars.map((c) => c.left)) - fr.left, right: fr.right - Math.max(...chars.map((c) => c.right)), scriptRight: fr.right - s.right, scriptLeft: s.left - fr.left }; }
     Should Be Equal    ${r}[theme]    ${theme}
-    Should Be Equal    ${r}[z]    10    msg=the title is not above the cut-out
+    # name in front of the pen (z 10) unless the check found the pen hides at most 35 % of every letter
+    Should Be True    "${r}[z]" == "10" or ${r}[over]    msg=the title is not above the cut-out and the pen is not cleared to go over it (z ${r}[z])
     Should Be True    ${r}[left] >= 6 and ${r}[right] >= 6    msg=${width}px: the title sticks out of the frame (left ${r}[left], right ${r}[right])
     Should Be True    ${r}[scriptRight] >= 0 and ${r}[scriptLeft] >= 0    msg=${width}px: "masív" sticks out of the frame
     Should Be True    ${r}[size] >= ${width} * 0.28    msg=the stacked title is not as large as the width allows (${r}[size] px)

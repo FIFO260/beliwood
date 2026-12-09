@@ -113,7 +113,9 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
       // aj fotka, ktorá začína POD lištou (detail diela na výšku na počítači),
       // nie je „pod navigáciou" — svetlý text by tam na ploche stránky nebolo vidno
       const heroRect = hero?.getBoundingClientRect();
-      const over = !!heroRect && heroRect.bottom > 90 && heroRect.top < 72;
+      // výška hlavičky z DOM (nie pevné číslo: --nav-h sa dá meniť v CSS)
+      const navH = document.querySelector("header")?.getBoundingClientRect().height ?? 88;
+      const over = !!heroRect && heroRect.bottom > navH + 18 && heroRect.top < navH;
       setOverPhoto(over);
       setOverLightHero(over && !!hero?.closest("[data-light-hero]"));
       lastY = y;
@@ -354,7 +356,9 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     >
       <nav
         aria-label={ui.mainNav}
-        className="relative flex h-[var(--nav-h)] items-center justify-between gap-4 px-5 md:px-8"
+        // bočné odsadenie = jeden „gutter" stránky + vnútorný okraj rámu hero (8 px telefón,
+        // 12 px počítač) → slová a logotyp nesedia pri okraji hero, ale o gutter vnútri
+        className="relative flex h-[var(--nav-h)] items-center justify-between gap-4 px-[calc(var(--gutter)+0.5rem)] md:px-[calc(var(--gutter)+0.75rem)]"
       >
         {/* ── vľavo: odkazy (počítač ≥ 1280 px) ── */}
         <ul className="hidden items-center gap-8 xl:flex">
