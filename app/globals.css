@@ -793,3 +793,22 @@ html[data-restoring] *::before,
 html[data-restoring] *::after {
   transition: none !important;
 }
+
+/* ── Hero na telefóne: názov okolo výrezu (components/home/HomeHero.tsx, lib/heroSplit.ts) ──
+   data-hero-split: „BELI" vľavo od pera, „WOOD" vpravo (premenné nastaví JS podľa
+   skutočného tvaru výrezu). data-hero-front: záloha — názov leží PRED perom.
+   Len pod 768 px; počítač sa nemení. */
+@media (max-width: 767.98px) {
+  [data-hero-split] h1 {
+    text-align: left;
+  }
+  [data-hero-split] h1 [data-assemble] {
+    margin-left: var(--split-left, 0);
+  }
+  [data-hero-split] h1 [data-half="beli"] {
+    margin-right: var(--split-gap, 0);
+  }
+  [data-hero-front] h1 {
+    z-index: 10;
+  }
+}

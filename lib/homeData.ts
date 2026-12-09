@@ -24,6 +24,8 @@ import { getSpecies, type Species } from "./species";
 import { getWorks, pickI18n, placeholderWork, workWithPhoto, type Work } from "./works";
 import { THEMES, type Theme } from "./motion";
 import { authorName } from "./author";
+import { cutoutBands } from "./cutoutShape";
+import type { CutoutBands } from "./heroSplit";
 import type { Locale } from "./i18n-config";
 import {
   DEV_SAMPLES,
@@ -48,6 +50,10 @@ export interface HeroVariant {
   /** svetlá fotka s TMAVÝM textom (len téma Svetlá, Filip 2026-12-08):
    *  hero sa nestmaví a texty, sklo a hlavička sú atramentové */
   light: boolean;
+  /** tvar výrezu (nepriehľadná plocha po pásoch) — HomeHero z neho na
+   *  telefóne zistí, kde pero prechádza vo výške názvu (lib/heroSplit.ts);
+   *  null = bez výrezu alebo sa tvar nepodarilo načítať */
+  cutoutBands: CutoutBands | null;
 }
 
 export interface HomeData {
@@ -179,8 +185,15 @@ export async function getHomeData(
     const light = isLight(t);
     const same = heroes.find((h) => h.work.id === w.id && h.work.img === w.img && h.light === light);
     if (same) same.themes.push(t);
-    else heroes.push({ themes: [t], work: w, light });
+    else heroes.push({ themes: [t], work: w, light, cutoutBands: null });
   }
+  // tvar výrezu každej podoby (server; pamätá sa podľa súboru) — na telefóne
+  // sa názov rozdelí okolo pera (components/home/HomeHero.tsx)
+  await Promise.all(
+    heroes.map(async (h) => {
+      h.cutoutBands = await cutoutBands(h.work.cutout);
+    }),
+  );
   const shownWorks = works.map((w, i) => withSample(w, SAMPLE_WORKS[i % SAMPLE_WORKS.length]));
 
   let shownTimeline = timeline;
