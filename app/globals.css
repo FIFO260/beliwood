@@ -832,3 +832,11 @@ html[data-restoring] *::after {
     paint-order: stroke fill;
   }
 }
+
+/* ── Hlavička: pohodlná veľkosť písma (Filip 2026-12-09) ────────────
+   Odkazy aj ovládače (jazyk, téma, Pohyb) majú ROVNAKÚ veľkosť: ~16 px, na
+   1440 px ~16,6 px (nie malé 12 px štítky). Podčiarknutie = aktívna položka. */
+.nav-text {
+  font-size: clamp(1rem, 1.15vw, 1.0625rem);
+  line-height: 1.3;
+}

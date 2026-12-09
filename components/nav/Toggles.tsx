@@ -8,8 +8,8 @@
 // Voľba sa ukladá len v prehliadači návštevníka (localStorage
 // bw-motion / bw-theme) — nie cookie, nič na server (/ochrana-udajov).
 //
-// Vzhľad podľa konceptu (Vandana): Pohyb = guľôčka v kapsule; je to
-// jediný zaoblený prvok webu, zámerne — pripomína fyzický vypínač.
+// Vzhľad (Filip 2026-12-09): obyčajné slová — žiadne pilulky, kapsuly,
+// bodky ani rámy. Zapnuté / vybrané = tenké podčiarknutie, ostatné stlmené.
 // ============================================================
 
 import { useId, useSyncExternalStore } from "react";
@@ -30,21 +30,14 @@ export function MotionToggle({ t, className = "" }: { t: MotionToggleT; classNam
       role="switch"
       aria-checked={enabled}
       onClick={() => setEnabled(!enabled)}
-      className={`group inline-flex items-center gap-2.5 rounded-full border border-current/30 py-2 pr-2.5 pl-4 text-label transition-surface hover:border-current/70 ${className}`}
+      // obyčajné slovo (Filip 2026-12-09): zapnuté = podčiarknuté a plné,
+      // vypnuté = bez podčiarknutia a stlmené. Čítačka povie „prepínač, zapnutý".
+      className={`nav-text inline-block cursor-pointer py-2 underline-offset-[0.45em] decoration-1 transition-opacity ${
+        enabled ? "underline" : "opacity-60 hover:opacity-100"
+      } ${className}`}
     >
-      <span>{t.motion}</span>
-      {/* kapsula 30×16 px; guľôčka sa posúva (len transform → plynulé) */}
-      <span
-        aria-hidden
-        className="relative inline-block h-4 w-[30px] rounded-full border border-current/60"
-      >
-        <span
-          className={`absolute top-1/2 left-[2px] h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-current transition-transform duration-300 ease-out-expo ${
-            enabled ? "translate-x-[14px]" : "translate-x-0 opacity-50"
-          }`}
-        />
-      </span>
-      <span className="sr-only">{enabled ? t.motionOn : t.motionOff}</span>
+      {t.motion}
+      <span className="sr-only">: {enabled ? t.motionOn : t.motionOff}</span>
     </button>
   );
 }
@@ -127,18 +120,18 @@ export function ThemeToggle({
   };
 
   return (
-    <fieldset
-      className={`${full ? "flex w-full" : "inline-flex"} items-center gap-0.5 rounded-full border border-current/30 p-1 text-label ${className}`}
-    >
+    <fieldset className={`${full ? "flex w-full flex-wrap" : "inline-flex"} nav-text items-center gap-5 ${className}`}>
       <legend className="sr-only">{t.theme}</legend>
       {THEMES.map((value) => {
         const active = theme === value;
         return (
           <label
             key={value}
-            className={`relative cursor-pointer rounded-full px-3 py-1 text-center transition-surface ${full ? "flex-1" : ""} ${
-              active ? "bg-accent-fill text-on-accent-fill" : "hover:bg-current/10"
-            } has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text`}
+            // obyčajné slová (Filip 2026-12-09): vybraná téma = podčiarknutie,
+            // ostatné bez podčiarknutia (nie stlmené — kontrast nad svetlou fotkou); žiadne pilulky
+            className={`relative inline-block cursor-pointer py-2 underline-offset-[0.45em] decoration-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text ${
+              active ? "underline" : "hover:underline"
+            }`}
           >
             <input
               type="radio"

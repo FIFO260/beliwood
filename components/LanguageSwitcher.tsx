@@ -24,9 +24,11 @@ export default function LanguageSwitcher({ currentLang, label }: { currentLang: 
   };
 
   return (
-    // jedna „pilulka" so štyrmi jazykmi; farby cez currentColor (nad
-    // fotkou svetlé, inde podľa témy) — aktuálny jazyk plný, ostatné stlmené
-    <ul aria-label={label} className="flex items-center gap-2.5 rounded-full border border-current/30 px-4 py-2 text-label">
+    // štyri kódy obyčajným písmom (Filip 2026-12-09: bez pilulky, rámov a
+    // bodiek); farby cez currentColor (nad fotkou svetlé, inde podľa témy).
+    // Aktuálny jazyk = tenké podčiarknutie (ostatné NIE sú stlmené — stlmený text
+    // by nad svetlou fotkou stratil kontrast, pozri Navbar.tsx).
+    <ul aria-label={label} className="nav-text flex items-center gap-4">
       {locales.map((locale) => {
         const current = locale === currentLang;
         return (
@@ -36,7 +38,9 @@ export default function LanguageSwitcher({ currentLang, label }: { currentLang: 
               hrefLang={locale}
               lang={locale}
               aria-current={current ? "true" : undefined}
-              className={current ? "font-medium" : "opacity-55 transition-opacity hover:opacity-100"}
+              className={`inline-block py-2 underline-offset-[0.45em] decoration-1 ${
+                current ? "underline" : "hover:underline"
+              }`}
             >
               {locale.toUpperCase()}
             </Link>
