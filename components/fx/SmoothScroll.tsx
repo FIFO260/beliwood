@@ -50,6 +50,31 @@ const currentY = () => {
 const navigationType = () =>
   (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
 
+/**
+ * OKAMŽITÝ skok na polohu `y` — bez tweenu, bez dobehu (Filip 2026-12-09:
+ * obnova bola vidieť ako pomalé „doskrolovanie" z Materiálov do Vybraných prác).
+ *  1) smoother.scrollTop(y) vykreslí obsah hneď (nie scrollTo s dobehom),
+ *  2) ScrollTrigger.update() prepočíta progress všetkých spúšťačov,
+ *  3) každý „scrub" (vyhladzovací tween: rastové kruhy, časová os, …) sa dokončí
+ *     naraz, takže animácie hneď stoja v stave pre túto polohu a neprehrávajú sa.
+ */
+function snapTo(y: number) {
+  const smoother = window.__smoother;
+  if (smoother) smoother.scrollTop(y);
+  else window.scrollTo({ top: y, behavior: "instant" });
+  ScrollTrigger.update();
+  ScrollTrigger.getAll().forEach((st) => {
+    const scrub = st.getTween();
+    if (scrub) {
+      scrub.progress(1);
+      return;
+    }
+    // jednorazové odhalenia (fotky na časovej osi, texty): spúšťač, ktorého
+    // začiatok sme preskočili, má byť v koncovom stave, nie sa rozbehnúť až teraz
+    if (st.animation && st.progress > 0) st.animation.progress(1);
+  });
+}
+
 /** Programový prístup k smooth scrollu (anchor linky a pod.). */
 export const getSmoother = () =>
   (typeof window !== "undefined" && window.__smoother) || null;
@@ -172,6 +197,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     const target = wantRestore ? loadPosition(pathname) : undefined;
 
     const timers: number[] = [];
+    const cleanups: Array<() => void> = [];
     let cancelled = false;
     const t0 = performance.now();
     // zásah návštevníka zastaví obnovu (nebojuje s ním) — krátko po štarte ignorujeme
@@ -184,20 +210,53 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
     if (target !== undefined && target > 0) {
       stopEvents.forEach((n) => window.addEventListener(n, stop, { passive: true }));
-      // Pozícia sa nastaví opakovane: pin spacery a výška obsahu sa dopočítajú
-      // až po prepočte ScrollTriggeru (a po dohraní obrázkov), skôr by sa
-      // poloha orezala na vtedajšiu (nízku) výšku stránky.
-      const apply = (refresh: boolean) => {
+      // NEVIDITEĽNÁ obnova: stránka sa skryje (opacity 0) ešte pred prvým
+      // vykreslením, poloha sa nastaví a animácie dokončia v stave pre ňu;
+      // opakuje sa, kým sa dopočítajú spúšťače vytvorené až po vykreslení
+      // (pin spacery, rastové kruhy, obrázky) a potom sa stránka zjaví
+      // (jemné prelnutie). Návštevník nikdy nevidí medzistav ani pohyb.
+      const wrapper = wrapperRef.current;
+      if (wrapper) {
+        wrapper.style.transition = "none";
+        wrapper.style.opacity = "0";
+      }
+      // CSS prechody (napr. odhalenie fotky pripnutého diela, 0,9 s) sa počas
+      // skrytia vypnú → stav sa nastaví okamžite a po zjavení sa nič neprehráva
+      document.documentElement.setAttribute("data-restoring", "");
+      const reveal = () => {
+        document.documentElement.removeAttribute("data-restoring");
+        if (!wrapper) return;
+        wrapper.style.transition = "opacity 0.18s ease-out";
+        wrapper.style.opacity = "";
+        // inline štýl po prelnutí zmizne (žiadne zvyšky na prvku)
+        timers.push(window.setTimeout(() => wrapper.style.removeProperty("transition"), 260));
+      };
+      const apply = (refresh: boolean, force = true) => {
         if (cancelled) return;
         if (refresh) ScrollTrigger.refresh();
-        if (Math.abs(currentY() - target) <= 2) return;
-        const smoother = window.__smoother;
-        if (smoother) smoother.scrollTo(target, false);
-        else window.scrollTo({ top: target, behavior: "instant" });
+        // po prepočte môže poloha ostať mimo; skok len keď je to treba
+        if (force || Math.abs(currentY() - target) > 2) snapTo(target);
       };
-      [0, 120, 350, 800, 1600].forEach((ms, i) =>
-        timers.push(window.setTimeout(() => apply(i === 1 || i === 3), ms)),
-      );
+      // pred prvým vykreslením: spúšťače detí (pripnuté Vybrané práce) už existujú
+      apply(true);
+      // po vykreslení: ďalšie spúšťače (useEffect) sa zaregistrujú → prepočet a skok
+      timers.push(window.setTimeout(() => apply(true), 0));
+      timers.push(window.setTimeout(() => apply(true), 120));
+      timers.push(window.setTimeout(() => apply(false), 250));
+      // zjaviť: najneskôr ~300 ms (strop 500 ms aj keby sa niečo zaseklo)
+      timers.push(window.setTimeout(reveal, 300));
+      // neskoré zmeny výšky (obrázky) opraví skok len pri väčšom posune
+      timers.push(window.setTimeout(() => apply(true, false), 800));
+      timers.push(window.setTimeout(() => apply(true, false), 1600));
+      // zrušenie (zásah návštevníka, odchod zo stránky) vždy stránku zjaví
+      const prevCleanup = () => {
+        document.documentElement.removeAttribute("data-restoring");
+        if (wrapper && wrapper.style.opacity === "0") {
+          wrapper.style.removeProperty("opacity");
+          wrapper.style.removeProperty("transition");
+        }
+      };
+      cleanups.push(prevCleanup);
     } else {
       timers.push(
         window.setTimeout(() => {
@@ -218,6 +277,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     return () => {
       timers.forEach((id) => window.clearTimeout(id));
       stopEvents.forEach((n) => window.removeEventListener(n, stop));
+      cleanups.forEach((fn) => fn());
     };
   }, [pathname]);
 

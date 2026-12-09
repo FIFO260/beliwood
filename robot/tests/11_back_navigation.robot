@@ -18,6 +18,15 @@ Back returns to the same place on the home page
     wide
     phone
 
+The restore is invisible: the home page is never shown at a wrong position
+    [Documentation]    Regression (9 Dec 2026, Zen): after swipe-back the page showed the growth rings and then visibly
+    ...                glided down to "Vybrané práce". Every animation frame from the moment the home page is back is
+    ...                logged; a frame where the page is visible (opacity > 0.1) must already be at the saved position,
+    ...                and the smooth content must sit exactly where the scroll says (no glide still running).
+    [Template]    The restore on a ${kind} screen is never visible at a wrong position
+    wide
+    phone
+
 Forward and back again still return to the same place
     Open the home page and scroll to the selected works    wide
     ${before}=    The scroll state
@@ -103,6 +112,31 @@ Open the home page and scroll to the selected works
     Evaluate JavaScript    ${None}
     ...    () => { const top = document.querySelector(".works").getBoundingClientRect().top + scrollY; const y = Math.round(top + ${{ 900 if "${kind}" == "wide" else 600 }}); if (window.__smoother) window.__smoother.scrollTo(y, false); else window.scrollTo({ top: y, behavior: "instant" }); }
     Sleep    2s
+
+The restore on a ${kind} screen is never visible at a wrong position
+    Open the home page and scroll to the selected works    ${kind}
+    ${before}=    The scroll state
+    # one frame logger for the whole visit: the layout (wrapper, content) survives client-side navigation
+    Evaluate JavaScript    ${None}
+    ...    () => { window.__frames = []; const wrap = document.querySelector("#smooth-wrapper"); const content = document.querySelector("#smooth-content"); const tick = () => { window.__frames.push({ home: !!document.querySelector(".works"), path: location.pathname, y: Math.round(scrollY), op: parseFloat(getComputedStyle(wrap).opacity), sm: !!window.__smoother, ty: Math.round(new DOMMatrix(getComputedStyle(content).transform).m42) }); requestAnimationFrame(tick); }; tick(); }
+    Open the work under the selected works photo
+    Sleep    1.5s
+    Evaluate JavaScript    ${None}    () => { window.__frames.length = 0; }
+    Go Back
+    Wait For Function    () => location.pathname === "/sk"
+    Sleep    3s
+    ${frames}=    Evaluate JavaScript    ${None}    () => window.__frames
+    ${home}=    Evaluate    [f for f in $frames if f["home"]]
+    Should Not Be Empty    ${home}    msg=the home page was never shown after back (${{ len($frames) }} frames)
+    ${bad}=    Evaluate    [f for f in $home if f["op"] > 0.1 and (abs(f["y"] - ${before}[y]) > 20 or (f["sm"] and abs(-f["ty"] - f["y"]) > 30))]
+    Should Be Empty    ${bad}    msg=${{ len($bad) }} visible frame(s) at a wrong position (target y=${before}[y]); first: ${{ $bad[0] if $bad else None }}
+    # nothing is left behind: not hidden, no transition switch-off, no inline leftovers
+    ${left}=    Evaluate JavaScript    ${None}
+    ...    () => ({ flag: document.documentElement.hasAttribute("data-restoring"), op: document.querySelector("#smooth-wrapper").style.opacity, tr: document.querySelector("#smooth-wrapper").style.transition })
+    Should Not Be True    ${left}[flag]    msg=<html data-restoring> was left on (CSS transitions stay off)
+    Should Be Empty    ${left}[op]    msg=the page wrapper keeps an inline opacity (${left}[op])
+    Should Be Empty    ${left}[tr]    msg=the page wrapper keeps an inline transition
+    [Teardown]    Close Context
 
 Open the work under the selected works photo
     [Documentation]    A real click on the photo link of the work on screen; done in the page so nothing scrolls first.

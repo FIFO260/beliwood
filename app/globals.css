@@ -784,3 +784,12 @@ html:has([data-admin-bar]) main {
 html:has(header details[open]) {
   overflow: hidden;
 }
+
+/* Obnova polohy po Späť (components/fx/SmoothScroll.tsx): kým je stránka skrytá,
+   sa CSS prechody vypnú, aby sa po zjavení neprehrávali (napr. odhalenie fotky
+   pripnutého diela). Atribút je na <html> najviac ~300 ms. */
+html[data-restoring] *,
+html[data-restoring] *::before,
+html[data-restoring] *::after {
+  transition: none !important;
+}
