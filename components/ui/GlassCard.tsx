@@ -27,6 +27,7 @@ export default function GlassCard({
   label,
   className = "",
   beside = false,
+  children,
   ...rest
 }: {
   title: string;
@@ -46,22 +47,36 @@ export default function GlassCard({
   /** na počítači stojí VEDĽA fotky (na plochu stránky), nie na nej:
    *  bez skla, text v bežných farbách; na telefóne ostáva sklo na fotke */
   beside?: boolean;
+  /** doplnok pod údajmi (na detaile na počítači: popis a odkazy vedľa fotky) */
+  children?: React.ReactNode;
 } & Omit<React.HTMLAttributes<HTMLElement>, "title">) {
   return (
     <aside
       aria-label={label}
-      className={`rounded-md border border-on-photo/15 bg-glass p-4 text-on-photo backdrop-blur-md md:p-5 ${
-        beside ? "md:border-line md:bg-transparent md:text-fg md:backdrop-blur-none" : ""
+      className={`rounded-md border border-on-photo/15 bg-glass p-4 text-on-photo backdrop-blur-md ${
+        // vedľa fotky na počítači: bez rámu a vnútorného okraja, text na ploche
+        // stránky (nie sklo na fotke)
+        beside ? "md:rounded-none md:border-0 md:bg-transparent md:p-0 md:text-fg md:backdrop-blur-none" : "md:p-5"
       } ${className}`}
       {...rest}
     >
-      <TitleTag lang={titleLang} className="flex items-baseline justify-between gap-3 text-body font-medium">
+      <TitleTag
+        lang={titleLang}
+        // vedľa fotky na počítači je názov veľký nadpis (text-headline), nie riadok karty
+        className={`flex items-baseline justify-between gap-3 text-body font-medium ${
+          beside ? "md:text-headline md:[text-wrap:balance]" : ""
+        }`}
+      >
         {title}
         {/* ukážková fotka (len vývoj) — nikto si ju nesmie pomýliť s prácou */}
         {sampleLabel && <span className="text-label font-normal text-on-photo/70">[{sampleLabel}]</span>}
       </TitleTag>
       {rows.length > 0 && (
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-label">
+        <dl
+          className={`mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-label ${
+            beside ? "md:mt-8 md:gap-y-2 md:text-body" : ""
+          }`}
+        >
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className={beside ? "text-on-photo/70 md:text-muted" : "text-on-photo/70"}>[{k}]</dt>
@@ -70,6 +85,7 @@ export default function GlassCard({
           ))}
         </dl>
       )}
+      {children}
       {link && (
         <Link
           href={link.href}

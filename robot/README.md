@@ -35,9 +35,11 @@ doesn't come from a signed-in person on this site.
 | `01_sign_in` | Name + password; a wrong password gets "Nesprávne meno alebo heslo." (the same for an unknown name); an account from `npm run admin:user` must change its password first; signing out makes the old cookie worthless; "Odhlásiť všade" signs out the other device, not this one |
 | `02_works` | "Nové dielo" → photos first → name → Zverejniť → on `/sk/portfolio` → photo order and "Hlavná fotka" carry over to the public page → the list says "3 fotky" → Archivovať hides it (404) → "Zmazať natrvalo" removes it **and its photo files**; on a phone, "Pokračovať na názov ↓" after the first photo |
 | `03_framing` | Data-driven table: photo shape × place × mode → crop or whole photo, and the frame (from the real `lib/photoFrame.ts`); end to end: arrow keys move the focal point in the admin, and the public detail page's `object-position` follows |
-| `04_public` | SK/EN/DE/PL: every page loads in its language; **no sales words** anywhere in the HTML; the author's name appears 0× while `AUTHOR_NAME_CONFIRMED` is false; old addresses → 308 |
+| `04_public` | SK/EN/DE/PL: every page loads in its language; **no sales words** anywhere in the HTML; the author's name appears 0× while `AUTHOR_NAME_CONFIRMED` is false; old addresses → 308; on a work page the title is never covered by the header and a portrait photo starts below it (1440 and 1920 px); a photo that fails to load shows the blur/tone fallback with no [čoskoro] |
 | `05_security` | Without a session: admin pages → sign-in, API → 401; a write from a foreign Origin → 403 even with a valid session; the 11th wrong sign-in in 15 minutes → 429 |
 | `06_hero` | The home page cut-out (dragged in the admin over **a photo**; since 8 Dec 2026 each photo has its own) covers the drawn photo exactly at 1440, 1920 and 390 px, after the intro animation (regression of 6 Dec 2026: the intro cleared the cut-out's centring and it sat half its size off); **each site theme shows its own hero photo** (Domov → heroPhotos): a new visitor gets Pôvodná, picking Tmavá in the pill swaps the photo without a reload or a shift, and the choice survives a reload; a phone downloads the hero photo at least as wide as it is drawn in the tall frame (`sizes`, 7 Dec 2026) |
+| `09_home_timeline` | The timeline square travels down the line, the line above it brightens and the current year is highlighted — in the full profile and in a forced "lite" session, on `/portfolio` and on the home teaser; timeline photos stay inside the content width; on the home page the photo of a selected work opens its detail (wide: pinned, phone: stacked) and is not a second focusable link |
+| `11_back_navigation` | Home → open a work from "Vybrané práce" → back (and forward, back again): the home page is within 20 px of where it was, also inside the pinned section, on a wide screen and a phone; the intro does not replay; nothing at rest sets `overscroll-behavior` (it would block the browser's swipe-back); the mobile menu's scroll lock is released on `pagehide` | A horizontal wheel event (trackpad swipe-back) is not cancelled by the page while a vertical one still is (Firefox/Zen start the swipe from horizontal wheel events the page leaves alone) | Every animation frame after back is logged: the page is never visible at a wrong position or with its smooth content out of step with the scroll (the restore is hidden, then faded in), and nothing is left behind (`data-restoring`, inline opacity) |
 | `07_file_safety` | Photo files are deleted only in their own environment (the running dev server refuses production and preview Blob URLs) and only when no other row still uses them (two works sharing a file: deleting one keeps it) |
 | `08_statistics` | Phase 5 visitor counts: `/api/track` sets no cookie and answers 204 to everything (bot, foreign Origin, unknown path, draft work, bad JSON) without counting it; the beacon is one request, the browser keeps no cookie and no storage key for statistics; "Nepočítať toto zariadenie" stops it; no request to other sites. The counting checks need `STATS_DEV=1 npm run dev` (they SKIP otherwise) |
 | `10_production_build` | Only in `npm run test:robot:prod`: `/dev/framing`, `/api/dev/db-fingerprint` and `/api/dev/delete-policy` are 404; a visitor's browser makes **no requests to other sites** |
@@ -135,3 +137,15 @@ Dependencies: Robot Framework 7.5.1 and Browser library 21.0.0 (Playwright under
 as the Muro2 suite. Every package, direct and transitive, was at least 14 days old when pinned. Test photos are small
 PNGs generated with the standard library (`libraries/images.py`), so the suite has no real or stock photos and no
 image dependency.
+
+## Firefox / Zen
+
+The suite runs in any Playwright browser: `--variable BROWSER:firefox` (default `chromium`).
+`npm run test:robot:firefox` runs the back-navigation and timeline suites (tags `navigation`, `timeline`) in Playwright's
+Firefox — the Gecko engine behind Zen. Needs Firefox installed in the library: `robot/setup.sh` installs
+`chromium firefox` together (**`rfbrowser init` deletes browsers that are not named in the same call** — running
+`rfbrowser init firefox` alone removes Chromium). On the Mac this was written on (Darwin 27.2), Playwright's Firefox 157
+refuses to start with any profile folder ("Could not find profile folder"), so the Firefox run has **not** been
+executed there; the logic it checks (restore after back, wheel events) is engine-independent JavaScript and is covered
+in Chromium.
+

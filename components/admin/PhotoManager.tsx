@@ -25,7 +25,7 @@
 // ============================================================
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import AdminThumb from "./AdminThumb";
 import t from "@/dictionaries/admin.sk.json";
 import { compressImage, uploadWithProgress } from "@/lib/compressImage";
 import { Button, Notice, api } from "./ui";
@@ -277,7 +277,7 @@ export default function PhotoManager<P extends AdminPhoto>({
               return (
                 <li key={p.id} data-index={i} className={`rounded-md border bg-surface p-2 ${dragging ? "border-fg" : "border-line"}`}>
                   <div className="relative aspect-square overflow-hidden rounded-sm">
-                    <Image src={p.url} alt="" fill sizes="(min-width: 1024px) 18vw, 45vw" className="object-cover" />
+                    <AdminThumb size="large" src={p.url} sizes="(min-width: 1024px) 18vw, 45vw" className="object-cover" />
                     {i === 0 && (
                       <span className="absolute top-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-ui-sm text-on-photo backdrop-blur-md">
                         {t.photos.cover}

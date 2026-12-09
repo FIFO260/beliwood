@@ -55,19 +55,26 @@ const subscribeWide = (fn: () => void) => {
 };
 const readWide = () => window.matchMedia(WIDE).matches;
 
-/** Fotka diela (nehybná pod kurzorom — vírenie Filip zrušil 2026-12-02). */
+/** Fotka diela (nehybná pod kurzorom — vírenie Filip zrušil 2026-12-02).
+ *  Fotka je aj odkaz na detail diela (Filip 2026-12-09). Cieľ je JEDEN na
+ *  dielo: tlačidlo „Pozrieť dielo" ostáva jediným odkazom pre klávesnicu
+ *  a čítačku, odkaz na fotke je z nich vyradený (tabIndex −1, aria-hidden),
+ *  myš a dotyk ho používajú normálne. */
 function WorkPhoto({
   work,
+  href,
   soonLabel,
   alt,
   sampleLabel,
 }: {
   work: HomeWork;
+  /** adresa detailu; bez nej (zástupné dielo) je fotka len obrázok */
+  href: string | null;
   soonLabel: string;
   alt: string;
   sampleLabel: string;
 }) {
-  return (
+  const photo = (
     // .work-photo: výšku a pomer strán určuje CSS podľa režimu (globals.css);
     // rám je vždy veľký a pevný, fotka ho vyplní (výrez + ohnisko)
     <div className="work-photo">
@@ -83,6 +90,13 @@ function WorkPhoto({
         className="h-full w-full"
       />
     </div>
+  );
+  return href ? (
+    <Link href={href} tabIndex={-1} aria-hidden="true" className="work-photo-link">
+      {photo}
+    </Link>
+  ) : (
+    photo
   );
 }
 
@@ -211,7 +225,7 @@ export default function SelectedWorks({
                     <Link
                       href={`/${lang}/portfolio/${w.id}`}
                       tabIndex={hidden ? -1 : undefined}
-                      className="inline-flex w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label text-fg transition-surface hover:border-fg"
+                      className="work-cta inline-flex w-fit items-center gap-2 rounded-full border border-line px-4 py-2 text-label text-fg transition-surface hover:border-fg"
                     >
                       {t.worksView}
                       <Arrow />
@@ -221,6 +235,7 @@ export default function SelectedWorks({
                 <div className="order-first md:order-none md:col-span-8">
                   <WorkPhoto
                     work={w}
+                    href={w.id !== null ? `/${lang}/portfolio/${w.id}` : null}
                     soonLabel={soonLabel}
                     alt={t.heroPhotoAlt}
                     sampleLabel={t.sample}

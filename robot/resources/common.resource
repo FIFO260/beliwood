@@ -12,6 +12,8 @@ Library             ../libraries/api.py
 
 *** Variables ***
 ${BASE_URL}         http://localhost:3000
+# chromium (default), firefox or webkit — `--variable BROWSER:firefox` (npm run test:robot:firefox)
+${BROWSER}          chromium
 ${HEADLESS}         ${True}
 # A desktop window; the phone-only "Pokračovať na názov ↓" has its own context in 02_works.
 &{VIEWPORT}         width=1280    height=800
@@ -24,7 +26,7 @@ ${FOREIGN_ORIGIN}   https://evil.example
 Start The Suite
     [Documentation]    Refuses an unsafe run before anything opens, then starts one browser for the suite.
     Check The Run Is Safe    ${BASE_URL}
-    New Browser    chromium    headless=${HEADLESS}
+    New Browser    ${BROWSER}    headless=${HEADLESS}
     Wait Until The Dev Server Has Settled
 
 Wait Until The Dev Server Has Settled
@@ -53,7 +55,7 @@ Start The Admin Suite
 Start The Read-Only Suite
     [Documentation]    Public pages only (also the production build, where /api/dev/… is 404).
     Check The Read Only Run Is Safe    ${BASE_URL}
-    New Browser    chromium    headless=${HEADLESS}
+    New Browser    ${BROWSER}    headless=${HEADLESS}
 
 Open A Fresh Session
     [Documentation]    A new context: no cookies, no session — like a first visit on a new device.

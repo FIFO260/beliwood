@@ -25,9 +25,17 @@
 // Skupina s viac ako 2 dielami (napr. 5 diel v jednom roku) sa
 // rozdelí na riadky po dvoch.
 //
-// Profil pohybu: animácie len vo „full". „lite" / „reduced" / bez JS:
-// fotky hneď viditeľné, názvy pod fotkami, štvorček stojí, panel je
-// obyčajný „sticky" zoznam.
+// Profil pohybu:
+//  - „full": všetko (štvorček, progres, aktuálny rok, odhalenie fotiek,
+//    panel pripnutý cez ScrollTrigger, plynulý scroll),
+//  - „lite" (slabší HW / dotyk / úzke okno): štvorček, progres a
+//    aktuálny rok BEŽIA tiež (stačí natívny scroll, hýbe sa len
+//    transform); fotky sú hneď viditeľné, bez odhalenia a bez pripnutia,
+//  - „reduced" / bez JS: nič sa nehýbe, názvy pod fotkami, panel je
+//    obyčajný „sticky" zoznam.
+// OPRAVA (Filip 2026-12-08): vo „lite" sa efekt predtým preskočil celý,
+// no CSS ostatné roky stlmí na 45 % a čaká, že JS označí aktuálny
+// (.is-current) → nič nebolo zvýraznené a štvorček stál navrchu.
 // Animujú sa len transform / opacity / clip-path → plynulé.
 // ============================================================
 
@@ -187,7 +195,9 @@ export default function Timeline({
     const body = bodyRef.current;
     const dot = dotRef.current;
     const progress = progressRef.current;
-    if (!body || !dot || !progress || profile !== "full") return;
+    // reduced = nič sa nehýbe; full aj lite majú štvorček, progres a aktuálny rok
+    if (!body || !dot || !progress || profile === "reduced") return;
+    const full = profile === "full";
     setupGsap();
     const railLinks = railRef.current ? [...railRef.current.querySelectorAll<HTMLElement>("a")] : [];
     const ctx = gsap.context(() => {
@@ -217,7 +227,8 @@ export default function Timeline({
 
       // fotky: tmavosivá plocha → fotka sa pri príchode raz celá
       // odhalí zhora nadol (nikdy neostane napoly — Filip 2026-12-01)
-      body.querySelectorAll<HTMLElement>(".tl-figure").forEach((fig) => {
+      // (len „full"; vo „lite" sú fotky hneď viditeľné)
+      if (full) body.querySelectorAll<HTMLElement>(".tl-figure").forEach((fig) => {
         const img = fig.querySelector<HTMLElement>(".tl-img");
         if (!img) return; // zástupná plocha [čoskoro] ostáva plochou
         gsap.fromTo(
@@ -237,7 +248,7 @@ export default function Timeline({
       // „sticky" (obsah sa posúva cez transform) → pripneme ho cez
       // ScrollTrigger na výšku celej osi, bez pridaného miesta.
       const list = railRef.current?.querySelector<HTMLElement>("ol");
-      if (list && getSmoother()) {
+      if (full && list && getSmoother()) {
         ScrollTrigger.create({
           trigger: body,
           start: "top 30%",
