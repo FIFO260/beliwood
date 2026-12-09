@@ -27,6 +27,10 @@ export function wireReveals(scope: HTMLElement) {
     SplitText.create(el, {
       type: "lines",
       mask: "lines",
+      // aria: "none" — SplitText by inak dal `aria-label` na <p> (zakázané ARIA, Lighthouse
+      // `aria-prohibited-attr`) a riadky by skryl pred čítačkou. Text ostáva v DOM ako
+      // bežné riadky v jednom odseku, čítačka ho prečíta celý.
+      aria: "none",
       autoSplit: true,
       onSplit: (split) =>
         gsap.from(split.lines, {

@@ -3,17 +3,20 @@
 // ============================================================
 // components/Navbar.tsx — hlavná navigácia (štýl TERRA)
 // ============================================================
-// Podľa Filipovej spätnej väzby (2026-12-01, Pinterest „TERRA"):
-//  - VĽAVO zaoblené „pilulky" s odkazmi (Portfólio, Materiály, O mne,
-//    Kontakt); aktuálna stránka je plná,
-//  - V STREDE logotyp BeliWood (Filip 2026-12-07, predtým text BELIWOOD),
-//  - VPRAVO jazyk, téma a Pohyb (tiež pilulky).
+// Nový štýl (Filip 2026-12-09): všetko OBYČAJNÝMI SLOVAMI — žiadne pilulky,
+// kruhy, bodky ani rámy. ~16–17 px (trieda .nav-text v globals.css).
+//  - VĽAVO odkazy (Portfólio, Materiály, O mne, Kontakt); aktuálna
+//    stránka = tenké podčiarknutie,
+//  - V STREDE logotyp BeliWood presne ako doteraz (len bez sklenenej pilulky),
+//  - VPRAVO „SK EN DE PL", „Pôvodná Tmavá Svetlá", „Pohyb" (vybrané /
+//    zapnuté = podčiarknuté, ostatné stlmené).
+//  - od 1280 px (xl) celý riadok; užšie okno (aj tablet) má „Menu".
 //
-// FARBA: na domovskej stránke leží navigácia priehľadne NAD fotkou
-// (hero) → svetlý text (--on-photo) v oboch témach. Keď fotka odíde
-// (alebo na iných stránkach), farby sa vrátia k téme a pilulky dostanú
-// matné sklenené pozadie, aby boli čitateľné nad čímkoľvek. Okraje
-// a ikonky idú cez currentColor → stačí zmeniť farbu textu hlavičky.
+// FARBA: nad fotkou (hero) leží navigácia úplne priehľadne → svetlý text
+// (--on-photo; v svetlom hero atramentový). Keď fotka odíde (alebo na iných
+// stránkach po posunutí), hlavička dostane PLOCHÚ vrstvu v farbe stránky
+// (90 %, rozmazanie) — holý text by nad obsahom nebol čitateľný. Na samom
+// vrchu bežnej stránky je priehľadná (pod ňou je farba stránky).
 //
 // Pri scrolle DOLE sa navigácia schová, pri scrolle HORE vráti.
 // Mobil/tablet: logo + pilulka „Menu" → menu cez celú obrazovku na
@@ -62,6 +65,8 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   // diela (/portfolio/12). Slúži len ako prvý odhad pred meraním.
   const photoPage = isHome || /\/portfolio\/[^/]+\/?$/.test(pathname);
   const [hidden, setHidden] = useState(false);
+  // sme na samom vrchu stránky? (bez plochy hlavičky; pod ňou je farba stránky)
+  const [atTop, setAtTop] = useState(true);
   // je navigácia práve nad fotkou v hero? (domov, detail diela)
   const [overPhoto, setOverPhoto] = useState(photoPage);
   // …a je to SVETLÝ hero (tmavý text v téme Svetlá, globals.css „Svetlý hero")?
@@ -98,6 +103,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     let ticking = false;
     const update = () => {
       const y = window.scrollY;
+      setAtTop(y < 16);
       if (y < 80) setHidden(false);
       else if (Math.abs(y - lastY) > 6) setHidden(y > lastY);
       // navigácia je „nad fotkou", kým fotka (prvok s data-hero-photo)
@@ -107,7 +113,9 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
       // aj fotka, ktorá začína POD lištou (detail diela na výšku na počítači),
       // nie je „pod navigáciou" — svetlý text by tam na ploche stránky nebolo vidno
       const heroRect = hero?.getBoundingClientRect();
-      const over = !!heroRect && heroRect.bottom > 90 && heroRect.top < 72;
+      // výška hlavičky z DOM (nie pevné číslo: --nav-h sa dá meniť v CSS)
+      const navH = document.querySelector("header")?.getBoundingClientRect().height ?? 88;
+      const over = !!heroRect && heroRect.bottom > navH + 18 && heroRect.top < navH;
       setOverPhoto(over);
       setOverLightHero(over && !!hero?.closest("[data-light-hero]"));
       lastY = y;
@@ -267,20 +275,16 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
     };
   }, [menuOpen]);
 
-  // Pilulka = matné sklo, aby bola čitateľná nad AKOUKOĽVEK fotkou:
-  //  - nad fotkou: tmavé priesvitné sklo + svetlý text (--on-photo);
-  //    svetlá fotka by inak „zjedla" svetlé písmo (Filip 2026-12-01)
-  //  - inde: sklo z farby pozadia témy
-  // Otvorené menu: hlavička (logo + „Zavrieť") leží na nepriehľadnom paneli
-  // v farbe témy, nie na fotke → bežný (nie „nad fotkou") vzhľad.
+  // Hlavička bez pilulok: nad fotkou úplne priehľadná; inak (po posunutí) plochá
+  // vrstva v farbe stránky 90 % + rozmazanie. Otvorené menu: hlavička (logo +
+  // „Zavrieť") leží na nepriehľadnom paneli v farbe témy → bežný vzhľad.
   const lookOver = overPhoto && !menuOpen;
-  const glass = lookOver ? "bg-glass-nav backdrop-blur-md" : "bg-canvas/70 backdrop-blur-md";
-  const pill = `rounded-full border px-4 py-2 text-label transition-surface ${glass}`;
-  const pillIdle = lookOver
-    ? "border-on-photo/25 hover:border-on-photo/60"
-    : "border-current/30 hover:border-current/70";
-  // aktuálna stránka = plná pilulka (nad fotkou svetlá s tmavým textom)
-  const pillActive = lookOver ? "border-on-photo bg-on-photo text-on-photo-inv" : "border-fg bg-fg text-canvas";
+  const bar = !lookOver && !atTop;
+  // odkaz: obyčajné slovo; aktuálna stránka podčiarknutá, ostatné pri hoveri
+  const linkClass = (active: boolean) =>
+    `nav-text inline-block py-2 underline-offset-[0.45em] decoration-1 transition-opacity ${
+      active ? "underline" : "hover:underline"
+    }`;
 
   // Panel menu — jedna definícia pre zálohu v <details> aj pre portál.
   // NEPRIEHĽADNÝ: `bg-canvas` aj inline `var(--bg)` (poistka, keby trieda
@@ -300,11 +304,15 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
       onClick={(e) => {
         if ((e.target as Element).closest("a")) closeMenu();
       }}
-      className="fixed inset-0 z-[55] flex h-dvh [transform:translateZ(0)] touch-pan-y flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8 lg:hidden"
+      className="fixed inset-0 z-[55] flex h-dvh [transform:translateZ(0)] touch-pan-y flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-canvas px-5 pt-[calc(var(--nav-h)+2rem)] pb-8 text-fg md:px-8 xl:hidden"
     >
-      <ul className="flex flex-col items-start gap-3">
+      <ul className="flex flex-col items-start gap-2">
         <li>
-          <Link href={`/${lang}`} className="inline-block rounded-full border border-line px-6 py-3 text-headline">
+          <Link
+            href={`/${lang}`}
+            aria-current={pathname === `/${lang}` ? "page" : undefined}
+            className={`inline-block py-1 text-headline underline-offset-[0.2em] decoration-1 ${pathname === `/${lang}` ? "underline" : ""}`}
+          >
             {t.home}
           </Link>
         </li>
@@ -313,8 +321,8 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
             <Link
               href={l.href}
               aria-current={isActive(l.href) ? "page" : undefined}
-              className={`inline-block rounded-full border px-6 py-3 text-headline ${
-                isActive(l.href) ? "border-fg bg-fg text-canvas" : "border-line"
+              className={`inline-block py-1 text-headline underline-offset-[0.2em] decoration-1 ${
+                isActive(l.href) ? "underline" : ""
               }`}
             >
               {l.label}
@@ -322,7 +330,7 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
+      <div className="flex flex-col items-start gap-2 pt-6">
         <LanguageSwitcher currentLang={lang} label={ui.language} />
         <ThemeToggle t={ui} full />
         <MotionToggle t={ui} />
@@ -337,30 +345,28 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
   return (
     <header
       data-over-light-hero={overLightHero ? "" : undefined}
-      className={`fixed inset-x-0 top-0 transition-transform duration-500 ease-out-expo ${
+      className={`fixed inset-x-0 top-0 transition-[transform,background-color] duration-500 ease-out-expo ${
         // otvorené menu: hlavička (logo + „Zavrieť") nad panelom v <body>
         menuOpen ? "z-[60]" : "z-40"
       } ${
         // otvorené menu hlavičku NIKDY neschová: menu je jej potomok, odsunutá
         // hlavička by so sebou odniesla aj menu a odkryla stránku
         hidden && !menuOpen ? "-translate-y-full" : "translate-none"
-      } ${lookOver ? "text-on-photo" : "text-fg"}`}
+      } ${lookOver ? "text-on-photo" : "text-fg"} ${bar ? "bg-canvas/90 backdrop-blur-md" : ""}`}
     >
       <nav
         aria-label={ui.mainNav}
-        className="relative flex h-[var(--nav-h)] items-center justify-between gap-4 px-5 md:px-8"
+        // bočné odsadenie = jeden „gutter" stránky + vnútorný okraj rámu hero (8 px telefón,
+        // 12 px počítač) → slová a logotyp nesedia pri okraji hero, ale o gutter vnútri
+        className="relative flex h-[var(--nav-h)] items-center justify-between gap-4 px-[calc(var(--gutter)+0.5rem)] md:px-[calc(var(--gutter)+0.75rem)]"
       >
-        {/* ── vľavo: pilulky s odkazmi (počítač) ── */}
-        <ul className="hidden items-center gap-2 lg:flex">
+        {/* ── vľavo: odkazy (počítač ≥ 1280 px) ── */}
+        <ul className="hidden items-center gap-8 xl:flex">
           {links.map((l) => {
             const active = isActive(l.href);
             return (
               <li key={l.href}>
-                <Link
-                  href={l.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`${pill} inline-block ${active ? pillActive : pillIdle}`}
-                >
+                <Link href={l.href} aria-current={active ? "page" : undefined} className={linkClass(active)}>
                   {l.label}
                 </Link>
               </li>
@@ -368,38 +374,31 @@ export default function Navbar({ t, ui, lang }: { t: NavT; ui: UiT; lang: string
           })}
         </ul>
 
-        {/* ── stred: logo ── */}
-        {/* logotyp v sklenenej pilulke (aj na mobile) — čitateľný nad fotkou.
-            Pilulka má PEVNE výšku ostatných pilulek (riadok text-label 1,3em
-            + 2 × 0,5rem); logotyp v nej je o niečo vyšší ako písmo (1,5em),
-            lebo má tenké ťahy a pri výške písma by pôsobil bledo.
-            „Beli" berie farbu textu hlavičky (currentColor). */}
+        {/* ── stred: logo (bez pilulky; „Beli" berie farbu textu hlavičky) ── */}
         <Link
           href={`/${lang}`}
           aria-label={ui.home}
-          className={`flex h-[calc(1.3em+1rem)] items-center rounded-full px-4 text-label lg:absolute lg:left-1/2 lg:-translate-x-1/2 ${glass}`}
+          className="nav-text flex h-[calc(1.3em+1rem)] items-center xl:absolute xl:left-1/2 xl:-translate-x-1/2"
         >
           <Logotype className="block h-[1.5em] w-auto" />
         </Link>
 
         {/* ── vpravo: jazyk, téma, pohyb (počítač) ── */}
-        <div className="hidden items-center gap-2 lg:flex">
-          <div className={`rounded-full ${glass}`}>
-            <LanguageSwitcher currentLang={lang} label={ui.language} />
-          </div>
-          <ThemeToggle t={ui} className={glass} />
-          <MotionToggle t={ui} className={glass} />
+        <div className="hidden items-center gap-8 xl:flex">
+          <LanguageSwitcher currentLang={lang} label={ui.language} />
+          <ThemeToggle t={ui} />
+          <MotionToggle t={ui} />
           {SALES_ENABLED && (
-            <button type="button" onClick={openCart} className={`${pill} ${pillIdle}`}>
+            <button type="button" onClick={openCart} className={linkClass(false)}>
               {t.cartLabel} ({count()})
             </button>
           )}
         </div>
 
-        {/* ── mobil / tablet: pilulka „Menu" → menu cez celú obrazovku ── */}
-        <details ref={detailsRef} className="group lg:hidden">
+        {/* ── mobil / tablet: „Menu" (obyčajné slovo + dve čiarky) → menu cez celú obrazovku ── */}
+        <details ref={detailsRef} className="group xl:hidden">
           <summary
-            className={`relative z-50 flex cursor-pointer list-none items-center gap-2 ${pill} ${pillIdle} group-open:text-fg [&::-webkit-details-marker]:hidden`}
+            className="nav-text relative z-50 flex cursor-pointer list-none items-center gap-2 py-2 group-open:text-fg [&::-webkit-details-marker]:hidden"
           >
             <span className="group-open:hidden">{ui.menu}</span>
             <span className="hidden group-open:inline">{ui.close}</span>

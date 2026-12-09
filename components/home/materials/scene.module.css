@@ -19,6 +19,15 @@
   padding-top: calc(var(--nav-h) + 2rem);
   padding-bottom: 3rem;
 }
+/* Telefón (< 768 px, Filip 2026-12-09): scéna sa nenaťahuje na celú obrazovku —
+   kruh by plával uprostred ~230 px prázdna nad aj pod sebou. Výška = odsadenia
+   + štvorec rezu (var(--size) nižšie), takže medzi sekciami ostáva jeden
+   rovnaký krok. Počítač ostáva na celú obrazovku. */
+@media (max-width: 767.98px) {
+  .scene {
+    min-height: 0;
+  }
+}
 
 .sectionLabel {
   position: absolute;

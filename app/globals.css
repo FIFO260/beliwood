@@ -66,7 +66,7 @@
   --on-photo-inv: #000000;        /* text na plnej „on-photo" ploche (aktívna pilulka) */
 
   /* rozmery */
-  --nav-h: 4.5rem; /* výška lišty s pilulkami */
+  --nav-h: 5.5rem; /* výška lišty hlavičky (88 px: viac vzduchu nad a pod slovami; bolo 4,5 rem = 72 px, Filip 2026-12-09) */
   --gutter: clamp(1rem, 2.5vw, 2rem);
   --section: clamp(6rem, 14vw, 14rem);
   /* „giant" — obrie písmo mimo hero (Napíš mi.); dlhšie slová v iných
@@ -91,6 +91,12 @@
    na limetkovej ploche je text atramentový (--on-accent-fill). */
 :root,
 :root[data-theme="original"] {
+  /* Stmavenie hero LEN v Pôvodnej (Filip 2026-12-09): slová hlavičky nad bledou
+     oblohou mali 3,0 : 1 (AA chce 4,5 : 1); pri 0,45 majú ≥ 4,5 : 1 na počítači
+     aj telefóne. Výrez pera sa stmaví rovnako (--hero-bright = 1 − dim), inak by
+     mal svetlejší okraj ako jeho okolie. Tmavá a Svetlá majú 0,30 ako doteraz. */
+  --hero-dim: rgb(0 0 0 / 0.45);
+  --hero-bright: 0.55;
   --bg: #0D1321;          /* „Ink" — atramentová modročierna */
   --surface: #141B2C;     /* o stupeň svetlejší atrament (zástupné plochy) */
   --fg: #FFEDDF;          /* „Linen" — ľanová, hlavný text */
@@ -114,6 +120,8 @@
 
 /* ── 1c. TMAVÁ téma („nočná dielňa" + tehlová) ─────────────────── */
 :root[data-theme="dark"] {
+  --hero-dim: rgb(0 0 0 / 0.3);   /* ako spoločná hodnota hore; Pôvodná má 0,45 */
+  --hero-bright: 0.7;
   --bg: #0C0A09;          /* „Workshop Night" — teplá takmer čierna */
   --surface: #171412;     /* zástupné obrázky, plochy pod fotkou pri načítaní */
   --fg: #F1ECE8;          /* „Shaving Cream" — hlavný text, kontrast 16,8 : 1 */
@@ -134,6 +142,8 @@
 
 /* ── 1d. SVETLÁ téma („papier") ────────────────────────────────── */
 :root[data-theme="light"] {
+  --hero-dim: rgb(0 0 0 / 0.3);   /* svetlý hero ho nižšie prepíše na transparent */
+  --hero-bright: 0.7;
   --bg: #E9E9E6;          /* „Paper" — studená sivá */
   --surface: #DFDFDA;
   --fg: #111111;          /* „Ink" — 15,5 : 1 */
@@ -585,10 +595,13 @@ html[data-motion="lite"] .timeline [data-year-row]:not(.is-current) .tl-year {
 .timeline .tl-year {
   transition: opacity 0.4s var(--curve-out-expo);
 }
-/* aktuálny rok ukazuje štítok pri štvorčeku → rok v riadku sa skryje */
-html[data-motion="full"] .timeline [data-year-row].is-current .tl-year,
-html[data-motion="lite"] .timeline [data-year-row].is-current .tl-year {
-  opacity: 0;
+/* aktuálny rok ukazuje štítok pri štvorčeku → rok v riadku sa skryje (od 768 px;
+   na telefóne štítok nie je a rok v riadku ostáva — vidno ho raz, nie dvakrát) */
+@media (min-width: 768px) {
+  html[data-motion="full"] .timeline [data-year-row].is-current .tl-year,
+  html[data-motion="lite"] .timeline [data-year-row].is-current .tl-year {
+    opacity: 0;
+  }
 }
 
 /* Hero: ozdobné slovo a sklenená karta — počiatočný (skrytý) stav LEN
@@ -792,4 +805,62 @@ html[data-restoring] *,
 html[data-restoring] *::before,
 html[data-restoring] *::after {
   transition: none !important;
+}
+
+/* ── Hero na telefóne (< 768 px): názov BELI nad WOOD, VEĽKÝ, pero PRED ním ──
+   (Filip 2026-12-09). Na 390 px by pero rozdelené okolo názvu pôsobilo lacno, preto
+   je názov na telefóne naskladaný a veľký, každá polovica čo najväčšia do šírky:
+   WOOD je 2,92 em široké → veľkosť = (šírka rámu − okraje) / 2,92. Pero (výrez) ide
+   PRED názov ako na počítači (poradie v DOM: názov je pred výrezom, žiadny z-index).
+   Názov je na telefóne dekoratívny — logotyp v hlavičke už hovorí názov a čítačka
+   dostane `BELIWOOD` zo skrytého textu (<span class="sr-only"> v h1). Bez tieňa,
+   skla a obrysu, len tokeny. Počítač sa nemení (všetko v media query).
+   Selektory idú cez STATICKÚ triedu .hero-home a existujúci atribút data-exit
+   (nie nové atribúty → server a prehliadač vykreslia rovnaké HTML). */
+@media (max-width: 767.98px) {
+  .hero-home h1 {
+    text-align: left;
+    padding-inline: 14px;
+  }
+  /* --text-hero sa vyhodnotí už na :root (Tailwind), preto sa prepisuje aj ono */
+  .hero-home [data-hero-photo] {
+    --stack-size: calc((100vw - 16px - 28px) / 2.92);
+    --hero-size: var(--stack-size);
+    --text-hero: var(--stack-size);
+  }
+  .hero-home h1 [data-assemble],
+  .hero-home h1 [data-half] {
+    display: block;
+  }
+  /* „masív" pod koncom WOOD: dva riadky názvu (2 × 0,8 em + odsadenie) */
+  .hero-home [data-exit="right"] {
+    top: calc(var(--nav-h) + 16vh + var(--hero-size) * 1.7);
+    left: calc(100% - 14px);
+    font-size: calc(var(--hero-size) * 0.4);
+  }
+}
+
+/* ── Hlavička: pohodlná veľkosť písma (Filip 2026-12-09) ────────────
+   Odkazy aj ovládače (jazyk, téma, Pohyb) majú ROVNAKÚ veľkosť: ~16 px, na
+   1440 px ~16,6 px (nie malé 12 px štítky). Podčiarknutie = aktívna položka. */
+.nav-text {
+  font-size: clamp(1rem, 1.15vw, 1.0625rem);
+  line-height: 1.3;
+}
+
+
+/* ── Zvislý rytmus na telefóne (< 768 px, Filip 2026-12-09) ──────────
+   Medzi sekciami bolo na 390 px príliš prázdneho miesta: `--section` má
+   minimum 96 px a používa ho každá sekcia (py-section, pb-section). Na
+   telefóne je jednotných 60 px; počítač (≥ 768 px) sa nemení.
+   - Vybrané práce (stack): za posledným dielom žiadna ďalšia rezerva —
+     odstup k časovej osi dáva jej vlastné odsadenie.
+   - Pri rastúcej medzere sa `--section` dá zvýšiť len tu (jedno miesto). */
+@media (max-width: 767.98px) {
+  :root {
+    --section: 3.75rem;
+  }
+  .works[data-mode="stack"] .works-list {
+    padding-bottom: 0;
+  }
 }

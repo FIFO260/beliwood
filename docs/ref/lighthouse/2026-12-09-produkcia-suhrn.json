@@ -1,0 +1,161 @@
+{
+ "nastroj": "Lighthouse 13.7.0 (CLI), Chromium 1248 headless=new, predvolené simulované škrtenie (mobil: 4G pomalé + 4× CPU)",
+ "datum": "2026-12-09",
+ "url": "https://www.beliwood.sk (produkcia, len čítanie)",
+ "behy": {
+  "sk-desktop": {
+   "skore": {
+    "performance": 95,
+    "accessibility": 97,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 50
+   },
+   "metriky": {
+    "first-contentful-paint": "0.3 s",
+    "largest-contentful-paint": "1.0 s",
+    "total-blocking-time": "110 ms",
+    "cumulative-layout-shift": "0",
+    "speed-index": "1.6 s"
+   },
+   "zlyhane": [
+    "agent-accessibility-tree",
+    "aria-prohibited-attr",
+    "forced-reflow-insight",
+    "image-delivery-insight",
+    "legacy-javascript-insight",
+    "max-potential-fid",
+    "network-dependency-tree-insight",
+    "render-blocking-insight",
+    "speed-index",
+    "unused-javascript"
+   ]
+  },
+  "sk-mobile": {
+   "skore": {
+    "performance": 75,
+    "accessibility": 93,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 50
+   },
+   "metriky": {
+    "first-contentful-paint": "1.1 s",
+    "largest-contentful-paint": "8.1 s",
+    "total-blocking-time": "30 ms",
+    "cumulative-layout-shift": "0",
+    "speed-index": "3.3 s"
+   },
+   "zlyhane": [
+    "agent-accessibility-tree",
+    "aria-prohibited-attr",
+    "color-contrast",
+    "image-delivery-insight",
+    "interactive",
+    "largest-contentful-paint",
+    "legacy-javascript-insight",
+    "network-dependency-tree-insight",
+    "render-blocking-insight",
+    "unused-javascript"
+   ]
+  },
+  "sk_portfolio-desktop": {
+   "skore": {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100
+   },
+   "metriky": {
+    "first-contentful-paint": "0.3 s",
+    "largest-contentful-paint": "0.8 s",
+    "total-blocking-time": "0 ms",
+    "cumulative-layout-shift": "0",
+    "speed-index": "1.0 s"
+   },
+   "zlyhane": [
+    "bf-cache",
+    "image-delivery-insight",
+    "legacy-javascript-insight",
+    "render-blocking-insight",
+    "unused-javascript"
+   ]
+  },
+  "sk_portfolio-mobile": {
+   "skore": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100
+   },
+   "metriky": {
+    "first-contentful-paint": "0.8 s",
+    "largest-contentful-paint": "1.7 s",
+    "total-blocking-time": "50 ms",
+    "cumulative-layout-shift": "0",
+    "speed-index": "2.4 s"
+   },
+   "zlyhane": [
+    "bf-cache",
+    "image-delivery-insight",
+    "lcp-discovery-insight",
+    "legacy-javascript-insight",
+    "render-blocking-insight",
+    "unused-css-rules",
+    "unused-javascript"
+   ]
+  },
+  "sk_portfolio_1-desktop": {
+   "skore": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100
+   },
+   "metriky": {
+    "first-contentful-paint": "0.2 s",
+    "largest-contentful-paint": "0.4 s",
+    "total-blocking-time": "0 ms",
+    "cumulative-layout-shift": "0",
+    "speed-index": "0.8 s"
+   },
+   "zlyhane": [
+    "bf-cache",
+    "image-delivery-insight",
+    "lcp-discovery-insight",
+    "legacy-javascript-insight",
+    "render-blocking-insight",
+    "unused-javascript"
+   ]
+  },
+  "sk_portfolio_1-mobile": {
+   "skore": {
+    "performance": 97,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 92,
+    "agentic-browsing": 100
+   },
+   "metriky": {
+    "first-contentful-paint": "0.8 s",
+    "largest-contentful-paint": "1.6 s",
+    "total-blocking-time": "10 ms",
+    "cumulative-layout-shift": "0",
+    "speed-index": "4.6 s"
+   },
+   "zlyhane": [
+    "bf-cache",
+    "lcp-discovery-insight",
+    "legacy-javascript-insight",
+    "meta-description",
+    "render-blocking-insight",
+    "speed-index",
+    "unused-css-rules",
+    "unused-javascript"
+   ]
+  }
+ }
+}

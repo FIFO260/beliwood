@@ -30,6 +30,7 @@
 // ============================================================
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Photo from "@/components/ui/Photo";
 import Arrow from "@/components/ui/Arrow";
 import GlassCard from "@/components/ui/GlassCard";
@@ -55,6 +56,15 @@ interface HeroT {
 }
 
 /**
+ * Najväčšia šírka (CSS px) z `sizes`, ktorú si telefón vyžiada. Prehliadač
+ * `sizes` násobí hustotou pixelov: 680 px × 3 = 2040 → variant 2048 px (nie 3840).
+ * Bez stropu si telefón (okno 390×823, hustota 1,75–3) pýtal variant 3840 px
+ * (220 KiB pre jednu fotku; Lighthouse 2026-12-09). Fotka hero je pod stmavením
+ * a názvom, 2048 px na telefóne stačí (výrez rámu je len ~30 % jej šírky).
+ */
+const PHONE_MAX_PX = 680;
+
+/**
  * `sizes` pre fotku hero (Filip 2026-12-07). Rám je celá obrazovka a fotka
  * ho VYPĹŇA (object-cover). Keď je okno užšie ako pomer strán fotky (telefón
  * na výšku, ale aj úzke okno), fotka sa kreslí podľa VÝŠKY: šírka ≈ výška
@@ -62,14 +72,25 @@ interface HeroT {
  * ~3× menšiu verziu (390 px okno, fotka 4:3 sa kreslí ~1 120 px široká).
  *
  * Podmienka (max-aspect-ratio: šírka/výška fotky) = okno je „užšie" ako
- * fotka → `<pomer × 100>vh`; inak 100vw. Mediálna podmienka namiesto
- * max() v `sizes`, lebo ju podporujú všetky prehliadače. vh namiesto svh:
- * jednotky v `sizes` sa majú držať jednoduché; rozdiel pár % nevadí.
+ * fotka → `<pomer × 100>vh`, najviac však PHONE_MAX_PX; inak 100vw. Mediálna
+ * podmienka namiesto max() v `sizes`, lebo ju podporujú všetky prehliadače.
+ * vh namiesto svh: jednotky v `sizes` sa majú držať jednoduché.
  */
 function heroSizes(photo: { width: number; height: number } | null | undefined): string {
   if (!photo?.width || !photo.height) return "100vw";
   const vh = Math.ceil((photo.width / photo.height) * 100);
-  return `(max-aspect-ratio: ${photo.width}/${photo.height}) ${vh}vh, 100vw`;
+  return `(max-aspect-ratio: ${photo.width}/${photo.height}) min(${vh}vh, ${PHONE_MAX_PX}px), 100vw`;
+}
+
+/**
+ * `sizes` pre výrez z admina: kreslí sa v šírke fotky × mierka výrezu
+ * (viď cutoutStyle). V užšom okne (kreslí sa podľa výšky) `<pomer × mierka>vh`
+ * s tým istým stropom ako fotka, inak mierka × šírka okna.
+ */
+function cutoutSizes(photo: { width: number; height: number }, scalePct: number): string {
+  const k = scalePct / 100;
+  const vh = ((photo.width / photo.height) * k * 100).toFixed(1);
+  return `(max-aspect-ratio: ${photo.width}/${photo.height}) min(${vh}vh, ${PHONE_MAX_PX}px), calc(100vw * ${k.toFixed(3)})`;
 }
 
 /**
@@ -321,7 +342,11 @@ export default function HomeHero({
     <section
       ref={rootRef}
       data-light-hero={variants.some((v) => v.light) ? "" : undefined}
-      className="relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3"
+      // NÁZOV NA TELEFÓNE (< 768 px, Filip 2026-12-09): BELI nad WOOD, veľký
+      // a PRED perom, pozri app/globals.css „Hero na telefóne". Rozloženie je
+      // čisté CSS (media query) nad touto STATICKOU triedou — žiadny atribút,
+      // ktorý by sa mohol líšiť medzi serverom a prehliadačom (hydratácia).
+      className="hero-home relative h-[100svh] min-h-[620px] overflow-x-clip p-2 md:p-3"
     >
       {/* data-hero-photo: navigácia nad ňou prepne na svetlý text (Navbar) */}
       <div data-hero-photo className="relative h-full overflow-hidden rounded-xl [container-type:size]">
@@ -399,23 +424,38 @@ export default function HomeHero({
                   // fotku — a <img> sa centruje vlastnosťou `translate` (nie
                   // `transform`), na ktorú GSAP nesiaha.
                   <div className="absolute inset-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- presná poloha s priehľadnosťou */}
-                    <img
+                    {/* next/image (Filip 2026-12-09): optimalizácia na WebP s priehľadnosťou a
+                        správne `sizes` — predtým holé <img> s PNG ~430 KiB × 3 témy priamo z
+                        Blob (Lighthouse: −311 KiB). `height: auto` je nutné: atribút height z
+                        next/image by inak natiahol obrázok (šírku dáva `pos`). Rozmery
+                        width/height = fotka (výrez je v rovnakom plátne), len pomer pre
+                        rezervu miesta; skutočný pomer berie prehliadač z načítaného súboru. */}
+                    <Image
                       src={work.cutout}
                       alt=""
                       aria-hidden
                       data-hero-cutout
+                      width={work.photoSize?.width ?? 1600}
+                      height={work.photoSize?.height ?? 1067}
+                      sizes={work.photoSize && work.cutoutPos ? cutoutSizes(work.photoSize, work.cutoutPos.scale) : "100vw"}
                       // lazy: výrez skrytej témy sa nestiahne (ako fotka)
                       loading="lazy"
                       fetchPriority="high"
                       className="absolute max-w-none [filter:brightness(var(--hero-bright))]"
-                      style={pos}
+                      style={{ ...pos, height: "auto" }}
                     />
                   </div>
                 ) : (
                   // ukážka na vývoj: výrez má rovnaké rozmery ako fotka → presne sedí
-                  // eslint-disable-next-line @next/next/no-img-element -- musí presne sedieť na fotke (rovnaký box, object-cover)
-                  <img src={work.cutout} alt="" aria-hidden loading="lazy" className="h-full w-full object-cover [filter:brightness(var(--hero-bright))]" />
+                  <Image
+                    src={work.cutout}
+                    alt=""
+                    aria-hidden
+                    fill
+                    sizes={heroSizes(work.photoSize)}
+                    loading="lazy"
+                    className="object-cover [filter:brightness(var(--hero-bright))]"
+                  />
                 )}
               </div>
             </div>

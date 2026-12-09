@@ -102,7 +102,10 @@ export default function HomeContact({
       ref={ref}
       id={id}
       aria-labelledby="contact-title"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-gutter pt-[calc(var(--nav-h)+3rem)] pb-10"
+      // telefón (< 768 px): prirodzená výška (nie 100svh), bez horného odsadenia
+      // (medzeru dáva `pb-section` sekcie „O mne" → jeden krok 60 px, nie dva
+      // zrátané) — medzi „O mne" a „Napíš mi." bolo ~216 px prázdna (Filip 2026-12-09)
+      className="relative flex flex-col justify-between gap-12 overflow-hidden px-gutter pt-0 pb-10 md:min-h-[100svh] md:gap-0 md:pt-[calc(var(--nav-h)+3rem)]"
     >
       {/* pozadie: abstraktné línie (nie fotka), rozvlnené kurzorom (len full + myš) */}
       <LineField toneVar="--muted" alpha={0.14} />
@@ -116,7 +119,7 @@ export default function HomeContact({
         </span>
       </Heading>
 
-      <div data-contact-box className="relative mt-16 ml-auto w-full max-w-xl">
+      <div data-contact-box className="relative mt-0 ml-auto w-full max-w-xl md:mt-16">
         <dl className="rounded-md border border-line px-5">
           <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-6 py-4">
             <dt className="text-label text-muted">{t.contactEmail}</dt>
@@ -143,7 +146,7 @@ export default function HomeContact({
         </p>
       </div>
 
-      <p className="relative mt-16 text-label text-muted">[{t.heroPlace}]</p>
+      <p className="relative mt-0 text-label text-muted md:mt-16">[{t.heroPlace}]</p>
     </section>
   );
 }
